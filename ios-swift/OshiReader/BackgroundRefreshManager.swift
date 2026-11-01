@@ -1,5 +1,6 @@
 import BackgroundTasks
 import Foundation
+import UIKit
 
 private actor BackgroundRefreshWaiter {
     private var result: LocalRefreshResult?
@@ -40,6 +41,19 @@ final class BackgroundRefreshManager {
     // This is an earliest eligibility hint, not a guaranteed polling interval.
     static let minimumInterval: TimeInterval = 5 * 60
     private static let operationDeadline: TimeInterval = 25
+    /// Longer than any refresh can keep running once the app leaves the
+    /// screen (a background wake's 25s, or a foreground refresh's ~30s
+    /// background-task assertion), so an older one is no longer progressing.
+    static let strandedRefreshAge: TimeInterval = 60
+    private static let strandedRefreshCancelWait: TimeInterval = 3
+
+    /// Whether a refresh still marked active during a wake is left over from
+    /// before the app was suspended. While the app is open it is a live
+    /// foreground refresh, which covers the wake.
+    static func isStrandedRefresh(startedAt: Date?, appIsActive: Bool, now: Date) -> Bool {
+        guard !appIsActive, let startedAt else { return false }
+        return now.timeIntervalSince(startedAt) > strandedRefreshAge
+    }
 
     // The OS task identifier is app-wide, so its scheduling hint must survive
     // process relaunches and profile switches without belonging to one profile.
@@ -124,9 +138,22 @@ final class BackgroundRefreshManager {
         // wake. Report `.noData` (success) instead of letting `refreshIfIdle`'s
         // nil map to `.failed` — repeated spurious `.failed` results make iOS
         // throttle silent-push delivery and background execution.
-        if LocalRefreshCoordinator.shared.isRefreshing {
-            Self.recordCompletion()
-            return .noData
+        let coordinator = LocalRefreshCoordinator.shared
+        if coordinator.isRefreshing {
+            // Unless that refresh is stranded: started before the app was
+            // suspended, it only resumes while the process runs, and skipping
+            // ends this wake before it does — on Oct 31 2026 one refresh left
+            // at 16:31 made every wake skip, so nothing was fetched overnight.
+            let stranded = Self.isStrandedRefresh(
+                startedAt: coordinator.activeStartedAt,
+                appIsActive: UIApplication.shared.applicationState == .active,
+                now: Date()
+            )
+            guard stranded, await coordinator.cancelStrandedRefresh(waitingUpTo: Self.strandedRefreshCancelWait) else {
+                Self.recordCompletion()
+                return .noData
+            }
+            BackgroundRunTrace.count("cancelled_stranded_refresh", 1)
         }
 
         let waiter = BackgroundRefreshWaiter()

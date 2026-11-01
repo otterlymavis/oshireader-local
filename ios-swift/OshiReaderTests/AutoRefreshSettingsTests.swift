@@ -246,4 +246,18 @@ final class BackgroundRefreshSchedulingTests: XCTestCase {
 
         XCTAssertEqual(submitted.last?.earliestBeginDate, now.addingTimeInterval(5 * 60))
     }
+
+    @MainActor
+    func testOnlyAnOldRefreshWhileTheAppIsNotActiveCountsAsStranded() {
+        let now = launchTime
+        let old = now.addingTimeInterval(-(BackgroundRefreshManager.strandedRefreshAge + 1))
+        let recent = now.addingTimeInterval(-5)
+
+        XCTAssertTrue(BackgroundRefreshManager.isStrandedRefresh(startedAt: old, appIsActive: false, now: now))
+        // A refresh still inside its background time is left to finish.
+        XCTAssertFalse(BackgroundRefreshManager.isStrandedRefresh(startedAt: recent, appIsActive: false, now: now))
+        // While the app is open a long foreground refresh is live and covers the wake.
+        XCTAssertFalse(BackgroundRefreshManager.isStrandedRefresh(startedAt: old, appIsActive: true, now: now))
+        XCTAssertFalse(BackgroundRefreshManager.isStrandedRefresh(startedAt: nil, appIsActive: false, now: now))
+    }
 }

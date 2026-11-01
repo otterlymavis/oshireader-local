@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 enum LocalRefreshRequest: Equatable {
     case foreground
@@ -200,6 +201,14 @@ final class LocalRefreshCoordinator: ObservableObject {
     @Published private(set) var isRefreshing = false
     private var activeTask: Task<LocalRefreshResult, Never>?
     private var activeRequest: LocalRefreshRequest?
+    /// When the active refresh started; `BackgroundRefreshManager` uses it to
+    /// tell a stranded refresh from one that is genuinely still running.
+    private(set) var activeStartedAt: Date?
+    /// Held for a foreground refresh so leaving the app mid-refresh gives it
+    /// iOS's ~30s of background time to finish instead of being suspended
+    /// half-done — a suspended refresh keeps `isRefreshing` set and makes
+    /// every later background wake skip as "already covered".
+    private var backgroundAssertion: UIBackgroundTaskIdentifier = .invalid
     private var generation = 0
     // A background wake is rare and the OS only grants ~30s total; leave
     // headroom under `BackgroundRefreshManager.operationDeadline` (25s) for
@@ -297,6 +306,8 @@ final class LocalRefreshCoordinator: ObservableObject {
         }
 
         isRefreshing = true
+        activeStartedAt = Date()
+        if request != .background { beginBackgroundAssertion() }
         RefreshDiagnostics.shared.begin()
         RefreshDiagnostics.shared.resetSourceStatuses()
         generation &+= 1
@@ -343,6 +354,8 @@ final class LocalRefreshCoordinator: ObservableObject {
             self.isRefreshing = false
             self.activeRequest = nil
             self.activeTask = nil
+            self.activeStartedAt = nil
+            self.endBackgroundAssertion()
             return result
         }
         activeTask = task
@@ -361,6 +374,39 @@ final class LocalRefreshCoordinator: ObservableObject {
     func cancel() {
         generation &+= 1
         activeTask?.cancel()
+    }
+
+    /// Cancels the active refresh and waits up to `seconds` for it to clear.
+    /// For a refresh left over from before the app was suspended: it can only
+    /// finish while the process runs, and a background wake that skips
+    /// because of it ends before it gets that time. Returns whether the
+    /// coordinator is idle afterwards.
+    func cancelStrandedRefresh(waitingUpTo seconds: TimeInterval) async -> Bool {
+        guard activeTask != nil else { return true }
+        cancel()
+        let giveUpAt = Date().addingTimeInterval(seconds)
+        while activeTask != nil, Date() < giveUpAt {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return activeTask == nil
+    }
+
+    private func beginBackgroundAssertion() {
+        guard backgroundAssertion == .invalid else { return }
+        backgroundAssertion = UIApplication.shared.beginBackgroundTask(withName: "LocalRefresh") { [weak self] in
+            // iOS requires the assertion to end here; the cancelled refresh
+            // then clears its state on its own.
+            MainActor.assumeIsolated {
+                self?.cancel()
+                self?.endBackgroundAssertion()
+            }
+        }
+    }
+
+    private func endBackgroundAssertion() {
+        guard backgroundAssertion != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundAssertion)
+        backgroundAssertion = .invalid
     }
 
     private func perform(
