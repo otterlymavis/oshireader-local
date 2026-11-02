@@ -45,6 +45,13 @@ enum BackgroundRefreshUnit: Hashable {
     case source(term: WatchTerm, platform: String)
     case custom(CustomUrl)
 
+    var traceLabel: String {
+        switch self {
+        case .source(_, let platform): return platform
+        case .custom: return "custom"
+        }
+    }
+
     var stableID: String {
         switch self {
         case .source(let term, let platform): return "source|\(term.id)|\(platform)"
@@ -104,19 +111,13 @@ struct BackgroundRefreshPlan: Equatable {
 }
 
 enum BackgroundRefreshCheckpoint {
-    // Unit fetches are cut off at the deadline themselves, so a chunk with a
-    // timed-out source returns a few ms *after* it. Without this slack that
-    // chunk was always discarded and the checkpoint never moved past it, so
-    // every later wake retried the same chunk and fetched nothing.
-    static let lateCompletionGrace: TimeInterval = 1
-
-    static func isValid(
-        sourceRevision: Int,
-        currentRevision: Int,
-        completedAt: Date,
-        deadline: Date
-    ) -> Bool {
-        sourceRevision == currentRevision && completedAt <= deadline.addingTimeInterval(lateCompletionGrace)
+    // Only a store change invalidates a chunk. Lateness doesn't: the time is
+    // already spent and the items are still good, while discarding them kept
+    // the checkpoint on the same chunk so every later wake retried it and
+    // fetched nothing (Oct 23–28 2026 with no slack; again Nov 2 with a
+    // source 1.5s over). The run's budget check bounds the total time.
+    static func isValid(sourceRevision: Int, currentRevision: Int) -> Bool {
+        sourceRevision == currentRevision
     }
 }
 
@@ -223,6 +224,8 @@ final class LocalRefreshCoordinator: ObservableObject {
     // overrunning the 25s operation deadline.
     private static let backgroundWorkBudget: TimeInterval = 16
     private static let backgroundUnitDeadline: TimeInterval = 7
+    // Units normally return a few ms past the deadline; report only real overruns.
+    private static let reportedUnitOverrun: TimeInterval = 0.25
     // Leftover-time 5ch index maintenance: skipped when less than this is
     // left, and one `fiveChSubjectLimiter` round (4 boards) when it runs.
     private static let minimumFiveChMaintenanceWindow: TimeInterval = 2
@@ -570,6 +573,11 @@ final class LocalRefreshCoordinator: ObservableObject {
                     var collected: [Int: (items: [FeedItem], statuses: [SourceRefreshStatus], customCompleted: Bool)] = [:]
                     for await outcome in group {
                         collected[outcome.offset] = (outcome.items, outcome.statuses, outcome.customCompleted)
+                        // Names a source that doesn't honour the deadline.
+                        let overrun = Date().timeIntervalSince(unitDeadline)
+                        if overrun > Self.reportedUnitOverrun {
+                            BackgroundRunTrace.count("late_ms.\(chunk[outcome.offset].traceLabel)", Int(overrun * 1000))
+                        }
                     }
                     return collected
                 }
@@ -582,9 +590,7 @@ final class LocalRefreshCoordinator: ObservableObject {
                   isCurrent(generation: generation, profileID: profileID),
                   BackgroundRefreshCheckpoint.isValid(
                       sourceRevision: sourceRevision,
-                      currentRevision: db.dataRevision,
-                      completedAt: Date(),
-                      deadline: unitDeadline
+                      currentRevision: db.dataRevision
                   )
             else { break backgroundLoop }
 

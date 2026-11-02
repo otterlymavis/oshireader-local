@@ -3466,35 +3466,10 @@ final class OshiReaderTests: XCTestCase {
         XCTAssertEqual(Set(plan.units).count, 4)
     }
 
-    func testBackgroundRefreshCheckpointRejectsLateAndStaleUnits() {
-        let deadline = Date()
-
-        XCTAssertTrue(BackgroundRefreshCheckpoint.isValid(
-            sourceRevision: 4,
-            currentRevision: 4,
-            completedAt: deadline,
-            deadline: deadline
-        ))
-        XCTAssertFalse(BackgroundRefreshCheckpoint.isValid(
-            sourceRevision: 4,
-            currentRevision: 5,
-            completedAt: deadline,
-            deadline: deadline
-        ))
-        // A chunk whose slowest source was cut off at the deadline lands just
-        // after it; it must still count, or the rotation stalls on it.
-        XCTAssertTrue(BackgroundRefreshCheckpoint.isValid(
-            sourceRevision: 4,
-            currentRevision: 4,
-            completedAt: deadline.addingTimeInterval(0.013),
-            deadline: deadline
-        ))
-        XCTAssertFalse(BackgroundRefreshCheckpoint.isValid(
-            sourceRevision: 4,
-            currentRevision: 4,
-            completedAt: deadline.addingTimeInterval(BackgroundRefreshCheckpoint.lateCompletionGrace + 0.001),
-            deadline: deadline
-        ))
+    func testBackgroundRefreshCheckpointRejectsOnlyStaleUnits() {
+        XCTAssertTrue(BackgroundRefreshCheckpoint.isValid(sourceRevision: 4, currentRevision: 4))
+        // The store changed under the fetch: merging could resurrect removed data.
+        XCTAssertFalse(BackgroundRefreshCheckpoint.isValid(sourceRevision: 4, currentRevision: 5))
     }
 
     func testCanonicalURLForDedupRemovesTrackingParametersOnly() {
