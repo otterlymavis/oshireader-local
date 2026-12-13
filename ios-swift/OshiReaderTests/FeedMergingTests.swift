@@ -1335,7 +1335,7 @@ final class FeedMergingTests: XCTestCase {
     }
 
     @MainActor
-    func testForegroundMatchesScheduleRollingSummaryWithoutRepeatingOnBackground() async throws {
+    func testForegroundMatchesWithRollingSummaryDoNotAlertOnLeavingApp() async throws {
         let previousQuietHours = QuietHoursSettings.current()
         QuietHoursSettings(enabled: false, startMinuteOfDay: 1320, endMinuteOfDay: 480).save()
         defer { previousQuietHours.save() }
@@ -1353,19 +1353,18 @@ final class FeedMergingTests: XCTestCase {
 
         await manager.handleAppBecameActive()
         await manager.notifyForNewItems(Array(items.prefix(2)), terms: [term], includeAttachments: false)
-        XCTAssertEqual(center.requests.count, 1)
-        XCTAssertEqual(center.requests.first?.content.userInfo["new_count"] as? Int, 2)
-        XCTAssertEqual(manager.catchUpItemCount, 0)
+        XCTAssertTrue(center.requests.isEmpty)
+        XCTAssertEqual(manager.catchUpItemCount, 2)
         XCTAssertEqual(manager.queuedIndividualNotificationCount, 0)
 
         manager.handleAppEnteredBackground()
         await manager.drainQueuedIndividualNotifications()
-        XCTAssertEqual(center.requests.count, 1, "Leaving the app must not schedule the same matches twice")
+        XCTAssertTrue(center.requests.isEmpty, "Leaving the app must not alert for matches seen in the feed")
 
         await manager.notifyForNewItems(items, terms: [term], includeAttachments: false)
         XCTAssertEqual(center.requests.count, 1)
-        XCTAssertEqual(center.requests.first?.content.userInfo["new_count"] as? Int, 3,
-                       "The rolling summary retains unread matches found in the foreground")
+        XCTAssertEqual(center.requests.first?.content.userInfo["new_count"] as? Int, 1,
+                       "The next summary counts only matches found while away")
     }
 
     @MainActor
@@ -1379,9 +1378,9 @@ final class FeedMergingTests: XCTestCase {
                                           notificationQueueDefaults: defaults,
                                           notificationQueueProfileIDProvider: { profileID }, nowProvider: { now })
         let term = WatchTerm(id: "catch-up-reveal", keyword: "Reveal", notify_on_new: true)
+        await manager.handleAppBecameActive()
         await manager.notifyForNewItems([notificationItem(index: 1, term: term, now: now)], terms: [term],
                                         includeAttachments: false)
-        await manager.handleAppBecameActive()
         XCTAssertEqual(manager.catchUpItemCount, 1)
 
         manager.revealCatchUp()
@@ -1449,6 +1448,7 @@ final class FeedMergingTests: XCTestCase {
         let update = try XCTUnwrap(center.requests.first { $0.identifier == identifier })
         XCTAssertEqual(update.content.userInfo["new_count"] as? Int, 2)
         XCTAssertTrue(NotificationManager.isReviewUpdate(update))
+        manager.handleForegroundLocalDelivery(update)
         XCTAssertEqual(manager.catchUpItemCount, 0, "Opening a post must not announce new matches")
 
         let original = UNNotificationRequest(identifier: identifier, content: UNMutableNotificationContent(), trigger: nil)
@@ -2767,7 +2767,7 @@ final class FeedMergingTests: XCTestCase {
     }
 
     @MainActor
-    func testForegroundMatchesScheduleOneBannerPerNewItem() async throws {
+    func testForegroundMatchesStayInFeedWithoutSchedulingBanners() async throws {
         let suiteName = "FeedMergingTests.foreground.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         NotificationDeliverySettings(groupedByKeyword: false).save(defaults: defaults)
@@ -2792,9 +2792,8 @@ final class FeedMergingTests: XCTestCase {
         await manager.notifyForNewItems([item], terms: [term], includeAttachments: false)
         await manager.notifyForNewItems([item], terms: [term], includeAttachments: false)
 
-        XCTAssertEqual(center.requests.count, 1)
-        XCTAssertEqual(center.requests.first?.content.title, term.keyword)
-        XCTAssertEqual(manager.catchUpItemCount, 0)
+        XCTAssertTrue(center.requests.isEmpty)
+        XCTAssertEqual(manager.catchUpItemCount, 1)
         XCTAssertEqual(manager.queuedIndividualNotificationCount, 0)
     }
 

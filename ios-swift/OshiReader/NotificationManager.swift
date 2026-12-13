@@ -342,7 +342,7 @@ final class NotificationManager: ObservableObject {
         }
         ownsReviewLock = false
         finishReviewingNotifications()
-        await drainQueuedIndividualNotifications()
+        if !isAppForeground { await drainQueuedIndividualNotifications() }
     }
 
     private func finishReviewingNotifications() {
@@ -468,6 +468,26 @@ final class NotificationManager: ObservableObject {
 
         let deliveryItems = matchingItems.sorted(by: feedItemSortPrecedes).reversed()
         let groupingEnabled = NotificationDeliverySettings.current(defaults: notificationQueueDefaults).groupedByKeyword
+        // Foreground matches are already visible in the feed, in either
+        // delivery mode. Count them for the in-app notice only; folding them
+        // into a rolling summary would post a banner as soon as the app leaves.
+        if isAppForeground {
+            var newCount = 0
+            for item in deliveryItems {
+                guard let term = notifiedTermsByKeyword[item.watch_term_keyword] else { continue }
+                let identifier = Self.notificationIdentifier(forTermID: term.id, itemID: item.id)
+                guard !alreadyNotified(item, identifier: identifier),
+                      foregroundCountedIdentifiers.insert(identifier).inserted else { continue }
+                notifiedItemLedger[identifier] = now
+                newCount += 1
+            }
+            if newCount > 0 {
+                persistNotifiedItemLedger()
+                catchUpItemCount += newCount
+            }
+            return
+        }
+
         func enqueue(_ queued: QueuedIndividualNotification) {
             if let existingIndex = queuedIndividualNotifications.firstIndex(where: { $0.identifier == queued.identifier }) {
                 queuedIndividualNotifications[existingIndex] = queued
@@ -659,6 +679,14 @@ final class NotificationManager: ObservableObject {
         catchUpItemCount = count
     }
 
+    func handleForegroundLocalDelivery(_ request: UNNotificationRequest) {
+        guard request.identifier.hasPrefix(Self.individualNotificationIdentifierPrefix),
+              !Self.isReviewUpdate(request),
+              foregroundCountedIdentifiers.insert(request.identifier).inserted,
+              !Self.isStaleNotification(userInfo: request.content.userInfo, now: nowProvider()) else { return }
+        catchUpItemCount += max(1, request.content.userInfo["new_count"] as? Int ?? 1)
+    }
+
     private func isStale(_ entry: QueuedIndividualNotification, at now: Date) -> Bool {
         let queuedAt = entry.enqueuedAt
             ?? entry.items.first.flatMap { parseISO8601Date($0.fetched_at) }
@@ -735,7 +763,7 @@ final class NotificationManager: ObservableObject {
         loadNotificationQueueForCurrentProfileIfNeeded()
         let now = nowProvider()
         pruneStaleQueuedNotifications(at: now)
-        guard !isReviewingNotifications else { return }
+        guard !isAppForeground, !isReviewingNotifications else { return }
         if isDrainingIndividualNotifications {
             await withCheckedContinuation { continuation in
                 individualNotificationDrainWaiters.append(continuation)

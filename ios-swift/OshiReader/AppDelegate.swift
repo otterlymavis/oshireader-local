@@ -52,9 +52,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         }
     }
 
-    // Present newly found local matches even while the app is open. A review
-    // update only changes an existing summary's count, so keep it in the list
-    // without raising another banner or playing another sound.
+    // Local matches are already visible in the feed while the app is open, so
+    // a local alert gets no banner or sound; it only bumps the in-app
+    // "N new matches" notice. A review update stays in the list silently.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
@@ -65,7 +65,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 completionHandler([.list])
                 return
             }
-            completionHandler([.banner, .list, .sound])
+            completionHandler([])
+            Task { @MainActor in
+                NotificationManager.shared.handleForegroundLocalDelivery(notification.request)
+            }
         } else {
             completionHandler([.banner, .list, .sound, .badge])
         }
