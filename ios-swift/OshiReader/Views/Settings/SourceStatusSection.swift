@@ -76,37 +76,7 @@ struct SourceStatusSummarySection: View {
     }
 
     private var refreshStatusText: String {
-        if refreshDiagnostics.isRefreshing { return i18n.t("refreshStatusRefreshing") }
-        guard let completed = refreshDiagnostics.lastCompletedAt else {
-            return i18n.t("refreshStatusNever")
-        }
-
-        let elapsed = abs(Date().timeIntervalSince(completed)) < 5
-            ? i18n.t("refreshStatusJustNow")
-            : relativeTimeString(from: completed, language: i18n.lang)
-        let replacementPairs = [
-            ("{time}", elapsed),
-            ("{count}", String(refreshDiagnostics.lastAddedCount))
-        ]
-
-        let key: String
-        if refreshDiagnostics.lastSucceeded != true {
-            key = refreshDiagnostics.lastWasPartial
-                ? "refreshStatusIncompleteCached"
-                : "refreshStatusFailedCached"
-        } else if refreshDiagnostics.lastWasPartial {
-            key = refreshDiagnostics.lastAddedCount > 0
-                ? "refreshStatusUpdatedNewIncomplete"
-                : "refreshStatusCheckedIncomplete"
-        } else {
-            key = refreshDiagnostics.lastAddedCount > 0
-                ? "refreshStatusUpdatedNew"
-                : "refreshStatusCheckedCurrent"
-        }
-
-        return replacementPairs.reduce(i18n.t(key)) { result, pair in
-            result.replacingOccurrences(of: pair.0, with: pair.1)
-        }
+        refreshDiagnostics.statusText(i18n: i18n)
     }
 
     private var backgroundRefreshStatusText: String {

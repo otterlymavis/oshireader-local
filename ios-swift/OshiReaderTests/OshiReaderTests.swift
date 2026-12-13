@@ -4244,6 +4244,11 @@ final class OshiReaderTests: XCTestCase {
             language: "ja"
         )
         XCTAssertTrue(japanese.contains("前"), "Expected Japanese relative time, got: \(japanese)")
+
+        // A language code without an explicit mapping still follows the app
+        // language rather than falling back to the device locale.
+        let korean = relativeTimeString(from: earlier, relativeTo: reference, language: "ko")
+        XCTAssertTrue(korean.contains("전"), "Expected Korean relative time, got: \(korean)")
     }
 
     func testCleanDisplayTextHTMLEntities() {
@@ -4399,7 +4404,11 @@ final class OshiReaderTests: XCTestCase {
         XCTAssertEqual(diagnostics.lastAddedCount, 3)
         XCTAssertNotNil(diagnostics.lastStartedAt)
         XCTAssertNotNil(diagnostics.lastCompletedAt)
-        XCTAssertTrue(diagnostics.statusText.contains("3 new"))
+        let i18n = I18nManager.shared
+        let previousLanguage = i18n.lang
+        defer { i18n.setLanguage(previousLanguage) }
+        i18n.setLanguage("en")
+        XCTAssertTrue(diagnostics.statusText(i18n: i18n).contains("3 new"))
     }
 
     func testRefreshResultReportsCustomURLFailure() {
@@ -4502,8 +4511,14 @@ final class OshiReaderTests: XCTestCase {
         XCTAssertGreaterThan(defaults.double(forKey: "refresh_diagnostics.last_started_at"), 0)
         XCTAssertGreaterThan(defaults.double(forKey: "refresh_diagnostics.last_completed_at"), 0)
         XCTAssertFalse(defaults.bool(forKey: "refresh_diagnostics.last_succeeded"))
-        XCTAssertFalse(diagnostics.statusText.contains("0 sec"))
-        XCTAssertTrue(diagnostics.statusText.contains("just now"))
+        let i18n = I18nManager.shared
+        let previousLanguage = i18n.lang
+        defer { i18n.setLanguage(previousLanguage) }
+        i18n.setLanguage("en")
+        XCTAssertFalse(diagnostics.statusText(i18n: i18n).contains("0 sec"))
+        XCTAssertTrue(diagnostics.statusText(i18n: i18n).contains("just now"))
+        i18n.setLanguage("ja")
+        XCTAssertEqual(diagnostics.statusText(i18n: i18n), "数秒前の更新に失敗・キャッシュを表示中")
     }
 
     @MainActor

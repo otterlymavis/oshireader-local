@@ -82,29 +82,40 @@ func iso8601String(from date: Date) -> String {
     _ISO8601Cache.withoutFractional.string(from: date)
 }
 
-private let _relativeDateTimeFormatters: [String: RelativeDateTimeFormatter] = {
-    let localeIdentifiers = [
-        "system": Locale.current.identifier,
-        "en": "en_US",
-        "ja": "ja_JP",
-        "zh-TW": "zh_Hant_TW",
-        "zh-CN": "zh_Hans_CN"
-    ]
-    return localeIdentifiers.mapValues { identifier in
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        formatter.locale = Locale(identifier: identifier)
-        return formatter
-    }
-}()
+/// Relative-time formatters keyed by app language code. Built on first use
+/// and guarded by a lock, since callers aren't confined to one thread.
+private let _relativeDateTimeFormatterLock = NSLock()
+private var _relativeDateTimeFormatters: [String: RelativeDateTimeFormatter] = [:]
+
+/// App language code → formatter locale. A code not listed here (a language
+/// added to `I18nManager` later) is used as a locale identifier directly, so
+/// it still follows the app language instead of the device's.
+private let _relativeTimeLocaleIdentifiers = [
+    "en": "en_US",
+    "ja": "ja_JP",
+    "zh-TW": "zh_Hant_TW",
+    "zh-CN": "zh_Hans_CN"
+]
 
 func relativeTimeString(
     from date: Date,
     relativeTo reference: Date = Date(),
     language: String? = nil
 ) -> String {
-    let formatter = _relativeDateTimeFormatters[language ?? "system"]
-        ?? _relativeDateTimeFormatters["system"]!
+    // No language means the device's current locale, read now rather than
+    // once at launch so a system language change is picked up.
+    let locale = language.map { Locale(identifier: _relativeTimeLocaleIdentifiers[$0] ?? $0) } ?? .current
+    _relativeDateTimeFormatterLock.lock()
+    defer { _relativeDateTimeFormatterLock.unlock() }
+    let formatter: RelativeDateTimeFormatter
+    if let cached = _relativeDateTimeFormatters[locale.identifier] {
+        formatter = cached
+    } else {
+        formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.locale = locale
+        _relativeDateTimeFormatters[locale.identifier] = formatter
+    }
     return formatter.localizedString(for: date, relativeTo: reference)
 }
 

@@ -275,7 +275,9 @@ class I18nManager: ObservableObject {
         ],
         "refreshStatusJustNow": [
             "en": "just now",
-            "ja": "たった今",
+            // Every ja status template is "{time}に…"; "たった今に更新" reads
+            // wrong, "数秒前に更新" doesn't.
+            "ja": "数秒前",
             "zh-TW": "剛剛",
             "zh-CN": "刚刚"
         ],

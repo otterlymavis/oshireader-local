@@ -201,23 +201,26 @@ final class RefreshDiagnostics: ObservableObject {
         persistHealthRecords()
     }
 
-    var statusText: String {
-        if isRefreshing { return "Refreshing on device…" }
-        guard let completed = lastCompletedAt else { return "Not refreshed yet" }
-        let relative = Self.relativeRefreshTime(for: completed, relativeTo: Date())
-        guard lastSucceeded == true else {
-            return lastWasPartial
-                ? "Refresh incomplete \(relative) · showing cached items"
-                : "Refresh failed \(relative) · showing cached items"
+    /// The one place the refresh-status line is worded, in the app language.
+    func statusText(i18n: I18nManager, now: Date = Date()) -> String {
+        if isRefreshing { return i18n.t("refreshStatusRefreshing") }
+        guard let completed = lastCompletedAt else { return i18n.t("refreshStatusNever") }
+
+        let elapsed = abs(now.timeIntervalSince(completed)) < 5
+            ? i18n.t("refreshStatusJustNow")
+            : relativeTimeString(from: completed, relativeTo: now, language: i18n.lang)
+
+        let key: String
+        if lastSucceeded != true {
+            key = lastWasPartial ? "refreshStatusIncompleteCached" : "refreshStatusFailedCached"
+        } else if lastWasPartial {
+            key = lastAddedCount > 0 ? "refreshStatusUpdatedNewIncomplete" : "refreshStatusCheckedIncomplete"
+        } else {
+            key = lastAddedCount > 0 ? "refreshStatusUpdatedNew" : "refreshStatusCheckedCurrent"
         }
-        if lastWasPartial {
-            return lastAddedCount > 0
-                ? "Updated \(relative) · \(lastAddedCount) new · some sources incomplete"
-                : "Checked \(relative) · some sources incomplete"
-        }
-        return lastAddedCount > 0
-            ? "Updated \(relative) · \(lastAddedCount) new"
-            : "Checked \(relative) · feed is current"
+        return i18n.t(key)
+            .replacingOccurrences(of: "{time}", with: elapsed)
+            .replacingOccurrences(of: "{count}", with: String(lastAddedCount))
     }
 
     var sourceSummaryText: String {
@@ -377,13 +380,6 @@ final class RefreshDiagnostics: ObservableObject {
             )
         }
         return (folded.values + recent).sorted { $0.checkedAt < $1.checkedAt }
-    }
-
-    private static func relativeRefreshTime(for date: Date, relativeTo now: Date) -> String {
-        guard abs(now.timeIntervalSince(date)) >= 5 else { return "just now" }
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .short
-        return formatter.localizedString(for: date, relativeTo: now)
     }
 
     private func persistHealthRecords() {
