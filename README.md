@@ -4,11 +4,7 @@ OshiReader is a native SwiftUI iOS app that tracks favorite creators, idols, and
 
 The core app is local-only: ingestion runs on-device in `ios-swift/OshiReader/IngestionService.swift`, and feed data is stored locally. Best-effort alerts and background refresh are free and run on the device; iOS controls when background work runs.
 
-The default iOS build is free-only. `PUSH_SUBSCRIPTION_PRODUCT_IDS` is empty, so purchase controls and paid backend synchronization stay disabled. The optional paid implementation remains in the codebase for a later release; when enabled, it adds hosted polling, backend feed refresh, and guaranteed push without replacing on-device ingestion or local storage.
-
-The deferred paid catalog defines monthly and yearly subscriptions for up to 10 watch words, plus a non-consumable one-time plan for 1 watch word. Before a paid release, App Store Connect must contain all three products and the hosted backend must map each product ID to its `paid-catalog.json` watch-word limit (10 / 10 / 1). Lifetime purchase, restore, subscription coexistence, and fallback after subscription expiry must be verified together.
-
-Paid release candidates also need the automated contract gate and a TestFlight/device acceptance checklist. Simulator and build results do not substitute for sandbox purchase, entitled backend, physical-device APNs, or real background-execution proof.
+There is no paid tier or hosted backend. A paid hosted lane (StoreKit purchases, server polling, APNs push) existed in earlier commits and was removed; see the git history if it is brought back.
 
 ## Project Structure
 
@@ -65,9 +61,3 @@ On-device ingestion currently reads these sources:
 | News/RSS | Curated Japanese entertainment RSS feeds |
 
 Watch terms support aliases. Ingestion searches the primary keyword and each alias while storing matches against the original watch term.
-
-## Paid parity boundary
-
-OshiReader Local includes the ordinary paid-user backend functions from OshiReader+: StoreKit entitlement verification, hosted term copies and feed continuation, hosted source status, guaranteed push, pending notification controls, hosted item muting, APNs credential recovery and cleanup, and opt-in bounded client diagnostics. Local profiles, feed data, ingestion, and fallback alerts remain authoritative on the device.
-
-The app intentionally does not expose server-global source credentials, admin polling and maintenance, APNs administration, or automatic backend-to-Local term importing. Those are administrative/server-ownership surfaces rather than paid end-user features.

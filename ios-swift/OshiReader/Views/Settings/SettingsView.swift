@@ -26,23 +26,10 @@ struct SettingsView: View {
     // full refresh is noticeably slower, so nudge the user rather than
     // hard-blocking additional terms.
     static let manyActiveTermsThreshold = 15
+    static let standardEULAURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
 
     private var sheetDismissBinding: Binding<Bool> {
         Binding(get: { activeSheet != nil }, set: { if !$0 { activeSheet = nil } })
-    }
-
-    static func shouldShowHostedSourceStatus(
-        isPaidConfigured: Bool,
-        hasActiveEntitlement: Bool
-    ) -> Bool {
-        isPaidConfigured && hasActiveEntitlement
-    }
-
-    static func shouldShowPaidDiagnostics(
-        isPaidConfigured: Bool,
-        hasActiveEntitlement: Bool
-    ) -> Bool {
-        isPaidConfigured && hasActiveEntitlement
     }
 
     var body: some View {
@@ -100,14 +87,6 @@ struct SettingsView: View {
                     // attention badge without the root Form observing it.
                     NotificationsSettingsLink(theme: theme, i18n: i18n, appearance: appearance)
 
-                    if PlusStore.isPaidPushConfigured {
-                        NavigationLink {
-                            PaidBackendSettingsView(theme: theme, i18n: i18n, appearance: appearance)
-                        } label: {
-                            Label(i18n.t("paidBackendSectionTitle"), systemImage: "server.rack")
-                        }
-                        .accessibilityIdentifier("settings.paidBackendLink")
-                    }
                 }
 
                 // Section: Data & sync
@@ -141,7 +120,7 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("settings.privacyPolicyLink")
 
-                    Link(destination: PlusStore.standardEULAURL) {
+                    Link(destination: Self.standardEULAURL) {
                         Label(i18n.t("termsOfUse"), systemImage: "doc.text")
                     }
                     .accessibilityIdentifier("settings.termsOfUseLink")

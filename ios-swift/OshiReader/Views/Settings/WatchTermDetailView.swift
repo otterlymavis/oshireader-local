@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Per-term settings, opened by tapping a Watch Term row. Everything that used
-/// to crowd the row inline — collection mode, source selection, guaranteed
-/// push, avatar and alias editing — lives here so the list row stays scannable
+/// to crowd the row inline — collection mode, source selection,
+/// avatar and alias editing — lives here so the list row stays scannable
 /// (avatar, keyword, one bell button, the active toggle).
 struct WatchTermDetailView: View {
     let termID: String
@@ -15,14 +15,6 @@ struct WatchTermDetailView: View {
     @ObservedObject var i18n: I18nManager
     let allPlatforms: [(String, String)]
 
-    let showsGuaranteedPush: Bool
-    let pushTermLimit: Int
-    let pushTermCount: Int
-    let pushTermBeingUpdated: String?
-    let manualPushTermBeingUpdated: String?
-    let onSetPushEnabled: (Bool, WatchTerm) async -> Void
-    let onNotifyPushNow: (WatchTerm) async -> Void
-    let onClearPushPending: (WatchTerm) async -> Void
     let onAliasLimitReached: () -> Void
 
     @State private var addingAlias = false
@@ -38,9 +30,6 @@ struct WatchTermDetailView: View {
                     collectionModeSection(for: term)
                     sourceSection(for: term)
                     aliasSection(for: term)
-                    if showsGuaranteedPush {
-                        guaranteedPushSection(for: term)
-                    }
                 }
             } else {
                 Color.clear
@@ -154,55 +143,6 @@ struct WatchTermDetailView: View {
                 } label: {
                     Label(i18n.t("addAlias"), systemImage: "plus")
                 }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func guaranteedPushSection(for term: WatchTerm) -> some View {
-        let bound = term.backendTermID != nil
-        let busy = pushTermBeingUpdated != nil || manualPushTermBeingUpdated != nil
-        let atLimit = !bound && (pushTermLimit == 0 || pushTermCount >= pushTermLimit)
-
-        Section {
-            Button {
-                Task { await onSetPushEnabled(!bound, term) }
-            } label: {
-                HStack {
-                    Label(
-                        i18n.t("guaranteedPush"),
-                        systemImage: bound
-                            ? "antenna.radiowaves.left.and.right"
-                            : "antenna.radiowaves.left.and.right.slash"
-                    )
-                    .foregroundColor(bound ? theme.colors.primary : theme.colors.text)
-                    Spacer()
-                    if bound {
-                        Image(systemName: "checkmark")
-                            .foregroundColor(theme.colors.primary)
-                    }
-                }
-            }
-            .disabled(busy || atLimit)
-            .accessibilityLabel("Guaranteed push")
-            .accessibilityValue(bound ? "on" : "off")
-            .accessibilityIdentifier("settings.keywordPush.\(term.keyword)")
-
-            if PaidNotificationControlPolicy.showsPendingActions(backendTermID: term.backendTermID) {
-                Button {
-                    Task { await onNotifyPushNow(term) }
-                } label: {
-                    Label(i18n.t("paidPushNotifyNow"), systemImage: "bell.and.waves.left.and.right")
-                }
-                Button(role: .destructive) {
-                    Task { await onClearPushPending(term) }
-                } label: {
-                    Label(i18n.t("paidPushClearPending"), systemImage: "bell.slash")
-                }
-            }
-        } footer: {
-            if atLimit {
-                Text(i18n.t("paidPushPausedSelection"))
             }
         }
     }

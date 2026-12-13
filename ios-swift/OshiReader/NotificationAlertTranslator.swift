@@ -3,8 +3,8 @@ import NaturalLanguage
 import Translation
 
 /// Translates post titles / bodies into the app language the user picked
-/// (`I18nManager.lang`): local alerts before they're scheduled, paid pushes in
-/// the service extension, and feed cards when "Translate feed" is on.
+/// (`I18nManager.lang`): local alerts before they're scheduled, and feed
+/// cards when "Translate feed" is on.
 ///
 /// On-device only (Apple Translation, iOS 26+ for the UI-less
 /// `TranslationSession(installedSource:target:)`), so it also works inside a
@@ -14,7 +14,7 @@ import Translation
 /// or dropped over translation.
 @MainActor
 final class NotificationAlertTranslator {
-    /// Alerts (local and paid push).
+    /// Local alerts.
     static let shared = NotificationAlertTranslator(maximumCachedTranslations: 100)
     /// Feed cards. A separate instance so a screenful of cards timing out on a
     /// cold model load can't back a pair off for alerts, and scrolling can't

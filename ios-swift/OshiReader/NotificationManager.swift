@@ -71,23 +71,16 @@ private struct QueuedIndividualNotification: Codable, Equatable {
 @MainActor
 final class NotificationManager: ObservableObject {
     static let shared = NotificationManager()
-    // Must match the category emitted by the paid-push backend and the
-    // notification content extension's UNNotificationExtensionCategory.
+    // Category for local alerts; carries the Open / Save actions.
     static let categoryIdentifier = "OSHI_RESULT_PREVIEW"
     static let openActionIdentifier = "oshireader.notification.open"
     static let saveActionIdentifier = "oshireader.notification.save"
 
     @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
-    @Published private(set) var lastRemoteRegistrationError: String?
     @Published private(set) var catchUpItemCount = 0
     @Published private(set) var catchUpRevealRequest = 0
 
     private let center: NotificationCenterClient
-    private let remoteRegistration: @MainActor () -> Void
-    private let registerDeviceToken: @MainActor (String) async throws -> Void
-    private let registeredTokenProvider: () -> String?
-    private let retrySleeper: (UInt64) async throws -> Void
-    private let registrationRetryDelays: [UInt64]
     private let notificationQueueDefaults: UserDefaults
     private let notificationQueueProfileIDProvider: () -> UUID
     private let nowProvider: () -> Date
@@ -97,11 +90,6 @@ final class NotificationManager: ObservableObject {
     private let maximumAttachmentBytes: Int64 = 10 * 1024 * 1024
     private var localNotificationGeneration = 0
     private var authorizationRequestTask: Task<(granted: Bool, status: UNAuthorizationStatus), Never>?
-    private var lastRegisteredDeviceToken: String?
-    private var lastAttemptedDeviceToken: String?
-    private var registrationRetryTask: Task<Void, Never>?
-    private var registrationRetryAttempt = 0
-    private var tokenRegistrationWaiters: [UUID: CheckedContinuation<Bool, Never>] = [:]
     private var notificationQueueProfileID: UUID
     private var queuedIndividualNotifications: [QueuedIndividualNotification]
     // Keep the unread membership after delivery: a later refresh replaces the
@@ -125,22 +113,6 @@ final class NotificationManager: ObservableObject {
 
     init(
         center: NotificationCenterClient = UNUserNotificationCenter.current(),
-        initialRegisteredDeviceToken: String? = nil,
-        registeredTokenProvider: @escaping () -> String? = {
-            BackendClient.shared.hasRegisteredAPNSDeviceForCurrentEnvironment
-                ? KeychainHelper.read(.apnsDeviceToken)
-                : nil
-        },
-        remoteRegistration: @escaping @MainActor () -> Void = {
-            UIApplication.shared.registerForRemoteNotifications()
-        },
-        registerDeviceToken: @escaping @MainActor (String) async throws -> Void = { token in
-            try await BackendClient.shared.registerAPNSToken(token)
-        },
-        registrationRetryDelays: [UInt64] = [1, 5, 30, 120],
-        retrySleeper: @escaping (UInt64) async throws -> Void = { seconds in
-            try await Task.sleep(nanoseconds: seconds * 1_000_000_000)
-        },
         notificationQueueDefaults: UserDefaults = .standard,
         notificationQueueProfileIDProvider: @escaping () -> UUID = {
             LocalProfileStore.shared.currentProfileIDThreadSafe
@@ -154,11 +126,6 @@ final class NotificationManager: ObservableObject {
     ) {
         let initialQueueProfileID = notificationQueueProfileIDProvider()
         self.center = center
-        self.remoteRegistration = remoteRegistration
-        self.registerDeviceToken = registerDeviceToken
-        self.registeredTokenProvider = registeredTokenProvider
-        self.registrationRetryDelays = registrationRetryDelays
-        self.retrySleeper = retrySleeper
         self.notificationQueueDefaults = notificationQueueDefaults
         self.notificationQueueProfileIDProvider = notificationQueueProfileIDProvider
         self.nowProvider = nowProvider
@@ -180,7 +147,6 @@ final class NotificationManager: ObservableObject {
             profileID: initialQueueProfileID,
             now: nowProvider()
         )
-        self.lastRegisteredDeviceToken = initialRegisteredDeviceToken ?? registeredTokenProvider()
 
         // Migration cleanup does not require notification authorization. Run it
         // synchronously so a legacy digest cannot survive an upgrade performed
@@ -214,163 +180,6 @@ final class NotificationManager: ObservableObject {
 
     var canScheduleNotifications: Bool {
         authorizationStatus == .authorized || authorizationStatus == .provisional || authorizationStatus == .ephemeral
-    }
-
-    var hasRemoteDeviceToken: Bool {
-        lastRegisteredDeviceToken != nil || registeredTokenProvider() != nil
-    }
-
-    func registerForRemoteNotificationsForDeviceAuthentication(
-        resetRetryStateIfExhausted: Bool = true
-    ) {
-        if resetRetryStateIfExhausted,
-           registrationRetryTask == nil,
-           registrationRetryAttempt >= registrationRetryDelays.count {
-            resetRegistrationRetryState()
-        }
-        remoteRegistration()
-    }
-
-    func ensureRemoteNotificationsRegistered(
-        timeout: TimeInterval = 12,
-        forceRefresh: Bool = true
-    ) async -> Bool {
-        if !forceRefresh, hasRemoteDeviceToken, lastRemoteRegistrationError == nil {
-            return true
-        }
-        if forceRefresh {
-            resetRegistrationRetryState()
-            lastRemoteRegistrationError = nil
-        }
-
-        return await withCheckedContinuation { continuation in
-            let waiterID = UUID()
-            tokenRegistrationWaiters[waiterID] = continuation
-
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                if forceRefresh, let cachedToken = self.registeredTokenProvider() {
-                    await self.attemptDeviceRegistration(token: cachedToken)
-                } else {
-                    self.registerForRemoteNotificationsForDeviceAuthentication()
-                }
-            }
-
-            Task { @MainActor [weak self] in
-                let nanoseconds = UInt64(max(0, timeout) * 1_000_000_000)
-                try? await Task.sleep(nanoseconds: nanoseconds)
-                guard let self, let waiter = self.tokenRegistrationWaiters.removeValue(forKey: waiterID) else {
-                    return
-                }
-                waiter.resume(returning: false)
-            }
-        }
-    }
-
-    nonisolated static func deviceTokenString(_ data: Data) -> String {
-        data.map { String(format: "%02x", $0) }.joined()
-    }
-
-    func handleRegisteredDeviceToken(_ deviceToken: Data) async {
-        await attemptDeviceRegistration(token: Self.deviceTokenString(deviceToken))
-    }
-
-    func handleRemoteNotificationRegistrationFailed(_ error: Error) {
-        lastRemoteRegistrationError = error.localizedDescription
-        scheduleRegistrationRetry()
-    }
-
-    /// Drops a server-rejected APNs registration without unregistering it
-    /// remotely. The next app-active registration obtains and verifies a fresh
-    /// credential, while notification routing immediately falls back to Local.
-    func invalidateRemoteNotificationRegistration() {
-        resetRegistrationRetryState()
-        lastRegisteredDeviceToken = nil
-        lastAttemptedDeviceToken = nil
-        lastRemoteRegistrationError = nil
-        _ = KeychainHelper.save(.apnsDeviceToken, nil)
-        _ = KeychainHelper.save(.apnsDeviceEnvironment, nil)
-        completeTokenRegistrationWaiters(success: false)
-    }
-
-    /// Clears a completed server-side deletion only when it still targets the
-    /// registration currently persisted by this installation. APNs
-    /// registration persistence is also main-actor isolated, so the comparison
-    /// and clear cannot race a newly verified token within the process.
-    @discardableResult
-    func invalidateRemoteNotificationRegistration(
-        ifTokenMatches token: String,
-        environment: String?
-    ) -> Bool {
-        guard KeychainHelper.read(.apnsDeviceToken) == token,
-              KeychainHelper.read(.apnsDeviceEnvironment) == environment
-        else { return false }
-        invalidateRemoteNotificationRegistration()
-        return true
-    }
-
-    private func attemptDeviceRegistration(token: String) async {
-        lastAttemptedDeviceToken = token
-        do {
-            try await registerDeviceToken(token)
-            resetRegistrationRetryState()
-            lastRegisteredDeviceToken = token
-            lastRemoteRegistrationError = nil
-            lastAttemptedDeviceToken = nil
-            completeTokenRegistrationWaiters(success: true)
-        } catch {
-            lastRemoteRegistrationError = error.localizedDescription
-            scheduleRegistrationRetry()
-        }
-    }
-
-    private func scheduleRegistrationRetry() {
-        guard registrationRetryTask == nil else { return }
-        guard registrationRetryAttempt < registrationRetryDelays.count else {
-            completeTokenRegistrationWaiters(success: false)
-            return
-        }
-        let delay = registrationRetryDelays[registrationRetryAttempt]
-        registrationRetryAttempt += 1
-        registrationRetryTask = Task { @MainActor [weak self] in
-            guard let self else { return }
-            do {
-                try await self.retrySleeper(delay)
-            } catch {
-                return
-            }
-            guard !Task.isCancelled else { return }
-            self.registrationRetryTask = nil
-            if let token = self.lastAttemptedDeviceToken {
-                await self.attemptDeviceRegistration(token: token)
-            } else {
-                self.remoteRegistration()
-            }
-        }
-    }
-
-    private func resetRegistrationRetryState() {
-        registrationRetryTask?.cancel()
-        registrationRetryTask = nil
-        registrationRetryAttempt = 0
-    }
-
-    private func completeTokenRegistrationWaiters(success: Bool) {
-        let waiters = tokenRegistrationWaiters.values
-        tokenRegistrationWaiters.removeAll()
-        for waiter in waiters { waiter.resume(returning: success) }
-    }
-
-    nonisolated static func shouldScheduleLocalNotification(
-        for term: WatchTerm,
-        pushDeliveryState: PushDeliveryState,
-        hasRegisteredAPNSDevice: Bool
-    ) -> Bool {
-        guard term.notify_on_new else { return false }
-        let serverOwnsDelivery = term.backendTermID != nil
-            && pushDeliveryState == .active
-            && hasRegisteredAPNSDevice
-        return !serverOwnsDelivery
     }
 
     func refreshAuthorizationStatus() async {
@@ -440,8 +249,8 @@ final class NotificationManager: ObservableObject {
     }
 
     /// Acknowledges only this post, never every unread post in its keyword.
-    /// Notification identifiers and profile tags keep hosted alerts and other
-    /// profiles outside this local-reader operation.
+    /// Notification identifiers and profile tags keep other profiles outside
+    /// this local-reader operation.
     func markReviewed(itemID: String) async {
         let requestedProfileID = notificationQueueProfileIDProvider()
         while isReviewingNotifications {
@@ -600,15 +409,7 @@ final class NotificationManager: ObservableObject {
         guard !Task.isCancelled, generation == localNotificationGeneration else { return }
         guard canScheduleNotifications else { return }
 
-        let pushDeliveryState = PlusStore.shared.pushDeliveryState
-        let hasRegisteredAPNSDevice = BackendClient.shared.hasRegisteredAPNSDeviceForCurrentEnvironment
-        let locallyNotifiedTerms = terms.filter {
-            Self.shouldScheduleLocalNotification(
-                for: $0,
-                pushDeliveryState: pushDeliveryState,
-                hasRegisteredAPNSDevice: hasRegisteredAPNSDevice
-            )
-        }
+        let locallyNotifiedTerms = terms.filter(\.notify_on_new)
         let notifiedKeywords = Set(locallyNotifiedTerms.map(\.keyword))
         guard !notifiedKeywords.isEmpty else { return }
         var notifiedTermsByKeyword: [String: WatchTerm] = [:]

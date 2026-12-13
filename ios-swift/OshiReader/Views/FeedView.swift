@@ -909,7 +909,6 @@ struct FeedView: View {
         if clearSelection, selectedItem?.id == item.id {
             selectedItem = nil
         }
-        Task { await PaidBackendFeedCoordinator.shared.muteHiddenItem(item) }
     }
 
     private func confirmHidePost() {

@@ -327,161 +327,11 @@ class I18nManager: ObservableObject {
             "zh-TW": "背景重新整理：上次執行 {time}",
             "zh-CN": "后台刷新：上次运行 {time}"
         ],
-        "hostedSourceStatus": [
-            "en": "Hosted Source Status",
-            "ja": "ホスト型ソースの状態",
-            "zh-TW": "託管來源狀態",
-            "zh-CN": "托管来源状态"
-        ],
-        "hostedSourceStatusEmpty": [
-            "en": "No hosted source status yet. Check back after the next server refresh.",
-            "ja": "ホスト型ソースの状態はまだありません。次回のサーバー更新後に確認してください。",
-            "zh-TW": "尚無託管來源狀態，請於下次伺服器更新後查看。",
-            "zh-CN": "暂无托管来源状态，请在下次服务器刷新后查看。"
-        ],
-        "hostedSourceStatusLoadError": [
-            "en": "Couldn't load hosted source status. Pull to refresh to try again.",
-            "ja": "ホスト型ソースの状態を読み込めませんでした。下に引っ張って再試行してください。",
-            "zh-TW": "無法載入託管來源狀態，請下拉重新整理再試一次。",
-            "zh-CN": "无法加载托管来源状态，请下拉刷新重试。"
-        ],
-        "hostedSourceStatusAccessUnavailable": [
-            "en": "Hosted source status requires an active paid plan.",
-            "ja": "ホスト型ソースの状態を確認するには有効な有料プランが必要です。",
-            "zh-TW": "查看託管來源狀態需要有效的付費方案。",
-            "zh-CN": "查看托管来源状态需要有效的付费方案。"
-        ],
-        "hostedSourceLastChecked": [
-            "en": "Checked {time}",
-            "ja": "確認 {time}",
-            "zh-TW": "檢查於 {time}",
-            "zh-CN": "检查于 {time}"
-        ],
-        "hostedSourceRecentItems": [
-            "en": "Recent items: {count}",
-            "ja": "最近の項目: {count}件",
-            "zh-TW": "近期項目：{count}",
-            "zh-CN": "近期项目：{count}"
-        ],
-        "hostedSourceConsecutiveFailures": [
-            "en": "Consecutive failures: {count}",
-            "ja": "連続失敗: {count}回",
-            "zh-TW": "連續失敗：{count}",
-            "zh-CN": "连续失败：{count}"
-        ],
-        "hostedSourceJinaDegraded": [
-            "en": "Google News fallback (Jina) is degraded",
-            "ja": "Google Newsのフォールバック（Jina）が低下しています",
-            "zh-TW": "Google 新聞備援（Jina）狀態不佳",
-            "zh-CN": "Google 新闻备用通道（Jina）状态不佳"
-        ],
-        "paidDiagnosticsToggle": [
-            "en": "Share hosted failure diagnostics",
-            "ja": "ホスト機能の障害診断を共有",
-            "zh-TW": "分享託管功能失敗診斷",
-            "zh-CN": "分享托管功能失败诊断"
-        ],
-        "paidDiagnosticsFooter": [
-            "en": "Optional and off by default. Sends bounded app, source, count, and error-category metadata only after paid hosted failures. Keywords, URLs, feed items, and credentials are never included.",
-            "ja": "任意で、初期設定はオフです。有料ホスト機能の障害時のみ、アプリ・ソース・件数・エラー分類の限定的な情報を送信します。キーワード、URL、フィード項目、認証情報は含まれません。",
-            "zh-TW": "此功能為選用且預設關閉。僅在付費託管功能失敗時傳送有限的 app、來源、數量與錯誤分類資訊，絕不包含關鍵字、網址、動態項目或憑證。",
-            "zh-CN": "此功能为可选且默认关闭。仅在付费托管功能失败时发送有限的 app、来源、数量与错误分类信息，绝不包含关键字、网址、动态项目或凭证。"
-        ],
         "dataAndProfilesSection": [
             "en": "Data & Profiles",
             "ja": "データとプロフィール",
             "zh-TW": "資料與設定檔",
             "zh-CN": "数据与配置文件"
-        ],
-        "paidBackendSectionTitle": [
-            "en": "Paid Backend",
-            "ja": "有料バックエンド",
-            "zh-TW": "付費後端",
-            "zh-CN": "付费后端"
-        ],
-        "paidHostedFeedRefresh": [
-            "en": "Hosted feed refresh",
-            "ja": "ホスト型フィード更新",
-            "zh-TW": "託管動態更新",
-            "zh-CN": "托管动态更新"
-        ],
-        "paidStatusActive": [
-            "en": "Active",
-            "ja": "有効",
-            "zh-TW": "使用中",
-            "zh-CN": "使用中"
-        ],
-        "paidStatusInactive": [
-            "en": "Inactive",
-            "ja": "無効",
-            "zh-TW": "未使用",
-            "zh-CN": "未使用"
-        ],
-        "paidFreeExplainer": [
-            "en": "All reading, storage, on-device refresh, and local alerts remain free. A purchase adds hosted polling and guaranteed push.",
-            "ja": "閲覧、保存、端末内での更新、ローカル通知はすべて無料のままです。購入するとホスト型ポーリングと確実なプッシュが追加されます。",
-            "zh-TW": "閱讀、儲存、裝置端更新與本機通知皆維持免費。購買後可額外取得託管輪詢與保證推播。",
-            "zh-CN": "阅读、存储、设备端更新与本地通知均保持免费。购买后可额外获得托管轮询与保证推送。"
-        ],
-        "paidRealtimePushTerms": [
-            "en": "Real-time push terms",
-            "ja": "リアルタイムプッシュのキーワード",
-            "zh-TW": "即時推播關鍵字",
-            "zh-CN": "实时推送关键词"
-        ],
-        "paidBellAntennaExplainer": [
-            "en": "The bell controls free best-effort local alerts. The antenna controls paid guaranteed push.",
-            "ja": "ベルは無料のベストエフォート型ローカル通知を、アンテナは有料の確実なプッシュを切り替えます。",
-            "zh-TW": "鈴鐺控制免費的盡力而為本機通知，天線控制付費的保證推播。",
-            "zh-CN": "铃铛控制免费的尽力而为本地通知，天线控制付费的保证推送。"
-        ],
-        "paidRestorePurchases": [
-            "en": "Restore Purchases",
-            "ja": "購入を復元",
-            "zh-TW": "還原購買項目",
-            "zh-CN": "恢复购买"
-        ],
-        "paidLoadingPurchases": [
-            "en": "Loading purchase options…",
-            "ja": "購入オプションを読み込み中…",
-            "zh-TW": "正在載入購買選項…",
-            "zh-CN": "正在加载购买选项…"
-        ],
-        "paidPurchasesUnavailable": [
-            "en": "Purchase options could not be loaded from the App Store.",
-            "ja": "App Storeから購入オプションを読み込めませんでした。",
-            "zh-TW": "無法從 App Store 載入購買選項。",
-            "zh-CN": "无法从 App Store 加载购买选项。"
-        ],
-        "paidReloadPurchases": [
-            "en": "Reload Purchase Options",
-            "ja": "購入オプションを再読み込み",
-            "zh-TW": "重新載入購買選項",
-            "zh-CN": "重新加载购买选项"
-        ],
-        "paidOneTimeWatchWordPlan": [
-            "en": "One-time purchase · 1 watch word",
-            "ja": "買い切り · ウォッチキーワード1件",
-            "zh-TW": "一次買斷 · 1 個關注關鍵字",
-            "zh-CN": "一次买断 · 1 个关注关键词"
-        ],
-        "paidPushPausedSelection": [
-            "en": "Guaranteed push is paused. Disable terms until usage is within your current limit.",
-            "ja": "確実なプッシュは一時停止中です。使用量が現在の上限内に収まるまでキーワードを無効にしてください。",
-            "zh-TW": "保證推播已暫停。請停用部分關鍵字，直到用量在目前上限之內。",
-            "zh-CN": "保证推送已暂停。请停用部分关键词，直到用量在当前上限之内。"
-        ],
-        "paidPushPausedNoPurchase": [
-            "en": "Guaranteed push is paused because there is no active purchase. Free local alerts remain available.",
-            "ja": "有効な購入がないため、確実なプッシュは一時停止中です。無料のローカル通知は引き続き利用できます。",
-            "zh-TW": "因為沒有有效的購買項目，保證推播已暫停。免費的本機通知仍可使用。",
-            "zh-CN": "因为没有有效的购买项目，保证推送已暂停。免费的本地通知仍可使用。"
-        ],
-        "paidDisable": [
-            "en": "Disable",
-            "ja": "無効にする",
-            "zh-TW": "停用",
-            "zh-CN": "停用"
         ],
         "sourceStatusBadgeOK": [
             "en": "Working",
@@ -620,12 +470,6 @@ class I18nManager: ObservableObject {
             "ja": "アバターを編集",
             "zh-TW": "編輯頭像",
             "zh-CN": "编辑头像"
-        ],
-        "guaranteedPush": [
-            "en": "Guaranteed push",
-            "ja": "確実なプッシュ",
-            "zh-TW": "保證推播",
-            "zh-CN": "保证推送"
         ],
         "aliasLimitReached": [
             "en": "You can add up to 5 aliases per keyword.",
@@ -1060,54 +904,6 @@ class I18nManager: ObservableObject {
             "ja": "iOS設定を開く",
             "zh-TW": "開啟 iOS 設定",
             "zh-CN": "打开 iOS 设置"
-        ],
-        "paidPushNotifyNow": [
-            "en": "Notify Now",
-            "ja": "今すぐ通知",
-            "zh-TW": "立即通知",
-            "zh-CN": "立即通知"
-        ],
-        "paidPushClearPending": [
-            "en": "Clear Notification",
-            "ja": "通知をクリア",
-            "zh-TW": "清除通知",
-            "zh-CN": "清除通知"
-        ],
-        "paidPushNothingPending": [
-            "en": "No new hosted items are waiting to be notified.",
-            "ja": "通知待ちの新しいホスト型項目はありません。",
-            "zh-TW": "目前沒有等待通知的新託管項目。",
-            "zh-CN": "目前没有等待通知的新托管项目。"
-        ],
-        "paidPushDeliveryUnavailable": [
-            "en": "Guaranteed push is paused. Check your paid plan and term limit.",
-            "ja": "確実なプッシュ通知は一時停止中です。有料プランとキーワード上限を確認してください。",
-            "zh-TW": "保證推播已暫停，請檢查付費方案與關鍵字上限。",
-            "zh-CN": "保证推送已暂停，请检查付费方案和关键字上限。"
-        ],
-        "paidPushRegistrationUnavailable": [
-            "en": "Push registration could not be verified. Please try again.",
-            "ja": "プッシュ登録を確認できませんでした。もう一度お試しください。",
-            "zh-TW": "無法驗證推播註冊，請再試一次。",
-            "zh-CN": "无法验证推送注册，请重试。"
-        ],
-        "paidPushTermStale": [
-            "en": "This guaranteed-push term is no longer available on the server. Sync it again.",
-            "ja": "この確実なプッシュ通知キーワードはサーバーにありません。もう一度同期してください。",
-            "zh-TW": "伺服器上已無此保證推播關鍵字，請重新同步。",
-            "zh-CN": "服务器上已无此保证推送关键字，请重新同步。"
-        ],
-        "paidPushTermDisabled": [
-            "en": "Guaranteed push is not enabled for this term.",
-            "ja": "このキーワードでは確実なプッシュ通知が有効ではありません。",
-            "zh-TW": "此關鍵字尚未啟用保證推播。",
-            "zh-CN": "此关键字尚未启用保证推送。"
-        ],
-        "paidPushActionFailed": [
-            "en": "The hosted notification action failed. Please try again.",
-            "ja": "ホスト型通知の操作に失敗しました。もう一度お試しください。",
-            "zh-TW": "託管通知操作失敗，請再試一次。",
-            "zh-CN": "托管通知操作失败，请重试。"
         ],
         "notificationStatusEnabled": [
             "en": "Enabled",

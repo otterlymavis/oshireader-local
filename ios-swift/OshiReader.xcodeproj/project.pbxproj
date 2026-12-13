@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		00F290956537C98A04BE0DC5 /* NotificationAlertTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 479C9F03FCAA842F1AB5C6CE /* NotificationAlertTranslator.swift */; };
-		0147BADA6F83002DDCCEF492 /* PaidPushTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB93D67FEBB4EF9B7FE304B /* PaidPushTests.swift */; };
 		04ECF722D087530C866ACCCF /* app_icon_preview_black_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 16AC7000186EF1AE3E971C44 /* app_icon_preview_black_bg.png */; };
 		05DC981DC95AD50E05C6336E /* ICloudSyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEF97E830E2C709924CEBC3 /* ICloudSyncSettingsView.swift */; };
 		0A322081F67D3115298CA072 /* FeedQueryingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A605D8E273DCA72E622AEEE3 /* FeedQueryingTests.swift */; };
@@ -18,7 +17,6 @@
 		10DD81AB5B111BD29BC4C76B /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02418F20B46B959DA941B54A /* AppLogger.swift */; };
 		1139EA0DCA66701E71B071F7 /* LocalRefreshCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 753E0324E3B4665896516C12 /* LocalRefreshCoordinator.swift */; };
 		15E2283EDF51A13E2895271E /* ReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866A42C8B01CDE66550FBC36 /* ReaderView.swift */; };
-		1A123D1A3AC3881CF7D7ED92 /* PaidBackendSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCB49683A8799B72746A15A6 /* PaidBackendSettingsView.swift */; };
 		1A5517EB824E35E3C7C4A7D6 /* ExtensionStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D8E3C1B440572DBA2FD128 /* ExtensionStrings.swift */; };
 		1C4CDBFD8F1F4384C3CCA202 /* CloudSyncManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFC4064786481670E5051013 /* CloudSyncManager.swift */; };
 		1F5F15211AEF3A6A4335A881 /* PlatformRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86982AF846CF5F002A8068BE /* PlatformRegistry.swift */; };
@@ -26,7 +24,6 @@
 		2900AF5AC0B858A33B944506 /* FeedTranslationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C32D46F8575265000B529CB /* FeedTranslationState.swift */; };
 		29A8075BD371F81336CBAD15 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2869465BDD01355AC22442F /* PrivacyPolicyView.swift */; };
 		2D631170F7550DEF263CFE8E /* QuietHours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91138D12C85BFE8A84D02216 /* QuietHours.swift */; };
-		39D58DDFF3BFD26E44F9B8BA /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3772D9B136A80213A2F20005 /* NotificationService.swift */; };
 		3A5EF9BED92C6586E48DD522 /* CustomURLsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2EB2292A40CF27516AF61E /* CustomURLsTests.swift */; };
 		3AB3254733131B0DD9FF3935 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0DBC0B647BE9C319275510 /* KeychainHelper.swift */; };
 		3F56F6C118A8F9790E4B900A /* SavedBookmarksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6C1CB795D1C2C6476413D4 /* SavedBookmarksTests.swift */; };
@@ -35,7 +32,6 @@
 		4387078202A121DDEAC75825 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38E2A4AD366F04A8FA48CA53 /* SettingsView.swift */; };
 		45853A8BCEBA615F1B1717A4 /* FeedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84500A11E3895A0801822A4E /* FeedView.swift */; };
 		46C02A63B3734A9FBD1FE1E7 /* AutoRefreshSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08B1039356C8E3F4DDE9B9E /* AutoRefreshSettingsTests.swift */; };
-		472825D9F56EF337324626C3 /* MainInterface.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 44E39475BA19C302F4FA4E34 /* MainInterface.storyboard */; };
 		49E5880FFE2A6AF00E40CB11 /* OshiReaderWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8DF12C3060E778F400352CB9 /* OshiReaderWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4D5B8601900B57538D633AE6 /* MultiKeywordSourceFetchingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99AB7408CEA4F755369E8E83 /* MultiKeywordSourceFetchingTests.swift */; };
 		4F71751AD6ACFE9A094CD7A3 /* ReaderSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2180149C9256C0D1EE52951D /* ReaderSettingsView.swift */; };
@@ -53,33 +49,25 @@
 		5FE268AC78158D090A4D06BE /* ExtensionStrings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D8E3C1B440572DBA2FD128 /* ExtensionStrings.swift */; };
 		602879E53145AA342A97899F /* WatchTermsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3BD3F552894B2E08AD088A2 /* WatchTermsTests.swift */; };
 		60585715858466B338A4F086 /* ForegroundAutoRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1118BB657059BA4F91C1030 /* ForegroundAutoRefresh.swift */; };
-		60A839A5BD94ED446A9496B3 /* PaidBackendFeedCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7657F45262B9CF0C0CC45DC6 /* PaidBackendFeedCoordinator.swift */; };
 		615EFC243DAE9ECC7BFB4DCF /* AvatarCompositionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF44B302F88B980D4CE83D1A /* AvatarCompositionsTests.swift */; };
 		6272FB99110FEDA507C0F5D8 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C607233A1D4F78BDDD5A7C4 /* ContentView.swift */; };
 		6395E431A0ADD140ECEACBFE /* SourceStatusSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DFBED5896E9A350F1637BD /* SourceStatusSection.swift */; };
-		641FC40BA65E7095FCD5DE81 /* BackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FAFCC06D9B5C39A50FD1995 /* BackendClient.swift */; };
-		66C1C090CDDA1AFCA8176FD3 /* PushTermRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80E757C2516D2F21FD7446E0 /* PushTermRegistry.swift */; };
 		67C6F5B478721EC036CF7434 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5FC58E9F3D83C9EE024E3AA /* AppearanceSettingsView.swift */; };
 		67E3E43BCE3FCFD489E89088 /* app_icon_preview_white_line_black_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = C5D040C2B5C75B3256B8C9E2 /* app_icon_preview_white_line_black_bg.png */; };
 		6969C73B8C9DA16AC4C8F726 /* I18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75492232667474AE9C22A904 /* I18n.swift */; };
 		6981317FF64555AC90CF5868 /* WallpaperRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F5CB32111D0FB50693DE4BD /* WallpaperRenderer.swift */; };
 		69C38841AFD337A40569AFB4 /* OshiReaderShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3CB59FE6D93CC7AD75547E56 /* OshiReaderShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		6D45589EEAE5938D4A146332 /* NotificationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EF0BA8188C3E098C537A3D4 /* NotificationViewController.swift */; };
 		743F660E72AD1787BA51F711 /* BackgroundRunTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B560E45CD9F81334B6A04D4 /* BackgroundRunTrace.swift */; };
 		75F9570478935E8B02FC3AC5 /* OPMLExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19AB271592D587FC13D28880 /* OPMLExportTests.swift */; };
 		7A25A83CCF90673F8E2BB8A0 /* OshiReaderWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767B63640366C3537A66102B /* OshiReaderWidget.swift */; };
-		7DF1A94CE5DC06966EF67058 /* PlusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFEE73C3EA123E2E45BE416F /* PlusStore.swift */; };
 		7DFACC0D4D12882AE7987817 /* PendingShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */; };
 		801E0EF4B45D95AF6851665D /* WatchTermDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B46F32BCDD8CADC205B2E597 /* WatchTermDetailView.swift */; };
 		8295B9798BAB2CD8379BEACD /* IngestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A70A437B3A48A6BBA842CF /* IngestionService.swift */; };
 		84E6A3B31ECACD65FB2F003A /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459E75CAD522B9781519DCDF /* AppGroup.swift */; };
 		873A32EA2C39E65224BABDCA /* EncryptedBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D664F1A79B84759EDFCFE098 /* EncryptedBackup.swift */; };
-		8966E6CF4A9D8126DC1109E2 /* PushSyncCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 312ECD543B67201EEE7E3B70 /* PushSyncCoordinator.swift */; };
 		8D0AC947B753E66F01023769 /* WatchTermsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DEBA1F48479A10565476E2B /* WatchTermsSection.swift */; };
 		8E124CC45D5FCE6055056943 /* DataProfilesSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4190AE7A6460C9FDB18912A /* DataProfilesSettingsView.swift */; };
-		8EFD82EA18F7989551999231 /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 71403B2E353A802934EBD54F /* UserNotificationsUI.framework */; };
 		92793B84417591C6F67CB6B4 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C7E2AD85F46D55CDAD349D /* Models.swift */; };
-		97502E39C532758CD223E908 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02418F20B46B959DA941B54A /* AppLogger.swift */; };
 		9786E4F1C9BABC2308E4F42F /* SettingsSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01AEADFDC09C5DAA861E5F07 /* SettingsSupport.swift */; };
 		9B6B9F8DC4D72FD9CB5D1F12 /* CredentialsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B01690CFB0C0B6AC9A112E65 /* CredentialsSettingsView.swift */; };
 		9BC9C454E4C9D70354486902 /* PlatformRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86982AF846CF5F002A8068BE /* PlatformRegistry.swift */; };
@@ -91,8 +79,6 @@
 		AE934F2A3A2459DF45805CAE /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC3F55F7896C2F1670977F9 /* NotificationSettingsView.swift */; };
 		AEBB3D455715E7303DD821BE /* RecentTermUsageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0296C552A004B73654BE7AEC /* RecentTermUsageStore.swift */; };
 		B13AB260CF59F16F0ED93B9B /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7449B95E462507B33C61B6A /* ShareViewController.swift */; };
-		B307C8178EB7E6BCEC7BC5BB /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459E75CAD522B9781519DCDF /* AppGroup.swift */; };
-		B468454A79713BFE933B3371 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8451BE642CEFB0250CC38029 /* UserNotifications.framework */; };
 		B55A10C99E20507DE0F3834E /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A059DFAA25028841278FC4 /* AppDelegate.swift */; };
 		BB6B0B05CAB681EA2070F9FD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 281B85D31BF641436C65758B /* Assets.xcassets */; };
 		BE3D630219B70EABDAEA04BA /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA4656BA51F509A9A84ED250 /* NetworkManager.swift */; };
@@ -109,14 +95,11 @@
 		CB45E12713243928A5088590 /* LocalDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC815F05EA634BBCAB4CCF02 /* LocalDB.swift */; };
 		CBD8FE72D221C32C495A5D5E /* NotificationTranslationSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C047753B7C7880512A94128 /* NotificationTranslationSection.swift */; };
 		D52495292898CC66D9765714 /* OshiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16205C1ECDAC6AB69095DEDA /* OshiView.swift */; };
-		DB8D0FBCCF101C3203585F90 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8451BE642CEFB0250CC38029 /* UserNotifications.framework */; };
 		DF209DB68817A4F2F8248D5B /* NotificationNavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720597F8B0D3B8680AAB2C90 /* NotificationNavigationManager.swift */; };
-		E5EBBB84219705ED18D72BAB /* HostedSourceStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B54D0D337B943C234DD82C /* HostedSourceStatusView.swift */; };
 		F46CEBC6E65E66A628181196 /* AvatarEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22EE2906443FC7711C23B3A /* AvatarEditorView.swift */; };
 		F5552C78BFC7538E35202795 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB4698197160905DBD0B1085 /* BackgroundRefreshManager.swift */; };
 		F7E683333A8FBCCFECD77E0A /* ShareConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1243134D0DD96BDA1C961E74 /* ShareConfirmationView.swift */; };
 		FB106A1DD6864D2F0B84A86E /* SavedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 170F57BD3D60F9B8037B9376 /* SavedView.swift */; };
-		FE677EA5FA99C98DDA77AF96 /* NotificationAlertTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 479C9F03FCAA842F1AB5C6CE /* NotificationAlertTranslator.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -171,7 +154,6 @@
 		02418F20B46B959DA941B54A /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
 		0296C552A004B73654BE7AEC /* RecentTermUsageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentTermUsageStore.swift; sourceTree = "<group>"; };
 		0A9137A8E2FB9FF2A5535C19 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		0EF0BA8188C3E098C537A3D4 /* NotificationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationViewController.swift; sourceTree = "<group>"; };
 		0FB8EFA6D9E090CC83802EFF /* OshiReader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OshiReader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0FC3F55F7896C2F1670977F9 /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
 		11A0BBF2126EA8E5A490A668 /* OshiReaderWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OshiReaderWidget.entitlements; sourceTree = "<group>"; };
@@ -185,19 +167,13 @@
 		1DE2FB251822D2F52EAA70E7 /* OshiReaderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OshiReaderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2180149C9256C0D1EE52951D /* ReaderSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderSettingsView.swift; sourceTree = "<group>"; };
 		225E5A2942CCC270A7951737 /* LocalProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProfileStore.swift; sourceTree = "<group>"; };
-		25C91E0529FF073A180EBAAB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		281B85D31BF641436C65758B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		283CC012C9E18599FBD8C1E7 /* OshiReaderNotificationContent.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OshiReaderNotificationContent.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		312ECD543B67201EEE7E3B70 /* PushSyncCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushSyncCoordinator.swift; sourceTree = "<group>"; };
 		34D8E3C1B440572DBA2FD128 /* ExtensionStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionStrings.swift; sourceTree = "<group>"; };
-		3772D9B136A80213A2F20005 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		38E2A4AD366F04A8FA48CA53 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3B2EB2292A40CF27516AF61E /* CustomURLsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomURLsTests.swift; sourceTree = "<group>"; };
 		3CB59FE6D93CC7AD75547E56 /* OshiReaderShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OshiReaderShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4368E390D899599CB9800BBF /* AutoRefreshSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoRefreshSettings.swift; sourceTree = "<group>"; };
-		444C2EC8F8C25B253D6550EB /* OshiReaderNotificationService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OshiReaderNotificationService.entitlements; sourceTree = "<group>"; };
 		44856E26AE8119108F4EF73D /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
-		44E39475BA19C302F4FA4E34 /* MainInterface.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = MainInterface.storyboard; sourceTree = "<group>"; };
 		459E75CAD522B9781519DCDF /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
 		470F1460E896D82E6ED8B5A3 /* app_icon_preview_dark_mode_outline.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon_preview_dark_mode_outline.png; sourceTree = "<group>"; };
 		479C9F03FCAA842F1AB5C6CE /* NotificationAlertTranslator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationAlertTranslator.swift; sourceTree = "<group>"; };
@@ -209,22 +185,17 @@
 		5C6C1CB795D1C2C6476413D4 /* SavedBookmarksTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedBookmarksTests.swift; sourceTree = "<group>"; };
 		5CC07FF11F19D7FE9B1FAE96 /* OshiReaderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiReaderUITests.swift; sourceTree = "<group>"; };
 		5F5CB32111D0FB50693DE4BD /* WallpaperRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperRenderer.swift; sourceTree = "<group>"; };
-		5FAFCC06D9B5C39A50FD1995 /* BackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackendClient.swift; sourceTree = "<group>"; };
 		5FB07A4A295E6B82E88BBEB7 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		6DEBA1F48479A10565476E2B /* WatchTermsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTermsSection.swift; sourceTree = "<group>"; };
 		711DA15EF5C72099ADC21791 /* I18nTranslationsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = I18nTranslationsTests.swift; sourceTree = "<group>"; };
-		71403B2E353A802934EBD54F /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = SDKROOT; };
 		720597F8B0D3B8680AAB2C90 /* NotificationNavigationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationNavigationManager.swift; sourceTree = "<group>"; };
 		753E0324E3B4665896516C12 /* LocalRefreshCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalRefreshCoordinator.swift; sourceTree = "<group>"; };
 		75492232667474AE9C22A904 /* I18n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = I18n.swift; sourceTree = "<group>"; };
-		7657F45262B9CF0C0CC45DC6 /* PaidBackendFeedCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaidBackendFeedCoordinator.swift; sourceTree = "<group>"; };
 		767B63640366C3537A66102B /* OshiReaderWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiReaderWidget.swift; sourceTree = "<group>"; };
 		7757DA33C395BD65387A4309 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		7B2255286B25465F174B44E4 /* app_icon_preview_white_otter_black_bg.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon_preview_white_otter_black_bg.png; sourceTree = "<group>"; };
 		7B560E45CD9F81334B6A04D4 /* BackgroundRunTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRunTrace.swift; sourceTree = "<group>"; };
-		80E757C2516D2F21FD7446E0 /* PushTermRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushTermRegistry.swift; sourceTree = "<group>"; };
 		84500A11E3895A0801822A4E /* FeedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedView.swift; sourceTree = "<group>"; };
-		8451BE642CEFB0250CC38029 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		8653D190D230BFFFC660113A /* ThemeMetadataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeMetadataTests.swift; sourceTree = "<group>"; };
 		866A42C8B01CDE66550FBC36 /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
 		86982AF846CF5F002A8068BE /* PlatformRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformRegistry.swift; sourceTree = "<group>"; };
@@ -246,10 +217,8 @@
 		B01690CFB0C0B6AC9A112E65 /* CredentialsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialsSettingsView.swift; sourceTree = "<group>"; };
 		B3C7AB5D135169FD79851DA6 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		B46F32BCDD8CADC205B2E597 /* WatchTermDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTermDetailView.swift; sourceTree = "<group>"; };
-		B646777321341E655C843687 /* OshiReaderNotificationService.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OshiReaderNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B65740337942B3153894F17F /* QuietHoursTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuietHoursTests.swift; sourceTree = "<group>"; };
 		BA4656BA51F509A9A84ED250 /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
-		BCB49683A8799B72746A15A6 /* PaidBackendSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaidBackendSettingsView.swift; sourceTree = "<group>"; };
 		C08B1039356C8E3F4DDE9B9E /* AutoRefreshSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoRefreshSettingsTests.swift; sourceTree = "<group>"; };
 		C2869A981771391FE1432892 /* OPMLExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OPMLExporter.swift; sourceTree = "<group>"; };
 		C457E76B82EE6391C9F2F394 /* AppIntentNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntentNavigation.swift; sourceTree = "<group>"; };
@@ -258,7 +227,6 @@
 		C96792D04C20B7635508EF1E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CA093C93D4514C0B73101C23 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingShare.swift; sourceTree = "<group>"; };
-		CFB93D67FEBB4EF9B7FE304B /* PaidPushTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaidPushTests.swift; sourceTree = "<group>"; };
 		D1118BB657059BA4F91C1030 /* ForegroundAutoRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ForegroundAutoRefresh.swift; sourceTree = "<group>"; };
 		D22EE2906443FC7711C23B3A /* AvatarEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarEditorView.swift; sourceTree = "<group>"; };
 		D5FC58E9F3D83C9EE024E3AA /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
@@ -267,37 +235,14 @@
 		E4190AE7A6460C9FDB18912A /* DataProfilesSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataProfilesSettingsView.swift; sourceTree = "<group>"; };
 		E630D79E478EFD95756C1147 /* app_icon_preview_inverted_lineart.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon_preview_inverted_lineart.png; sourceTree = "<group>"; };
 		E7449B95E462507B33C61B6A /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
-		E7B54D0D337B943C234DD82C /* HostedSourceStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostedSourceStatusView.swift; sourceTree = "<group>"; };
 		EB4698197160905DBD0B1085 /* BackgroundRefreshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefreshManager.swift; sourceTree = "<group>"; };
 		F0B215B1EB3F8C4B93110DEE /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		F2B34921879CF965BE3C9A5B /* SelectWatchTermIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectWatchTermIntent.swift; sourceTree = "<group>"; };
-		F2EA60B439F8E93F0758A810 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		F3BD3F552894B2E08AD088A2 /* WatchTermsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTermsTests.swift; sourceTree = "<group>"; };
 		F57F75DAE62F1BBB02535FA4 /* OshiReaderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiReaderApp.swift; sourceTree = "<group>"; };
 		F943C5EB021763D7422C04E7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FC815F05EA634BBCAB4CCF02 /* LocalDB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDB.swift; sourceTree = "<group>"; };
-		FFEE73C3EA123E2E45BE416F /* PlusStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlusStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		938D6C402312A946F300D2B5 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				DB8D0FBCCF101C3203585F90 /* UserNotifications.framework in Frameworks */,
-				8EFD82EA18F7989551999231 /* UserNotificationsUI.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B51AB92E1F982DB9B4C6BCE5 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				B468454A79713BFE933B3371 /* UserNotifications.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		127A49A5534D6DA16EE6C76A /* AppIconPreviews */ = {
@@ -310,25 +255,6 @@
 				7B2255286B25465F174B44E4 /* app_icon_preview_white_otter_black_bg.png */,
 			);
 			path = AppIconPreviews;
-			sourceTree = "<group>";
-		};
-		30CA23E1DC81A5A27F5927B3 /* OshiReaderNotificationContent */ = {
-			isa = PBXGroup;
-			children = (
-				25C91E0529FF073A180EBAAB /* Info.plist */,
-				44E39475BA19C302F4FA4E34 /* MainInterface.storyboard */,
-				0EF0BA8188C3E098C537A3D4 /* NotificationViewController.swift */,
-			);
-			path = OshiReaderNotificationContent;
-			sourceTree = "<group>";
-		};
-		3D3C49F0DC118CFF82B1EA0F /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				8451BE642CEFB0250CC38029 /* UserNotifications.framework */,
-				71403B2E353A802934EBD54F /* UserNotificationsUI.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		4C6C34B0ACA0BD9A3FE4DB09 /* OshiReaderWidget */ = {
@@ -349,11 +275,9 @@
 				D5FC58E9F3D83C9EE024E3AA /* AppearanceSettingsView.swift */,
 				B01690CFB0C0B6AC9A112E65 /* CredentialsSettingsView.swift */,
 				E4190AE7A6460C9FDB18912A /* DataProfilesSettingsView.swift */,
-				E7B54D0D337B943C234DD82C /* HostedSourceStatusView.swift */,
 				AAEF97E830E2C709924CEBC3 /* ICloudSyncSettingsView.swift */,
 				0FC3F55F7896C2F1670977F9 /* NotificationSettingsView.swift */,
 				4C047753B7C7880512A94128 /* NotificationTranslationSection.swift */,
-				BCB49683A8799B72746A15A6 /* PaidBackendSettingsView.swift */,
 				A2869465BDD01355AC22442F /* PrivacyPolicyView.swift */,
 				2180149C9256C0D1EE52951D /* ReaderSettingsView.swift */,
 				01AEADFDC09C5DAA861E5F07 /* SettingsSupport.swift */,
@@ -385,7 +309,6 @@
 				99AB7408CEA4F755369E8E83 /* MultiKeywordSourceFetchingTests.swift */,
 				19AB271592D587FC13D28880 /* OPMLExportTests.swift */,
 				49BBAB62B30911CFD45062E6 /* OshiReaderTests.swift */,
-				CFB93D67FEBB4EF9B7FE304B /* PaidPushTests.swift */,
 				B65740337942B3153894F17F /* QuietHoursTests.swift */,
 				9675FB082F347D4E252DC4CA /* RSSParserHardeningTests.swift */,
 				5C6C1CB795D1C2C6476413D4 /* SavedBookmarksTests.swift */,
@@ -410,8 +333,6 @@
 			isa = PBXGroup;
 			children = (
 				0FB8EFA6D9E090CC83802EFF /* OshiReader.app */,
-				283CC012C9E18599FBD8C1E7 /* OshiReaderNotificationContent.appex */,
-				B646777321341E655C843687 /* OshiReaderNotificationService.appex */,
 				3CB59FE6D93CC7AD75547E56 /* OshiReaderShareExtension.appex */,
 				1DE2FB251822D2F52EAA70E7 /* OshiReaderTests.xctest */,
 				970DE2739F781561F643F1C3 /* OshiReaderUITests.xctest */,
@@ -424,13 +345,10 @@
 			isa = PBXGroup;
 			children = (
 				DFC8BCDAC0A7F65623D81E45 /* OshiReader */,
-				30CA23E1DC81A5A27F5927B3 /* OshiReaderNotificationContent */,
-				D98FFE61E8F05646B502B99A /* OshiReaderNotificationService */,
 				90259B0A7BE4CD70D3554D2E /* OshiReaderShare */,
 				6B754EAE625CD9E292F2772E /* OshiReaderTests */,
 				5B908BEB27B6EB8296577AA6 /* OshiReaderUITests */,
 				4C6C34B0ACA0BD9A3FE4DB09 /* OshiReaderWidget */,
-				3D3C49F0DC118CFF82B1EA0F /* Frameworks */,
 				C732DDAE3AF567A51275D5EC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -450,16 +368,6 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
-		D98FFE61E8F05646B502B99A /* OshiReaderNotificationService */ = {
-			isa = PBXGroup;
-			children = (
-				F2EA60B439F8E93F0758A810 /* Info.plist */,
-				3772D9B136A80213A2F20005 /* NotificationService.swift */,
-				444C2EC8F8C25B253D6550EB /* OshiReaderNotificationService.entitlements */,
-			);
-			path = OshiReaderNotificationService;
-			sourceTree = "<group>";
-		};
 		DFC8BCDAC0A7F65623D81E45 /* OshiReader */ = {
 			isa = PBXGroup;
 			children = (
@@ -470,7 +378,6 @@
 				F0B215B1EB3F8C4B93110DEE /* AppShortcuts.swift */,
 				281B85D31BF641436C65758B /* Assets.xcassets */,
 				4368E390D899599CB9800BBF /* AutoRefreshSettings.swift */,
-				5FAFCC06D9B5C39A50FD1995 /* BackendClient.swift */,
 				EB4698197160905DBD0B1085 /* BackgroundRefreshManager.swift */,
 				7B560E45CD9F81334B6A04D4 /* BackgroundRunTrace.swift */,
 				DFC4064786481670E5051013 /* CloudSyncManager.swift */,
@@ -494,13 +401,9 @@
 				C2869A981771391FE1432892 /* OPMLExporter.swift */,
 				56F97FCE5F8F2EFBC98E2310 /* OshiReader.entitlements */,
 				F57F75DAE62F1BBB02535FA4 /* OshiReaderApp.swift */,
-				7657F45262B9CF0C0CC45DC6 /* PaidBackendFeedCoordinator.swift */,
 				CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */,
 				86982AF846CF5F002A8068BE /* PlatformRegistry.swift */,
-				FFEE73C3EA123E2E45BE416F /* PlusStore.swift */,
 				7757DA33C395BD65387A4309 /* PrivacyInfo.xcprivacy */,
-				312ECD543B67201EEE7E3B70 /* PushSyncCoordinator.swift */,
-				80E757C2516D2F21FD7446E0 /* PushTermRegistry.swift */,
 				91138D12C85BFE8A84D02216 /* QuietHours.swift */,
 				0296C552A004B73654BE7AEC /* RecentTermUsageStore.swift */,
 				00F89CFA2D8D85DC78AE5134 /* RefreshDiagnostics.swift */,
@@ -516,43 +419,6 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		56148717A94AA5C8BEE2F769 /* OshiReaderNotificationContent */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 43C0D0F61EE094D715208E2B /* Build configuration list for PBXNativeTarget "OshiReaderNotificationContent" */;
-			buildPhases = (
-				5F7CF5D7713FA54DEE9FAE97 /* Sources */,
-				3958491D63FDA49C6E511FFE /* Resources */,
-				938D6C402312A946F300D2B5 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = OshiReaderNotificationContent;
-			packageProductDependencies = (
-			);
-			productName = OshiReaderNotificationContent;
-			productReference = 283CC012C9E18599FBD8C1E7 /* OshiReaderNotificationContent.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		6492BCDA6B78E8BA67AFD9E0 /* OshiReaderNotificationService */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 7B7490C17F1A00E545C4B94D /* Build configuration list for PBXNativeTarget "OshiReaderNotificationService" */;
-			buildPhases = (
-				B49687065356AC9C1B2A11F9 /* Sources */,
-				B51AB92E1F982DB9B4C6BCE5 /* Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = OshiReaderNotificationService;
-			packageProductDependencies = (
-			);
-			productName = OshiReaderNotificationService;
-			productReference = B646777321341E655C843687 /* OshiReaderNotificationService.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
 		BD40A6A92E5C8727CD18CBD1 /* OshiReaderTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 90C8097AAF974A0C9F57A9C3 /* Build configuration list for PBXNativeTarget "OshiReaderTests" */;
@@ -653,14 +519,6 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
-					56148717A94AA5C8BEE2F769 = {
-						DevelopmentTeam = D8H3TBWH7P;
-						ProvisioningStyle = Automatic;
-					};
-					6492BCDA6B78E8BA67AFD9E0 = {
-						DevelopmentTeam = D8H3TBWH7P;
-						ProvisioningStyle = Automatic;
-					};
 					BD40A6A92E5C8727CD18CBD1 = {
 						DevelopmentTeam = D8H3TBWH7P;
 						ProvisioningStyle = Automatic;
@@ -699,8 +557,6 @@
 			projectRoot = "";
 			targets = (
 				C35ABC27BEDEE333AA00BCE2 /* OshiReader */,
-				56148717A94AA5C8BEE2F769 /* OshiReaderNotificationContent */,
-				6492BCDA6B78E8BA67AFD9E0 /* OshiReaderNotificationService */,
 				FE3DD9D806E6F9D349997050 /* OshiReaderShareExtension */,
 				BD40A6A92E5C8727CD18CBD1 /* OshiReaderTests */,
 				D868994E180CE582833E7AA4 /* OshiReaderUITests */,
@@ -710,14 +566,6 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		3958491D63FDA49C6E511FFE /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				472825D9F56EF337324626C3 /* MainInterface.storyboard in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		AD64A24A747E4D04927E879A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -768,20 +616,11 @@
 				4D5B8601900B57538D633AE6 /* MultiKeywordSourceFetchingTests.swift in Sources */,
 				75F9570478935E8B02FC3AC5 /* OPMLExportTests.swift in Sources */,
 				0AADB4A33250AC604852BABC /* OshiReaderTests.swift in Sources */,
-				0147BADA6F83002DDCCEF492 /* PaidPushTests.swift in Sources */,
 				559484C2784624E02C6938D0 /* QuietHoursTests.swift in Sources */,
 				5D1D23FCF9B5A67F87DA457D /* RSSParserHardeningTests.swift in Sources */,
 				3F56F6C118A8F9790E4B900A /* SavedBookmarksTests.swift in Sources */,
 				BF58F28BD7901E874DB5AEB1 /* ThemeMetadataTests.swift in Sources */,
 				602879E53145AA342A97899F /* WatchTermsTests.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		5F7CF5D7713FA54DEE9FAE97 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				6D45589EEAE5938D4A146332 /* NotificationViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -813,7 +652,6 @@
 				67C6F5B478721EC036CF7434 /* AppearanceSettingsView.swift in Sources */,
 				A71836BAE995A3D0469CB7ED /* AutoRefreshSettings.swift in Sources */,
 				F46CEBC6E65E66A628181196 /* AvatarEditorView.swift in Sources */,
-				641FC40BA65E7095FCD5DE81 /* BackendClient.swift in Sources */,
 				F5552C78BFC7538E35202795 /* BackgroundRefreshManager.swift in Sources */,
 				743F660E72AD1787BA51F711 /* BackgroundRunTrace.swift in Sources */,
 				1C4CDBFD8F1F4384C3CCA202 /* CloudSyncManager.swift in Sources */,
@@ -825,7 +663,6 @@
 				2900AF5AC0B858A33B944506 /* FeedTranslationState.swift in Sources */,
 				45853A8BCEBA615F1B1717A4 /* FeedView.swift in Sources */,
 				60585715858466B338A4F086 /* ForegroundAutoRefresh.swift in Sources */,
-				E5EBBB84219705ED18D72BAB /* HostedSourceStatusView.swift in Sources */,
 				6969C73B8C9DA16AC4C8F726 /* I18n.swift in Sources */,
 				05DC981DC95AD50E05C6336E /* ICloudSyncSettingsView.swift in Sources */,
 				8295B9798BAB2CD8379BEACD /* IngestionService.swift in Sources */,
@@ -844,14 +681,9 @@
 				C390F5E971F63FEB201C0124 /* OPMLExporter.swift in Sources */,
 				A0AC4C89B94E168EE1AC6027 /* OshiReaderApp.swift in Sources */,
 				D52495292898CC66D9765714 /* OshiView.swift in Sources */,
-				60A839A5BD94ED446A9496B3 /* PaidBackendFeedCoordinator.swift in Sources */,
-				1A123D1A3AC3881CF7D7ED92 /* PaidBackendSettingsView.swift in Sources */,
 				7DFACC0D4D12882AE7987817 /* PendingShare.swift in Sources */,
 				9BC9C454E4C9D70354486902 /* PlatformRegistry.swift in Sources */,
-				7DF1A94CE5DC06966EF67058 /* PlusStore.swift in Sources */,
 				29A8075BD371F81336CBAD15 /* PrivacyPolicyView.swift in Sources */,
-				8966E6CF4A9D8126DC1109E2 /* PushSyncCoordinator.swift in Sources */,
-				66C1C090CDDA1AFCA8176FD3 /* PushTermRegistry.swift in Sources */,
 				2D631170F7550DEF263CFE8E /* QuietHours.swift in Sources */,
 				4F71751AD6ACFE9A094CD7A3 /* ReaderSettingsView.swift in Sources */,
 				15E2283EDF51A13E2895271E /* ReaderView.swift in Sources */,
@@ -867,17 +699,6 @@
 				801E0EF4B45D95AF6851665D /* WatchTermDetailView.swift in Sources */,
 				8D0AC947B753E66F01023769 /* WatchTermsSection.swift in Sources */,
 				C7868506F2B4BC5F5D81ED34 /* WidgetSnapshot.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B49687065356AC9C1B2A11F9 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				B307C8178EB7E6BCEC7BC5BB /* AppGroup.swift in Sources */,
-				97502E39C532758CD223E908 /* AppLogger.swift in Sources */,
-				FE677EA5FA99C98DDA77AF96 /* NotificationAlertTranslator.swift in Sources */,
-				39D58DDFF3BFD26E44F9B8BA /* NotificationService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1012,35 +833,6 @@
 			};
 			name = Debug;
 		};
-		5AF404DE192BCBD0686FB2BF /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = OshiReaderNotificationService/OshiReaderNotificationService.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = D8H3TBWH7P;
-				ENABLE_DEBUG_DYLIB = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = OshiReaderNotificationService/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader.NotificationService;
-				PRODUCT_NAME = OshiReaderNotificationService;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.9;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
 		6379362DEFFC39115C85C46B /* Staging */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1094,63 +886,6 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
-		};
-		6E435EC36A354B5BB6407807 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = OshiReaderNotificationService/OshiReaderNotificationService.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = D8H3TBWH7P;
-				ENABLE_DEBUG_DYLIB = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = OshiReaderNotificationService/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader.NotificationService;
-				PRODUCT_NAME = OshiReaderNotificationService;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.9;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		74EAD3DD968460591C73CB11 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = D8H3TBWH7P;
-				ENABLE_DEBUG_DYLIB = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = OshiReaderNotificationContent/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader.NotificationContent;
-				PRODUCT_NAME = OshiReaderNotificationContent;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.9;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
 		};
 		8ED833FAF6802BAD0CCBDD4C /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -1209,7 +944,6 @@
 		9A191B9E14DD6DA3ABD92C5C /* Staging */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				APNS_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = OshiReader/OshiReader.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -1228,7 +962,6 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader;
 				PRODUCT_NAME = OshiReader;
-				PUSH_SUBSCRIPTION_PRODUCT_IDS = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1238,7 +971,6 @@
 		A4FAC9608DEA9BE6590E2B77 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				APNS_ENVIRONMENT = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = OshiReader/OshiReader.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -1257,7 +989,6 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader;
 				PRODUCT_NAME = OshiReader;
-				PUSH_SUBSCRIPTION_PRODUCT_IDS = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1291,39 +1022,9 @@
 			};
 			name = Staging;
 		};
-		A97AE1D0D36B86A7D2DB16F1 /* Staging */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = OshiReaderNotificationService/OshiReaderNotificationService.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = D8H3TBWH7P;
-				ENABLE_DEBUG_DYLIB = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = OshiReaderNotificationService/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader.NotificationService;
-				PRODUCT_NAME = OshiReaderNotificationService;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.9;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Staging;
-		};
 		B7351CD9A5C32BD1288FD5D5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				APNS_ENVIRONMENT = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = OshiReader/OshiReader.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -1342,7 +1043,6 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader;
 				PRODUCT_NAME = OshiReader;
-				PUSH_SUBSCRIPTION_PRODUCT_IDS = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1375,34 +1075,6 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
-		};
-		DD55FC53A7571F3D2F539CAE /* Staging */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = D8H3TBWH7P;
-				ENABLE_DEBUG_DYLIB = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = OshiReaderNotificationContent/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader.NotificationContent;
-				PRODUCT_NAME = OshiReaderNotificationContent;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.9;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Staging;
 		};
 		DFBB345E1CF71D8AF2033F5A /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -1521,34 +1193,6 @@
 			};
 			name = Release;
 		};
-		FC10E31F11B45610C9B2C993 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 18;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = D8H3TBWH7P;
-				ENABLE_DEBUG_DYLIB = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = OshiReaderNotificationContent/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader.NotificationContent;
-				PRODUCT_NAME = OshiReaderNotificationContent;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.9;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
 		FD06E40A906BFB7D6D6E8968 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -1628,32 +1272,12 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		43C0D0F61EE094D715208E2B /* Build configuration list for PBXNativeTarget "OshiReaderNotificationContent" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				74EAD3DD968460591C73CB11 /* Debug */,
-				FC10E31F11B45610C9B2C993 /* Release */,
-				DD55FC53A7571F3D2F539CAE /* Staging */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		61B8DF4C9BE79B0581128101 /* Build configuration list for PBXNativeTarget "OshiReaderWidgetExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CCAE12DC6288A0DA0DB92CC6 /* Debug */,
 				6B37BD8BCD9E89E691EB1F56 /* Release */,
 				A7CF8FC1749A411EDE430EA0 /* Staging */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		7B7490C17F1A00E545C4B94D /* Build configuration list for PBXNativeTarget "OshiReaderNotificationService" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				5AF404DE192BCBD0686FB2BF /* Debug */,
-				6E435EC36A354B5BB6407807 /* Release */,
-				A97AE1D0D36B86A7D2DB16F1 /* Staging */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

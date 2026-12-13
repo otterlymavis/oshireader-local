@@ -54,10 +54,69 @@ Build OshiReader Local (free build) and upload to TestFlight
 ```
 
 Build the Debug app (OshiReader Local scheme) and install it on a connected
-iPhone so you can run a real StoreKit sandbox purchase against the hosted
-backend. Then, on the device: Settings -> Developer -> Sandbox Apple Account,
-sign in with an App Store Connect sandbox tester, and buy from the app's
-Settings -> Paid Backend screen.
+iPhone.
+
+  fastlane ios dev_device                 # auto-detects a single paired iPhone
+  fastlane ios dev_device udid:<id>       # target a specific device
+  fastlane ios dev_device launch:false    # install only, do not relaunch
+
+
+----
+
+# Installation
+
+Make sure you have the latest version of the Xcode command line tools installed:
+
+```sh
+xcode-select --install
+```
+
+For _fastlane_ installation instructions, see [Installing _fastlane_](https://docs.fastlane.tools/#installing-fastlane)
+
+# Available Actions
+
+## iOS
+
+### ios upload_metadata
+
+```sh
+[bundle exec] fastlane ios upload_metadata
+```
+
+Upload OshiReader Local metadata to App Store Connect
+
+### ios upload_store_assets
+
+```sh
+[bundle exec] fastlane ios upload_store_assets
+```
+
+Upload app icon, screenshots, and all metadata to App Store Connect
+
+### ios download_metadata
+
+```sh
+[bundle exec] fastlane ios download_metadata
+```
+
+Download OshiReader Local metadata from App Store Connect
+
+### ios beta
+
+```sh
+[bundle exec] fastlane ios beta
+```
+
+Build OshiReader Local (free build) and upload to TestFlight
+
+### ios dev_device
+
+```sh
+[bundle exec] fastlane ios dev_device
+```
+
+Build the Debug app (OshiReader Local scheme) and install it on a connected
+iPhone.
 
   fastlane ios dev_device                 # auto-detects a single paired iPhone
   fastlane ios dev_device udid:<id>       # target a specific device

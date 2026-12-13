@@ -32,8 +32,7 @@ enum BackgroundRefreshOutcome: Equatable {
 }
 
 /// Keeps the local-first feed useful when the app has not been opened recently.
-/// iOS decides the exact timing of the free on-device work; an entitled hosted
-/// refresh can supplement it but never replaces it.
+/// iOS decides the exact timing of the on-device work.
 @MainActor
 final class BackgroundRefreshManager {
     static let shared = BackgroundRefreshManager()

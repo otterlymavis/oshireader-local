@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// Minimal Keychain wrapper for storing on-device API credentials
-/// (YouTube Data API key, X/Twitter bearer token).
+/// (the X/Twitter bearer token).
 enum KeychainHelper {
     private static let service = "com.otterpia.oshireader.credentials"
     private static let fallbackLock = NSLock()
@@ -14,9 +14,6 @@ enum KeychainHelper {
 
     enum Key: String {
         case twitterBearerToken = "twitter_bearer_token"
-        case apnsDeviceSecret = "apns_device_secret"
-        case apnsDeviceToken = "apns_device_token"
-        case apnsDeviceEnvironment = "apns_device_environment"
     }
 
     private static var isRunningTests: Bool {

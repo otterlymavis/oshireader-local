@@ -329,32 +329,6 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertTrue(waitForElement(identifier: "settings.autoRefreshPicker", timeout: 2, swipes: 4).exists)
     }
 
-    func testPaidPushControlsFollowCatalogConfiguration() throws {
-        // The free release has no paid catalog in its default configuration.
-        tapTab(index: 4, labels: ["Settings"])
-        XCTAssertTrue(openTermDetail(keyword: "UITest Oshi"), "Could not open the seeded keyword's detail")
-        let pushControl = waitForAnyButton(exactly: ["Guaranteed push"], timeout: 3, swipes: 3)
-        XCTAssertNil(pushControl)
-        navigateBack()
-        XCTAssertFalse(app.buttons["settings.paidBackendLink"].exists)
-
-        // Keep the paid UI testable for a later release by opting in explicitly.
-        app.terminate()
-        app = XCUIApplication()
-        app.launchArguments = ["--uitesting", "--uitesting-source-status", "--uitesting-paid-push"]
-        app.launch()
-        tapTab(index: 4, labels: ["Settings"])
-
-        XCTAssertTrue(openTermDetail(keyword: "UITest Oshi"))
-        XCTAssertNotNil(waitForAnyButton(exactly: ["Guaranteed push"], timeout: 3, swipes: 3))
-        navigateBack()
-        XCTAssertTrue(openSettingsSubpage(link: "settings.paidBackendLink", screenIdentifier: "settings.paidBackendScreen"))
-        XCTAssertTrue(
-            waitForElement(identifier: "settings.guaranteedPushSection", timeout: 3, swipes: 4).exists
-        )
-        XCTAssertTrue(waitForAnyStaticText(["Hosted feed refresh"], timeout: 3))
-    }
-
     func testEncryptedBackupPromptCanBeCancelled() throws {
         tapTab(index: 4, labels: ["Settings"])
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))
@@ -487,7 +461,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     /// Tap a Watch Term row to open its detail screen (collection mode, source
-    /// selection, guaranteed push, alias editing all live there now).
+    /// selection, alias editing all live there now).
     @discardableResult
     private func openTermDetail(keyword: String) -> Bool {
         let row = waitForElement(identifier: "settings.keywordRow.\(keyword)", timeout: 3, swipes: 6)

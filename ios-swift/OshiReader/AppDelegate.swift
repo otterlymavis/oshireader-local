@@ -7,8 +7,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        // Local alerts remain the free/default path; the optional paid hosted
-        // lane is initialized separately below when a catalog is configured.
         UNUserNotificationCenter.current().delegate = self
         NotificationManager.shared.registerNotificationCategories()
         application.setMinimumBackgroundFetchInterval(BackgroundRefreshManager.minimumInterval)
@@ -21,35 +19,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // opens Settings (the only other place this singleton is touched)
         // would never auto-push local changes to iCloud.
         _ = CloudSyncManager.shared
-        if PlusStore.shouldSyncBackend {
-            _ = PlusStore.shared
-            PushTermRegistry.shared.bootstrapFromProfiles()
-            Task {
-                await PushSyncCoordinator.shared.reconcile()
-                await PaidBackendFeedCoordinator.shared.synchronizeTerms()
-            }
-        }
         return true
     }
-
-    #if PAID_PUSH
-    func application(
-        _ application: UIApplication,
-        didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
-    ) {
-        Task {
-            await NotificationManager.shared.handleRegisteredDeviceToken(deviceToken)
-        }
-    }
-
-    func application(
-        _ application: UIApplication,
-        didFailToRegisterForRemoteNotificationsWithError error: Error
-    ) {
-        NotificationManager.shared.handleRemoteNotificationRegistrationFailed(error)
-        AppLogger.network.warning("System APNs registration failed: \(error.localizedDescription)")
-    }
-    #endif
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         // The feed already contains matches found while away. Turn pending
@@ -57,15 +28,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Task {
             await NotificationManager.shared.handleAppBecameActive()
             await NotificationManager.shared.refreshAuthorizationStatus()
-        }
-        if PlusStore.shouldSyncBackend {
-            if PlusStore.shared.hasActiveEntitlement {
-                NotificationManager.shared.registerForRemoteNotificationsForDeviceAuthentication()
-            }
-            Task {
-                await PushSyncCoordinator.shared.reconcile()
-                await PaidBackendFeedCoordinator.shared.synchronizeTerms()
-            }
         }
     }
 
@@ -89,34 +51,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             }
         }
     }
-
-    #if PAID_PUSH
-    func application(
-        _ application: UIApplication,
-        didReceiveRemoteNotification userInfo: [AnyHashable: Any],
-        fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
-    ) {
-        guard PlusStore.shouldSyncBackend else {
-            completionHandler(.noData)
-            return
-        }
-        AppLogger.network.notice("Paid silent push requested a background refresh")
-        Task { @MainActor in
-            let hasPreview = userInfo["preview_item"] != nil || userInfo["item_id"] != nil
-            let mergedPreview = hasPreview && NotificationNavigationManager.shared.mergeNotificationItem(userInfo: userInfo)
-            let outcome = await BackgroundRefreshManager.shared.refreshNow()
-            LocalDB.shared.flushPendingWrites()
-            switch outcome {
-            case .newData:
-                completionHandler(.newData)
-            case .noData:
-                completionHandler(mergedPreview ? .newData : .noData)
-            case .failed:
-                completionHandler(mergedPreview ? .newData : .failed)
-            }
-        }
-    }
-    #endif
 
     // Present newly found local matches even while the app is open. A review
     // update only changes an existing summary's count, so keep it in the list

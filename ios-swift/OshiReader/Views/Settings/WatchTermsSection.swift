@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// The "Watch Terms" Settings section, extracted into its own child view so the
-/// push/entitlement stores it needs (`PushSyncCoordinator`, `PlusStore`,
-/// `NotificationManager`) are observed here only — a push-sync progress publish
-/// re-evaluates this section, not the whole root Settings Form.
+/// `NotificationManager` it needs is observed here only — a notification-state
+/// publish re-evaluates this section, not the whole root Settings Form.
 struct WatchTermsSection: View {
     @ObservedObject var db: LocalDB
     @ObservedObject var theme: ThemeManager
@@ -13,8 +12,6 @@ struct WatchTermsSection: View {
     /// Root owns the alias-limit `.alert`; this flips its `@State` to `true`.
     let onAliasLimitReached: () -> Void
 
-    @StateObject private var plusStore = PlusStore.shared
-    @StateObject private var pushSync = PushSyncCoordinator.shared
     @StateObject private var notifications = NotificationManager.shared
 
     @State private var notificationTermBeingUpdated: String?
@@ -33,20 +30,6 @@ struct WatchTermsSection: View {
                     allPlatforms: SettingsView.allPlatforms,
                     notificationTermBeingUpdated: $notificationTermBeingUpdated,
                     onSetNotificationEnabled: setNotificationEnabled,
-                    showsGuaranteedPush: PlusStore.isPaidPushConfigured,
-                    pushTermLimit: plusStore.pushTermLimit,
-                    pushTermCount: plusStore.activePushTermCount,
-                    pushTermBeingUpdated: pushSync.termBeingUpdated,
-                    manualPushTermBeingUpdated: pushSync.manualOperationTermID,
-                    onSetPushEnabled: { enabled, term in
-                        await pushSync.setPushEnabled(enabled, for: term)
-                    },
-                    onNotifyPushNow: { term in
-                        await pushSync.notifyPendingNow(for: term)
-                    },
-                    onClearPushPending: { term in
-                        await pushSync.clearPendingNotification(for: term)
-                    },
                     onAliasLimitReached: onAliasLimitReached
                 )
             }
@@ -97,14 +80,6 @@ private struct TermRowView: View {
     let allPlatforms: [(String, String)]
     @Binding var notificationTermBeingUpdated: String?
     let onSetNotificationEnabled: (Bool, WatchTerm) async -> Void
-    let showsGuaranteedPush: Bool
-    let pushTermLimit: Int
-    let pushTermCount: Int
-    let pushTermBeingUpdated: String?
-    let manualPushTermBeingUpdated: String?
-    let onSetPushEnabled: (Bool, WatchTerm) async -> Void
-    let onNotifyPushNow: (WatchTerm) async -> Void
-    let onClearPushPending: (WatchTerm) async -> Void
     let onAliasLimitReached: () -> Void
 
     var body: some View {
@@ -116,14 +91,6 @@ private struct TermRowView: View {
                 theme: theme,
                 i18n: i18n,
                 allPlatforms: allPlatforms,
-                showsGuaranteedPush: showsGuaranteedPush,
-                pushTermLimit: pushTermLimit,
-                pushTermCount: pushTermCount,
-                pushTermBeingUpdated: pushTermBeingUpdated,
-                manualPushTermBeingUpdated: manualPushTermBeingUpdated,
-                onSetPushEnabled: onSetPushEnabled,
-                onNotifyPushNow: onNotifyPushNow,
-                onClearPushPending: onClearPushPending,
                 onAliasLimitReached: onAliasLimitReached
             )
         } label: {
