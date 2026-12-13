@@ -68,6 +68,23 @@ private struct QueuedIndividualNotification: Codable, Equatable {
     }
 }
 
+/// Total real time one drain or review may spend translating alert text.
+/// Charged per translation call, so only translation time counts.
+@MainActor
+final class AlertTranslationBudget {
+    private var remaining: TimeInterval
+
+    init(seconds: TimeInterval) {
+        remaining = seconds
+    }
+
+    var hasRemaining: Bool { remaining > 0 }
+
+    func charge(_ elapsed: TimeInterval) {
+        remaining -= max(0, elapsed)
+    }
+}
+
 @MainActor
 final class NotificationManager: ObservableObject {
     static let shared = NotificationManager()
@@ -300,7 +317,7 @@ final class NotificationManager: ObservableObject {
         center.removePendingNotificationRequests(withIdentifiers: pendingToRemove)
         center.removeDeliveredNotifications(withIdentifiers: deliveredToRemove)
 
-        let translationDeadline = Date().addingTimeInterval(Self.alertTranslationBudget)
+        let translationBudget = AlertTranslationBudget(seconds: Self.alertTranslationBudget)
         for identifier in affectedSummaryIDs {
             guard notificationQueueProfileIDProvider() == profileID else { return }
             guard let summary = rollingSummaries[identifier] else {
@@ -311,7 +328,7 @@ final class NotificationManager: ObservableObject {
             let pendingRequest = pending.first { $0.identifier == identifier }
             guard pendingRequest != nil || delivered.contains(where: { $0.identifier == identifier }) else { continue }
             let revision = localNotificationGeneration
-            let content = await notificationContent(for: summary.withoutAttachments(), translationDeadline: translationDeadline)
+            let content = await notificationContent(for: summary.withoutAttachments(), translationBudget: translationBudget)
             guard notificationQueueProfileIDProvider() == profileID,
                   revision == localNotificationGeneration else { continue }
             // A review refreshes the visible count without a new interruption.
@@ -826,7 +843,9 @@ final class NotificationManager: ObservableObject {
             .compactMap { $0 }.max() ?? now.addingTimeInterval(-Self.individualDeliverySpacing)
 
         // Real clock, not `nowProvider`: this bounds actual time spent.
-        let translationDeadline = Date().addingTimeInterval(Self.alertTranslationBudget)
+        // Only time inside translation calls is charged, so slow attachment
+        // preparation or center calls earlier in the drain can't use it up.
+        let translationBudget = AlertTranslationBudget(seconds: Self.alertTranslationBudget)
 
         // How many of this drain's alerts may skip the inter-item spacing and
         // fire right away.
@@ -862,7 +881,7 @@ final class NotificationManager: ObservableObject {
             let replacesPending = pending.contains { $0.identifier == queued.identifier }
             guard availableSlots > 0 || replacesPending else { return }
             guard !Task.isCancelled, generation == localNotificationGeneration else { return }
-            let content = await notificationContent(for: queued, translationDeadline: translationDeadline)
+            let content = await notificationContent(for: queued, translationBudget: translationBudget)
             guard !Task.isCancelled, generation == localNotificationGeneration else { return }
 
             // Attachment preparation can suspend for several seconds. Base the
@@ -940,7 +959,7 @@ final class NotificationManager: ObservableObject {
 
     private func notificationContent(
         for queued: QueuedIndividualNotification,
-        translationDeadline: Date
+        translationBudget: AlertTranslationBudget
     ) async -> UNMutableNotificationContent {
         // The anchor — always the newest item (`queued.items` is newest-first,
         // enforced where each `QueuedIndividualNotification` is built). A
@@ -955,13 +974,13 @@ final class NotificationManager: ObservableObject {
         // the user's own wording and stays as typed.
         let alertLanguage = alertLanguageProvider()
         if let itemTitle, !itemTitle.isEmpty {
-            let shownTitle = await translatedAlertText(itemTitle, language: alertLanguage, deadline: translationDeadline)
+            let shownTitle = await translatedAlertText(itemTitle, language: alertLanguage, budget: translationBudget)
             content.subtitle = Self.limitedAlertText(shownTitle, limit: Self.alertSubtitleLimit)
         }
         if queued.items.count > 1 {
             content.body = I18nManager.shared.tFormat("notificationGroupedCountFmt", queued.items.count)
         } else if let itemBody, !itemBody.isEmpty, itemBody != itemTitle {
-            let shownBody = await translatedAlertText(itemBody, language: alertLanguage, deadline: translationDeadline)
+            let shownBody = await translatedAlertText(itemBody, language: alertLanguage, budget: translationBudget)
             content.body = Self.limitedAlertText(shownBody, limit: Self.alertBodyLimit)
         } else if content.subtitle.isEmpty {
             let fallback = item.url.isEmpty ? "1 new item found." : item.url
@@ -1112,8 +1131,10 @@ final class NotificationManager: ObservableObject {
 
     /// Original text once the drain's translation budget is spent or the
     /// refresh is being cancelled — translation must never cost an alert.
-    private func translatedAlertText(_ text: String, language: String, deadline: Date) async -> String {
-        guard !Task.isCancelled, Date() < deadline else { return text }
+    private func translatedAlertText(_ text: String, language: String, budget: AlertTranslationBudget) async -> String {
+        guard !Task.isCancelled, budget.hasRemaining else { return text }
+        let started = Date()
+        defer { budget.charge(Date().timeIntervalSince(started)) }
         return await translateAlertText(text, language)
     }
 

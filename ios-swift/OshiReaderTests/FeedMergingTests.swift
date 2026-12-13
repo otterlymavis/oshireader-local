@@ -1937,6 +1937,20 @@ final class FeedMergingTests: XCTestCase {
         XCTAssertTrue(subtitles.contains { !$0.hasPrefix("[en]") }, "\(subtitles)")
     }
 
+    @MainActor
+    func testAlertTranslationBudgetChargesOnlyTranslationTime() {
+        let budget = AlertTranslationBudget(seconds: 3)
+        // Time passing between calls (attachments, center work) isn't charged;
+        // only what `charge` records is.
+        XCTAssertTrue(budget.hasRemaining)
+        budget.charge(2)
+        XCTAssertTrue(budget.hasRemaining)
+        budget.charge(-5)
+        XCTAssertTrue(budget.hasRemaining, "A negative interval must not refill the budget")
+        budget.charge(1)
+        XCTAssertFalse(budget.hasRemaining)
+    }
+
     func testNotificationTranslatorSkipsTextAlreadyInAppLanguage() throws {
         let japanese = try XCTUnwrap(NotificationAlertTranslator.targetLanguage(forAppLanguage: "ja")).natural
         let english = try XCTUnwrap(NotificationAlertTranslator.targetLanguage(forAppLanguage: "en")).natural
