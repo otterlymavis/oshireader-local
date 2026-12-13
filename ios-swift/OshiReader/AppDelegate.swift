@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    #if PAID_PUSH
     func application(
         _ application: UIApplication,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
@@ -48,6 +49,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         NotificationManager.shared.handleRemoteNotificationRegistrationFailed(error)
         AppLogger.network.warning("System APNs registration failed: \(error.localizedDescription)")
     }
+    #endif
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         // The feed already contains matches found while away. Turn pending
@@ -88,6 +90,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         }
     }
 
+    #if PAID_PUSH
     func application(
         _ application: UIApplication,
         didReceiveRemoteNotification userInfo: [AnyHashable: Any],
@@ -113,9 +116,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             }
         }
     }
+    #endif
 
-    // Local matches are visible in the feed while the app is open. Keep hosted
-    // push presentation unchanged; suppress only local-alert banners/sounds.
+    // Present newly found local matches even while the app is open. A review
+    // update only changes an existing summary's count, so keep it in the list
+    // without raising another banner or playing another sound.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
@@ -126,10 +131,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 completionHandler([.list])
                 return
             }
-            completionHandler([])
-            Task { @MainActor in
-                NotificationManager.shared.handleForegroundLocalDelivery(notification.request)
-            }
+            completionHandler([.banner, .list, .sound])
         } else {
             completionHandler([.banner, .list, .sound, .badge])
         }

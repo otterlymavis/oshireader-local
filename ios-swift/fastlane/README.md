@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Upload OshiReader Local metadata to App Store Connect
 
+### ios upload_store_assets
+
+```sh
+[bundle exec] fastlane ios upload_store_assets
+```
+
+Upload app icon, screenshots, and all metadata to App Store Connect
+
 ### ios download_metadata
 
 ```sh

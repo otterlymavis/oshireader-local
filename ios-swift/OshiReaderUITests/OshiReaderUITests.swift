@@ -330,25 +330,15 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testPaidPushControlsFollowCatalogConfiguration() throws {
-        // The catalog (`config/paid-catalog.json` + `PUSH_SUBSCRIPTION_PRODUCT_IDS`)
-        // enables paid push by default, so the guaranteed-push section renders
-        // for every launch. Entitlement stays inactive under UI tests, so the
-        // per-term push control is present but disabled. That per-term control
-        // now lives on the Watch Term detail screen (tap the row); the
-        // section-level status is on the Paid Backend drill-down page.
+        // The free release has no paid catalog in its default configuration.
         tapTab(index: 4, labels: ["Settings"])
         XCTAssertTrue(openTermDetail(keyword: "UITest Oshi"), "Could not open the seeded keyword's detail")
         let pushControl = waitForAnyButton(exactly: ["Guaranteed push"], timeout: 3, swipes: 3)
-        XCTAssertNotNil(pushControl)
-        XCTAssertFalse(pushControl?.isEnabled ?? true, "Push control should be disabled without an active entitlement")
+        XCTAssertNil(pushControl)
         navigateBack()
+        XCTAssertFalse(app.buttons["settings.paidBackendLink"].exists)
 
-        XCTAssertTrue(openSettingsSubpage(link: "settings.paidBackendLink", screenIdentifier: "settings.paidBackendScreen"))
-        XCTAssertTrue(
-            waitForElement(identifier: "settings.guaranteedPushSection", timeout: 3, swipes: 4).exists
-        )
-        XCTAssertTrue(waitForAnyStaticText(["Hosted feed refresh"], timeout: 3))
-
+        // Keep the paid UI testable for a later release by opting in explicitly.
         app.terminate()
         app = XCUIApplication()
         app.launchArguments = ["--uitesting", "--uitesting-source-status", "--uitesting-paid-push"]

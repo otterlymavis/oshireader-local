@@ -49,7 +49,7 @@ platform :ios do
       export_method: "app-store",
       output_directory: "./build/paid-acceptance",
       output_name: "OshiReader-Paid-Acceptance.ipa",
-      xcargs: "PUSH_SUBSCRIPTION_PRODUCT_IDS=#{product_ids} CURRENT_PROJECT_VERSION=#{build_number}"
+      xcargs: "PUSH_SUBSCRIPTION_PRODUCT_IDS=#{product_ids} CURRENT_PROJECT_VERSION=#{build_number} SWIFT_ACTIVE_COMPILATION_CONDITIONS=PAID_PUSH"
     )
   end
 
@@ -74,11 +74,31 @@ platform :ios do
     deliver(
       api_key: app_store_connect_key,
       app_identifier: "com.otterpia.oshireader",
+      app_version: "1.0.0",
       metadata_path: "./fastlane/metadata",
       skip_binary_upload: true,
       skip_screenshots: true,
       force: true,
       automatic_release: false
+    )
+  end
+
+  desc "Upload app icon, screenshots, and all metadata to App Store Connect"
+  lane :upload_store_assets do
+    deliver(
+      api_key: app_store_connect_key,
+      app_identifier: "com.otterpia.oshireader",
+      app_version: "1.0.0",
+      metadata_path: "./fastlane/metadata",
+      screenshots_path: "./fastlane/free-screenshots",
+      app_icon: "./OshiReader/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
+      skip_binary_upload: true,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      force: true,
+      automatic_release: false,
+      primary_category: "UTILITIES",
+      copyright: "2026 Otterpia"
     )
   end
 

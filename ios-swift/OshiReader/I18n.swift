@@ -70,10 +70,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "通知翻译"
         ],
         "notificationTranslationFooter": [
-            "en": "Posts in other languages are translated on this iPhone into the app language before they're shown in notifications. Download the languages above so this also works in the background.",
-            "ja": "他の言語の投稿は、通知に表示する前にこの iPhone 上でアプリの言語に翻訳されます。バックグラウンドでも翻訳できるよう、上の言語をダウンロードしてください。",
-            "zh-TW": "其他語言的貼文會先在這支 iPhone 上翻譯成 App 語言，再顯示於通知中。請下載上方的語言，讓背景通知也能翻譯。",
-            "zh-CN": "其他语言的帖子会先在这台 iPhone 上翻译成 App 语言，再显示在通知中。请下载上方的语言，让后台通知也能翻译。"
+            "en": "Translates notifications on-device into the app language. Download languages above for background translation.",
+            "ja": "通知を端末内でアプリの言語に翻訳します。バックグラウンド翻訳には上の言語をダウンロードしてください。",
+            "zh-TW": "在裝置上將通知翻譯成 App 語言。背景翻譯需下載上方語言。",
+            "zh-CN": "在设备上将通知翻译成 App 语言。后台翻译需下载上方语言。"
         ],
         "translateFeed": [
             "en": "Translate feed",
@@ -82,16 +82,16 @@ class I18nManager: ObservableObject {
             "zh-CN": "翻译动态"
         ],
         "translateFeedFooter": [
-            "en": "Shows titles and snippets in other languages in the app language. Long-press a post to see the original.",
-            "ja": "他の言語のタイトルと本文をアプリの言語で表示します。投稿を長押しすると原文を表示できます。",
-            "zh-TW": "以 App 語言顯示其他語言的標題與摘要。長按貼文即可查看原文。",
-            "zh-CN": "以 App 语言显示其他语言的标题和摘要。长按帖子即可查看原文。"
+            "en": "Translates titles and snippets into the app language. Long-press for the original.",
+            "ja": "タイトルと本文をアプリの言語に翻訳します。長押しで原文を表示。",
+            "zh-TW": "將標題與摘要翻譯成 App 語言。長按可查看原文。",
+            "zh-CN": "将标题与摘要翻译成 App 语言。长按可查看原文。"
         ],
         "feedTranslationFooter": [
-            "en": "Translation runs on this iPhone. Download the languages above to translate posts written in them.",
-            "ja": "翻訳はこの iPhone 上で行われます。上の言語をダウンロードすると、その言語の投稿を翻訳できます。",
-            "zh-TW": "翻譯會在這支 iPhone 上進行。下載上方的語言後，即可翻譯以該語言撰寫的貼文。",
-            "zh-CN": "翻译会在这台 iPhone 上进行。下载上方的语言后，即可翻译用该语言撰写的帖子。"
+            "en": "Download languages above for on-device translation.",
+            "ja": "端末内で翻訳するには、上の言語をダウンロードしてください。",
+            "zh-TW": "下載上方語言，即可在裝置上翻譯。",
+            "zh-CN": "下载上方语言，即可在设备上翻译。"
         ],
         "translationLanguagesHeader": [
             "en": "Translation languages",
@@ -260,6 +260,60 @@ class I18nManager: ObservableObject {
             "ja": "ソースの状態",
             "zh-TW": "來源狀態",
             "zh-CN": "来源状态"
+        ],
+        "refreshStatusRefreshing": [
+            "en": "Refreshing on device…",
+            "ja": "端末上で更新中…",
+            "zh-TW": "正在裝置上重新整理…",
+            "zh-CN": "正在设备上刷新…"
+        ],
+        "refreshStatusNever": [
+            "en": "Not refreshed yet",
+            "ja": "まだ更新されていません",
+            "zh-TW": "尚未重新整理",
+            "zh-CN": "尚未刷新"
+        ],
+        "refreshStatusJustNow": [
+            "en": "just now",
+            "ja": "たった今",
+            "zh-TW": "剛剛",
+            "zh-CN": "刚刚"
+        ],
+        "refreshStatusIncompleteCached": [
+            "en": "Refresh incomplete {time} · showing cached items",
+            "ja": "{time}の更新は未完了・キャッシュを表示中",
+            "zh-TW": "{time}重新整理未完成・正在顯示快取項目",
+            "zh-CN": "{time}刷新未完成・正在显示缓存项目"
+        ],
+        "refreshStatusFailedCached": [
+            "en": "Refresh failed {time} · showing cached items",
+            "ja": "{time}の更新に失敗・キャッシュを表示中",
+            "zh-TW": "{time}重新整理失敗・正在顯示快取項目",
+            "zh-CN": "{time}刷新失败・正在显示缓存项目"
+        ],
+        "refreshStatusUpdatedNewIncomplete": [
+            "en": "Updated {time} · {count} new · some sources incomplete",
+            "ja": "{time}に更新・新着{count}件・一部のソースは未完了",
+            "zh-TW": "{time}已更新・{count} 個新項目・部分來源未完成",
+            "zh-CN": "{time}已更新・{count} 个新项目・部分来源未完成"
+        ],
+        "refreshStatusCheckedIncomplete": [
+            "en": "Checked {time} · some sources incomplete",
+            "ja": "{time}に確認・一部のソースは未完了",
+            "zh-TW": "{time}已檢查・部分來源未完成",
+            "zh-CN": "{time}已检查・部分来源未完成"
+        ],
+        "refreshStatusUpdatedNew": [
+            "en": "Updated {time} · {count} new",
+            "ja": "{time}に更新・新着{count}件",
+            "zh-TW": "{time}已更新・{count} 個新項目",
+            "zh-CN": "{time}已更新・{count} 个新项目"
+        ],
+        "refreshStatusCheckedCurrent": [
+            "en": "Checked {time} · feed is current",
+            "ja": "{time}に確認・フィードは最新です",
+            "zh-TW": "{time}已檢查・動態消息為最新",
+            "zh-CN": "{time}已检查・动态消息为最新"
         ],
         "backgroundRefreshNeverRun": [
             "en": "Background refresh: hasn't run yet — iOS schedules it, timing varies",
@@ -724,10 +778,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "登录"
         ],
         "readerSignInReturnMessage": [
-            "en": "Signed in? Go back to reload your search.",
-            "ja": "ログインしましたか？戻って検索を再読み込みします。",
-            "zh-TW": "已登入？返回以重新載入搜尋結果。",
-            "zh-CN": "已登录？返回以重新加载搜索结果。"
+            "en": "After signing in, return to reload results.",
+            "ja": "ログイン後、戻ると検索結果を再読み込みします。",
+            "zh-TW": "登入後返回即可重新載入結果。",
+            "zh-CN": "登录后返回即可重新加载结果。"
         ],
         "readerSignInReturnButton": [
             "en": "Back to search",
@@ -1122,10 +1176,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "安静时段"
         ],
         "quietHoursFooter": [
-            "en": "During this window, new-item alerts are held and delivered as a single summary when it ends, instead of one per match.",
-            "ja": "この時間帯は新着通知を保留し、終了時に1件のまとめ通知としてお届けします。",
-            "zh-TW": "在此時段內，新項目通知會被保留，並在結束時以單一摘要通知送出，而非逐一發送。",
-            "zh-CN": "在此时段内，新项目通知会被保留，并在结束时以单条摘要通知发送，而非逐一发送。"
+            "en": "Holds new-item alerts until this period ends, then sends one summary.",
+            "ja": "この時間帯の新着通知は、終了時に1件にまとめて届きます。",
+            "zh-TW": "新項目通知會延至時段結束後，以一則摘要送出。",
+            "zh-CN": "新项目通知会延至时段结束后，以一条摘要发送。"
         ],
         "quietHoursStart": [
             "en": "Starts",
@@ -1382,10 +1436,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "存储在此设备的数据"
         ],
         "privacyStoredBody": [
-            "en": "Oshi Reader stores watch keywords, feed items, saved pages, custom URLs, display settings, wallpaper choices, avatar compositions, and cached article HTML for offline reading, all locally on this device.",
-            "ja": "推しリーダーは、キーワード、フィード項目、保存済みページ、カスタムURL、表示設定、壁紙の選択、アバター構成、オフライン閲覧用の記事HTMLキャッシュを、このデバイス内にのみ保存します。",
-            "zh-TW": "Oshi Reader 會將追蹤關鍵字、動態項目、已儲存頁面、自訂網址、顯示設定、壁紙選擇、頭像組合與離線閱讀用的文章 HTML 快取，全部儲存在此裝置本機。",
-            "zh-CN": "Oshi Reader 会将追踪关键字、动态项目、已保存页面、自定义网址、显示设置、壁纸选择、头像组合以及离线阅读用的文章 HTML 缓存，全部保存在此设备本机。"
+            "en": "Oshi Reader stores watch keywords, feed items, saved pages, custom URLs, display settings, wallpaper choices, avatar compositions, and cached article HTML locally on this device. If you enable iCloud Sync, selected data is also copied to your private iCloud account.",
+            "ja": "推しリーダーは、キーワード、フィード項目、保存済みページ、カスタムURL、表示設定、壁紙の選択、アバター構成、オフライン閲覧用の記事HTMLキャッシュを、このデバイス内に保存します。iCloud同期を有効にすると、一部のデータは個人のiCloudアカウントにもコピーされます。",
+            "zh-TW": "Oshi Reader 會將追蹤關鍵字、動態項目、已儲存頁面、自訂網址、顯示設定、壁紙選擇、頭像組合與離線閱讀用的文章 HTML 快取儲存在此裝置。啟用 iCloud 同步後，部分資料也會複製到你的私人 iCloud 帳號。",
+            "zh-CN": "Oshi Reader 会将追踪关键字、动态项目、已保存页面、自定义网址、显示设置、壁纸选择、头像组合以及离线阅读用的文章 HTML 缓存保存在此设备。启用 iCloud 同步后，部分数据也会复制到你的私人 iCloud 账户。"
         ],
         "privacySentTitle": [
             "en": "Data Sent for App Functionality",
@@ -1394,10 +1448,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "为提供功能而发送的数据"
         ],
         "privacySentBody": [
-            "en": "When you add watch keywords, refresh feeds, search stickers, translate sticker queries, or open articles, related keywords, search text, URLs, and article requests may be sent to Google services, Irasutoya/Blogger feeds, news feeds, and the websites you choose to open. Paid users can separately opt in to sharing bounded hosted-failure metadata; those reports exclude keywords, URLs, feed items, and credentials.",
-            "ja": "キーワードの追加、フィード更新、ステッカー検索、ステッカー検索語の翻訳、記事の表示を行うと、関連するキーワード、検索テキスト、URL、記事リクエストが、Googleサービス、いらすとや/Bloggerフィード、ニュースフィード、または開くことを選んだWebサイトへ送信される場合があります。有料ユーザーは、限定的なホスト障害情報の共有を別途選択できます。レポートにキーワード、URL、フィード項目、認証情報は含まれません。",
-            "zh-TW": "當你新增追蹤關鍵字、重新整理動態、搜尋貼紙、翻譯貼紙搜尋詞或開啟文章時，相關關鍵字、搜尋文字、網址與文章請求可能會傳送至 Google 服務、Irasutoya/Blogger feeds、新聞 feeds，以及你選擇開啟的網站。付費使用者可另行選擇分享有限的託管失敗資訊；報告不包含關鍵字、網址、動態項目或憑證。",
-            "zh-CN": "当你添加追踪关键字、刷新动态、搜索贴纸、翻译贴纸搜索词或打开文章时，相关关键字、搜索文本、网址和文章请求可能会发送到 Google 服务、Irasutoya/Blogger feeds、新闻 feeds，以及你选择打开的网站。付费用户可另行选择分享有限的托管失败信息；报告不包含关键字、网址、动态项目或凭证。"
+            "en": "When you add watch keywords, refresh feeds, search stickers, translate sticker queries, or open articles, related keywords, search text, URLs, and article requests may be sent to Google services, Irasutoya/Blogger feeds, news feeds, and the websites you choose to open.",
+            "ja": "キーワードの追加、フィード更新、ステッカー検索、ステッカー検索語の翻訳、記事の表示を行うと、関連するキーワード、検索テキスト、URL、記事リクエストが、Googleサービス、いらすとや/Bloggerフィード、ニュースフィード、または開くことを選んだWebサイトへ送信される場合があります。",
+            "zh-TW": "當你新增追蹤關鍵字、重新整理動態、搜尋貼紙、翻譯貼紙搜尋詞或開啟文章時，相關關鍵字、搜尋文字、網址與文章請求可能會傳送至 Google 服務、Irasutoya/Blogger feeds、新聞 feeds，以及你選擇開啟的網站。",
+            "zh-CN": "当你添加追踪关键字、刷新动态、搜索贴纸、翻译贴纸搜索词或打开文章时，相关关键字、搜索文本、网址和文章请求可能会发送到 Google 服务、Irasutoya/Blogger feeds、新闻 feeds，以及你选择打开的网站。"
         ],
         "privacyTrackingTitle": [
             "en": "Tracking and Advertising",
@@ -1552,10 +1606,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "追踪中：%d"
         ],
         "tapToAddToCanvas": [
-            "en": "Tap an image below to add to canvas",
-            "ja": "下の画像をタップしてキャンバスに追加",
-            "zh-TW": "點擊下方圖片加入畫布",
-            "zh-CN": "点击下方图片添加到画布"
+            "en": "Tap an image below to add it.",
+            "ja": "下の画像をタップして追加",
+            "zh-TW": "點擊下方圖片以加入。",
+            "zh-CN": "点击下方图片以添加。"
         ],
 
         // MARK: - AvatarEditorView
@@ -1604,10 +1658,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "暂无保存文章"
         ],
         "savedEmptyBody": [
-            "en": "Save articles from your feed to read them here, even offline.",
-            "ja": "フィードから気になる記事を保存すると、ここにオフラインでも読めるように表示されます。",
-            "zh-TW": "從動態儲存文章，可在此離線閱讀。",
-            "zh-CN": "从动态保存文章，可在此离线阅读。"
+            "en": "Save feed articles to read here offline.",
+            "ja": "フィードの記事を保存すると、ここでオフラインでも読めます。",
+            "zh-TW": "儲存動態文章，即可在此離線閱讀。",
+            "zh-CN": "保存动态文章，即可在此离线阅读。"
         ],
 
         // MARK: - FeedView / SearchView empty states

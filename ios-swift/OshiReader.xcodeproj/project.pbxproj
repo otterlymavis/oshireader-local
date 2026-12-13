@@ -26,7 +26,6 @@
 		2900AF5AC0B858A33B944506 /* FeedTranslationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C32D46F8575265000B529CB /* FeedTranslationState.swift */; };
 		29A8075BD371F81336CBAD15 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2869465BDD01355AC22442F /* PrivacyPolicyView.swift */; };
 		2D631170F7550DEF263CFE8E /* QuietHours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91138D12C85BFE8A84D02216 /* QuietHours.swift */; };
-		327B36C567E87CCAD097DC4C /* OshiReaderNotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 283CC012C9E18599FBD8C1E7 /* OshiReaderNotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		39D58DDFF3BFD26E44F9B8BA /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3772D9B136A80213A2F20005 /* NotificationService.swift */; };
 		3A5EF9BED92C6586E48DD522 /* CustomURLsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2EB2292A40CF27516AF61E /* CustomURLsTests.swift */; };
 		3AB3254733131B0DD9FF3935 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0DBC0B647BE9C319275510 /* KeychainHelper.swift */; };
@@ -72,7 +71,6 @@
 		7DF1A94CE5DC06966EF67058 /* PlusStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFEE73C3EA123E2E45BE416F /* PlusStore.swift */; };
 		7DFACC0D4D12882AE7987817 /* PendingShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */; };
 		801E0EF4B45D95AF6851665D /* WatchTermDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B46F32BCDD8CADC205B2E597 /* WatchTermDetailView.swift */; };
-		826EC19F1D7063EA95A52C98 /* OshiReaderNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B646777321341E655C843687 /* OshiReaderNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		8295B9798BAB2CD8379BEACD /* IngestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A70A437B3A48A6BBA842CF /* IngestionService.swift */; };
 		84E6A3B31ECACD65FB2F003A /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459E75CAD522B9781519DCDF /* AppGroup.swift */; };
 		873A32EA2C39E65224BABDCA /* EncryptedBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D664F1A79B84759EDFCFE098 /* EncryptedBackup.swift */; };
@@ -136,26 +134,12 @@
 			remoteGlobalIDString = C35ABC27BEDEE333AA00BCE2;
 			remoteInfo = OshiReader;
 		};
-		8B65F9BE888D93C20ECE50A3 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 014C1E0D44500F428608C94B /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 56148717A94AA5C8BEE2F769;
-			remoteInfo = OshiReaderNotificationContent;
-		};
 		AABF4E76D388ACA913ABEAE3 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 014C1E0D44500F428608C94B /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = FE3DD9D806E6F9D349997050;
 			remoteInfo = OshiReaderShareExtension;
-		};
-		DA32B2949C14A752192ADB4D /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 014C1E0D44500F428608C94B /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 6492BCDA6B78E8BA67AFD9E0;
-			remoteInfo = OshiReaderNotificationService;
 		};
 		F46FDB6E07DD1595E6C4A109 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -175,8 +159,6 @@
 			files = (
 				49E5880FFE2A6AF00E40CB11 /* OshiReaderWidgetExtension.appex in Embed Foundation Extensions */,
 				69C38841AFD337A40569AFB4 /* OshiReaderShareExtension.appex in Embed Foundation Extensions */,
-				826EC19F1D7063EA95A52C98 /* OshiReaderNotificationService.appex in Embed Foundation Extensions */,
-				327B36C567E87CCAD097DC4C /* OshiReaderNotificationContent.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -602,8 +584,6 @@
 			dependencies = (
 				B31E4C4B097BEE1AC2A12936 /* PBXTargetDependency */,
 				9CC4598D166F6188D7DF1860 /* PBXTargetDependency */,
-				C399B2ED174F14AF28F693D7 /* PBXTargetDependency */,
-				F91E1DB90C3ACFF186F979F8 /* PBXTargetDependency */,
 			);
 			name = OshiReader;
 			packageProductDependencies = (
@@ -919,20 +899,10 @@
 			target = F43758922C30979DBB1D4CE9 /* OshiReaderWidgetExtension */;
 			targetProxy = 33CC33DC53AD0859F291EF7E /* PBXContainerItemProxy */;
 		};
-		C399B2ED174F14AF28F693D7 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 6492BCDA6B78E8BA67AFD9E0 /* OshiReaderNotificationService */;
-			targetProxy = DA32B2949C14A752192ADB4D /* PBXContainerItemProxy */;
-		};
 		CB0BB1A3AA233B54E6ACE312 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = C35ABC27BEDEE333AA00BCE2 /* OshiReader */;
 			targetProxy = 5E5949798206C37781D34831 /* PBXContainerItemProxy */;
-		};
-		F91E1DB90C3ACFF186F979F8 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 56148717A94AA5C8BEE2F769 /* OshiReaderNotificationContent */;
-			targetProxy = 8B65F9BE888D93C20ECE50A3 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1049,7 +1019,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderNotificationService/OshiReaderNotificationService.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -1077,7 +1047,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderShare/OshiReaderShare.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1104,7 +1074,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderWidget/OshiReaderWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1132,7 +1102,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderNotificationService/OshiReaderNotificationService.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -1160,7 +1130,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -1188,7 +1158,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderShare/OshiReaderShare.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1215,7 +1185,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderShare/OshiReaderShare.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1244,7 +1214,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReader/OshiReader.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1258,7 +1228,7 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader;
 				PRODUCT_NAME = OshiReader;
-				PUSH_SUBSCRIPTION_PRODUCT_IDS = "com.otterpia.oshireader.hosted.monthly,com.otterpia.oshireader.hosted.yearly,com.otterpia.oshireader.hosted.lifetime";
+				PUSH_SUBSCRIPTION_PRODUCT_IDS = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1273,7 +1243,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReader/OshiReader.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1287,7 +1257,7 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader;
 				PRODUCT_NAME = OshiReader;
-				PUSH_SUBSCRIPTION_PRODUCT_IDS = "com.otterpia.oshireader.hosted.monthly,com.otterpia.oshireader.hosted.yearly,com.otterpia.oshireader.hosted.lifetime";
+				PUSH_SUBSCRIPTION_PRODUCT_IDS = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1300,7 +1270,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderWidget/OshiReaderWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1328,7 +1298,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderNotificationService/OshiReaderNotificationService.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -1358,7 +1328,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReader/OshiReader.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1372,7 +1342,7 @@
 				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.otterpia.oshireader;
 				PRODUCT_NAME = OshiReader;
-				PUSH_SUBSCRIPTION_PRODUCT_IDS = "com.otterpia.oshireader.hosted.monthly,com.otterpia.oshireader.hosted.yearly,com.otterpia.oshireader.hosted.lifetime";
+				PUSH_SUBSCRIPTION_PRODUCT_IDS = "";
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.9;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1385,7 +1355,7 @@
 				CODE_SIGN_ENTITLEMENTS = OshiReaderWidget/OshiReaderWidget.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -1412,7 +1382,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				ENABLE_DEBUG_DYLIB = NO;
@@ -1557,7 +1527,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 18;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D8H3TBWH7P;
 				ENABLE_DEBUG_DYLIB = NO;

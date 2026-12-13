@@ -91,12 +91,8 @@ jobs:
           fastfile = Path("ios-swift/fastlane/Fastfile").read_text(encoding="utf-8")
           checks = {
               "Local bundle identifier": "PRODUCT_BUNDLE_IDENTIFIER: com.otterpia.oshireader" in project,
-              "catalog build setting": (
-                  'PUSH_SUBSCRIPTION_PRODUCT_IDS: "com.otterpia.oshireader.hosted.monthly,'
-                  'com.otterpia.oshireader.hosted.yearly,'
-                  'com.otterpia.oshireader.hosted.lifetime"'
-              ) in project,
-              "approved catalog is enabled by default": catalog.get("repository_default_enabled") is True,
+              "paid catalog is disabled by default": 'PUSH_SUBSCRIPTION_PRODUCT_IDS: ""' in project,
+              "repository default matches free release": catalog.get("repository_default_enabled") is False,
               "single hosted subscription group": catalog.get("subscription_group") == "OshiReader Hosted",
               "approved catalog has the exact monthly/yearly/lifetime products": [
                   (
@@ -159,15 +155,6 @@ jobs:
                   'static let oneWatchWordProductID = "com.otterpia.oshireader.hosted.lifetime"'
                   in plus_store
               ),
-              "one-term plan label is wired and states the catalog limit": (
-                  '"paidOneTimeWatchWordPlan"' in i18n
-                  and 'isOneWatchWordPlan(productID: product.id)' in paid_backend_view
-                  and next(
-                      p["push_term_limit"]
-                      for p in catalog["products"]
-                      if p["id"] == "com.otterpia.oshireader.hosted.lifetime"
-                  ) == 1
-              ),
               "no client-triggered global poll": "func triggerPoll(" not in backend_client,
               "no client admin credential API": "/api/credentials" not in backend_client,
           }
@@ -197,6 +184,11 @@ jobs:
               if acceptance_evidence:
                   raise SystemExit("acceptance_evidence must stay empty for a free-only candidate")
           else:
+              if not (
+                  '"paidOneTimeWatchWordPlan"' in i18n
+                  and 'isOneWatchWordPlan(productID: product.id)' in paid_backend_view
+              ):
+                  raise SystemExit("paid purchase controls must be restored before enabling the catalog")
               if product_ids != expected_product_ids:
                   raise SystemExit(
                       "product_ids must exactly match the approved monthly/yearly/lifetime hosted catalog"
@@ -222,6 +214,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Verify paid catalog cost gate
+        if: ${{ inputs.catalog_mode == 'enabled' }}
         run: |
           python3 scripts/paid_catalog_cost_gate.py \
             --compute 1 --database 1 --egress 1 \
@@ -292,6 +285,7 @@ jobs:
             PUSH_SUBSCRIPTION_PRODUCT_IDS="$PRODUCT_IDS"
 
       - name: Verify deployed backend paid-push contract
+        if: ${{ inputs.catalog_mode == 'enabled' }}
         env:
           BACKEND_URL: https://oshireader.onrender.com
         run: |

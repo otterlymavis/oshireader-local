@@ -3695,8 +3695,8 @@ final class OshiReaderTests: XCTestCase {
         XCTAssertEqual(report.sourceStatuses.first?.outcome, .failed(.timeout))
     }
 
-    func testNatalieDedicatedRSSProducesNatalieItemsAcrossBothFeeds() async {
-        let rss = """
+    func testNatalieCombinesMusicRSSWithSiteSearch() async {
+        let musicRSS = """
         <rss version="2.0"><channel><item>
         <title>Natalie Oshi music update</title>
         <link>https://natalie.mu/music/news/123?utm_source=rss</link>
@@ -3704,11 +3704,22 @@ final class OshiReaderTests: XCTestCase {
         <pubDate>Sun, 02 Aug 2026 08:00:00 GMT</pubDate>
         </item></channel></rss>
         """.data(using: .utf8)!
+        let siteRSS = Data("""
+        <rss version="2.0"><channel><item>
+        <title>Natalie Oshi TV update</title>
+        <link>https://natalie.mu/owarai/news/456</link>
+        <pubDate>Sun, 02 Aug 2026 09:00:00 GMT</pubDate>
+        </item></channel></rss>
+        """.utf8)
         let capture = RequestCapture()
         let service = IngestionService { request in
-            await capture.record(request.url?.absoluteString ?? "")
+            let url = request.url?.absoluteString ?? ""
+            await capture.record(url)
+            if url.contains("natalie.mu/music/feed/news") {
+                XCTAssertEqual(request.value(forHTTPHeaderField: "User-Agent"), "curl/8.7.1")
+            }
             return (
-                rss,
+                url.contains("news.google.com") ? siteRSS : musicRSS,
                 try XCTUnwrap(HTTPURLResponse(
                     url: request.url!,
                     statusCode: 200,
@@ -3723,9 +3734,11 @@ final class OshiReaderTests: XCTestCase {
             platforms: ["natalie"]
         )
 
-        let requestCount = await capture.count()
-        XCTAssertEqual(requestCount, 2)
+        let urls = await capture.urls
+        XCTAssertEqual(urls.count, 2)
+        XCTAssertFalse(urls.contains { $0.contains("natalie.mu/tv/feed/news") })
         XCTAssertEqual(Set(report.items.map(\.platform)), Set(["natalie"]))
+        XCTAssertEqual(Set(report.items.compactMap(\.source)), Set(["dedicated_rss", IngestionService.unverifiedDateGoogleNewsSource]))
         XCTAssertTrue(report.items.allSatisfy { $0.id.hasPrefix("natalie:") })
         XCTAssertEqual(report.sourceStatuses.first?.outcome, .received)
     }
@@ -4208,7 +4221,7 @@ final class OshiReaderTests: XCTestCase {
         XCTAssertEqual(report.items.first?.source, IngestionService.unverifiedDateGoogleNewsSource)
     }
 
-    func testDedicatedRSSFallsBackWhenOnePublisherFeedIsBlockedAndOthersAreEmpty() async {
+    func testNatalieSupplementsEmptyMusicFeedWithSiteSearch() async {
         let emptyRSS = Data("<rss version=\"2.0\"><channel></channel></rss>".utf8)
         let googleNewsRSS = Data("""
         <rss version="2.0"><channel><item>
@@ -4223,8 +4236,8 @@ final class OshiReaderTests: XCTestCase {
                 let url = request.url?.absoluteString ?? ""
                 await capture.record(url)
                 if url.contains("natalie.mu/music/feed/news") {
-                    return (Data(), try XCTUnwrap(HTTPURLResponse(
-                        url: request.url!, statusCode: 405, httpVersion: nil, headerFields: nil
+                    return (emptyRSS, try XCTUnwrap(HTTPURLResponse(
+                        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
                     )))
                 }
                 if url.contains("news.google.com") {
@@ -4232,9 +4245,7 @@ final class OshiReaderTests: XCTestCase {
                         url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
                     )))
                 }
-                return (emptyRSS, try XCTUnwrap(HTTPURLResponse(
-                    url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
-                )))
+                throw URLError(.badURL)
             },
             retrySleeper: { _ in }
         )
@@ -4246,7 +4257,7 @@ final class OshiReaderTests: XCTestCase {
 
         let urls = await capture.urls
         XCTAssertTrue(urls.contains { $0.contains("natalie.mu/music/feed/news") })
-        XCTAssertTrue(urls.contains { $0.contains("natalie.mu/tv/feed/news") })
+        XCTAssertFalse(urls.contains { $0.contains("natalie.mu/tv/feed/news") })
         XCTAssertTrue(urls.contains { $0.contains("news.google.com") && $0.contains("site:natalie.mu") })
         XCTAssertEqual(report.sourceStatuses.first?.outcome, .received)
         XCTAssertEqual(report.items.first?.source, IngestionService.unverifiedDateGoogleNewsSource)
@@ -6961,6 +6972,13 @@ final class OshiReaderTests: XCTestCase {
 
         XCTAssertFalse(first.isEmpty)
         XCTAssertEqual(first, second)
+
+        let japanese = relativeTimeString(
+            from: earlier,
+            relativeTo: reference,
+            language: "ja"
+        )
+        XCTAssertTrue(japanese.contains("前"), "Expected Japanese relative time, got: \(japanese)")
     }
 
     func testCleanDisplayTextHTMLEntities() {

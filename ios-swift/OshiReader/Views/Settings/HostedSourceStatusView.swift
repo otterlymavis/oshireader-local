@@ -211,7 +211,10 @@ struct HostedSourceStatusView: View {
     private func checkedText(_ entry: HostedSourceHealthEntry) -> String? {
         guard let raw = entry.last_checked_at, let date = parseISO8601Date(raw) else { return nil }
         return i18n.t("hostedSourceLastChecked")
-            .replacingOccurrences(of: "{time}", with: relativeTimeString(from: date))
+            .replacingOccurrences(
+                of: "{time}",
+                with: relativeTimeString(from: date, language: i18n.lang)
+            )
     }
 
     private func itemCountText(_ count: Int) -> String {

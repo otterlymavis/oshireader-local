@@ -41,10 +41,6 @@ struct OshiView: View {
                     VStack(spacing: 0) {
                         // Static Header
                         HStack {
-                            Text(i18n.t("oshiListTitle"))
-                                .font(.title2)
-                                .fontWeight(.bold)
-                                .foregroundColor(theme.colors.text)
                             Spacer()
                             Text(i18n.tFormat("oshiTrackingCount", cachedSortedTerms.count))
                                 .font(.caption)
@@ -167,9 +163,6 @@ struct OshiPage: View {
                             VStack(spacing: 8) {
                                 Text("🎨")
                                     .font(.system(size: 56))
-                                Text(i18n.t("tapToAddToCanvas"))
-                                    .font(.system(size: 13, weight: .bold))
-                                    .foregroundColor(theme.colors.primary)
                             }
                         } else {
                             // Stack layers by zIndex

@@ -4,11 +4,11 @@ OshiReader is a native SwiftUI iOS app that tracks favorite creators, idols, and
 
 The core app is local-only: ingestion runs on-device in `ios-swift/OshiReader/IngestionService.swift`, and feed data is stored locally. Best-effort alerts and background refresh are free and run on the device; iOS controls when background work runs.
 
-Optional paid products add hosted polling, backend feed refresh, and guaranteed push. They never replace on-device ingestion or local storage: every refresh still runs the free local collectors and safely merges any paid backend results. When `PUSH_SUBSCRIPTION_PRODUCT_IDS` is empty, purchase controls and every backend synchronization path stay disabled.
+The default iOS build is free-only. `PUSH_SUBSCRIPTION_PRODUCT_IDS` is empty, so purchase controls and paid backend synchronization stay disabled. The optional paid implementation remains in the codebase for a later release; when enabled, it adds hosted polling, backend feed refresh, and guaranteed push without replacing on-device ingestion or local storage.
 
-The Local catalog offers monthly and yearly subscriptions for up to 10 watch words, plus a non-consumable one-time plan for 1 watch word. A release is not ready until App Store Connect contains all three products and the hosted backend maps each product ID to the watch-word limit from its own `paid-catalog.json` entry (10 / 10 / 1); lifetime purchase, restore, subscription coexistence, and fallback after subscription expiry must be verified together.
+The deferred paid catalog defines monthly and yearly subscriptions for up to 10 watch words, plus a non-consumable one-time plan for 1 watch word. Before a paid release, App Store Connect must contain all three products and the hosted backend must map each product ID to its `paid-catalog.json` watch-word limit (10 / 10 / 1). Lifetime purchase, restore, subscription coexistence, and fallback after subscription expiry must be verified together.
 
-Paid release candidates must pass the automated contract gate and the separate TestFlight/device checklist in [Paid release acceptance](docs/paid-release-acceptance.md). Simulator and build results do not substitute for sandbox purchase, entitled backend, physical-device APNs, or real background-execution proof.
+Paid release candidates also need the automated contract gate and a TestFlight/device acceptance checklist. Simulator and build results do not substitute for sandbox purchase, entitled backend, physical-device APNs, or real background-execution proof.
 
 ## Project Structure
 

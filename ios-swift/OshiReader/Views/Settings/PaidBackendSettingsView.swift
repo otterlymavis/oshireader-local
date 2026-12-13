@@ -27,18 +27,17 @@ struct PaidBackendSettingsView: View {
                         .foregroundColor(plusStore.hasActiveEntitlement ? .green : theme.colors.textMuted)
                 }
                 .accessibilityIdentifier("settings.paidBackendRefreshStatus")
-                Text(i18n.t("paidFreeExplainer"))
-                    .font(.caption)
-                    .foregroundColor(theme.colors.textMuted)
-                HStack {
-                    Label(i18n.t("paidRealtimePushTerms"), systemImage: "antenna.radiowaves.left.and.right")
-                    Spacer()
-                    Text("\(plusStore.activePushTermCount)/\(plusStore.pushTermLimit)")
+                if plusStore.hasActiveEntitlement {
+                    HStack {
+                        Label(i18n.t("paidRealtimePushTerms"), systemImage: "antenna.radiowaves.left.and.right")
+                        Spacer()
+                        Text("\(plusStore.activePushTermCount)/\(plusStore.pushTermLimit)")
+                            .foregroundColor(theme.colors.textMuted)
+                    }
+                    Text(i18n.t("paidBellAntennaExplainer"))
+                        .font(.caption)
                         .foregroundColor(theme.colors.textMuted)
                 }
-                Text(i18n.t("paidBellAntennaExplainer"))
-                    .font(.caption)
-                    .foregroundColor(theme.colors.textMuted)
 
                 if SettingsView.shouldShowHostedSourceStatus(
                     isPaidConfigured: PlusStore.isPaidPushConfigured,
@@ -64,53 +63,6 @@ struct PaidBackendSettingsView: View {
                         .foregroundColor(theme.colors.textMuted)
                 }
 
-                ForEach(plusStore.products, id: \.id) { product in
-                    Button {
-                        Task { await plusStore.purchase(product) }
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(product.displayName)
-                                Text(plusStore.billingLabel(for: product))
-                                    .font(.caption2)
-                                    .foregroundColor(theme.colors.textMuted)
-                                if PlusStore.isOneWatchWordPlan(productID: product.id) {
-                                    Text(i18n.t("paidOneTimeWatchWordPlan"))
-                                        .font(.caption2)
-                                        .foregroundColor(theme.colors.textMuted)
-                                }
-                            }
-                            Spacer()
-                            if plusStore.currentProductID == product.id {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundColor(theme.colors.primary)
-                            }
-                            Text(product.displayPrice)
-                        }
-                    }
-                    .disabled(plusStore.isPurchasing || plusStore.currentProductID == product.id)
-                }
-                // Under UI tests `loadProductsIfNeeded()` bails before touching
-                // StoreKit, so `products` stays empty forever — rendering this
-                // fallback there would add rows that shift every element below
-                // it mid-test.
-                if plusStore.products.isEmpty, !PlusStore.isUITesting {
-                    if plusStore.isLoadingProducts {
-                        HStack {
-                            ProgressView()
-                            Text(i18n.t("paidLoadingPurchases"))
-                                .foregroundColor(theme.colors.textMuted)
-                        }
-                    } else {
-                        Text(i18n.t("paidPurchasesUnavailable"))
-                            .font(.caption)
-                            .foregroundColor(theme.colors.textMuted)
-                        Button(i18n.t("paidReloadPurchases")) {
-                            Task { await plusStore.reloadProducts() }
-                        }
-                        .accessibilityIdentifier("settings.reloadPurchases")
-                    }
-                }
                 Button(i18n.t("paidRestorePurchases")) { Task { await plusStore.restorePurchases() } }
 
                 HStack {
@@ -162,7 +114,6 @@ struct PaidBackendSettingsView: View {
         .navigationTitle(i18n.t("paidBackendSectionTitle"))
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("settings.paidBackendScreen")
-        .task { await plusStore.loadProductsIfNeeded() }
     }
 
     private func profileName(for profileID: UUID) -> String {

@@ -584,7 +584,9 @@ final class IngestionService {
                 }
                 return await self.fetchAmeblo(keyword: $0, blogs: blogs, mediaOnly: mediaOnly)
             }
-            add("natalie")     { await self.fetchDedicatedRSSSource(sourceID: "natalie", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["natalie"] ?? [], mediaOnly: mediaOnly, fallbackSite: "natalie.mu") }
+            // Natalie rejects the normal RSS browser agent with 405. Its TV RSS
+            // URL is gone, so supplement the working music feed with site search.
+            add("natalie")     { await self.fetchDedicatedRSSSource(sourceID: "natalie", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["natalie"] ?? [], mediaOnly: mediaOnly, fallbackSite: "natalie.mu", rssHeaders: ["User-Agent": "curl/8.7.1"], supplementWithFallback: true) }
             add("barks")       { await self.fetchDedicatedRSSSource(sourceID: "barks", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["barks"] ?? [], mediaOnly: mediaOnly, fallbackSite: "barks.jp") }
             add("aera")        { await self.fetchDedicatedRSSSource(sourceID: "aera", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["aera"] ?? [], mediaOnly: mediaOnly, fallbackSite: "dot.asahi.com") }
             add("hochi")       { await self.fetchDedicatedRSSSource(sourceID: "hochi", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["hochi"] ?? [], mediaOnly: mediaOnly, fallbackSite: "hochi.news") }
@@ -694,7 +696,6 @@ final class IngestionService {
         ],
         "natalie": [
             "https://natalie.mu/music/feed/news",
-            "https://natalie.mu/tv/feed/news",
         ],
         "barks": [
             "https://barks.jp/feed/",
@@ -762,6 +763,8 @@ final class IngestionService {
         mediaOnly: Bool,
         fallbackSite: String? = nil,
         locale: PlatformDefinition.NewsLocale = .japan,
+        rssHeaders: [String: String] = [:],
+        supplementWithFallback: Bool = false,
         supplementStaleWithFallback: Bool = false
     ) async -> [FeedItem] {
         guard !mediaOnly, !feedURLs.isEmpty else { return [] }
@@ -773,7 +776,7 @@ final class IngestionService {
                         return ([], false, true, true)
                     }
                     let entries: [RssItem]
-                    switch await self.parseRSS(url) {
+                    switch await self.parseRSS(url, headers: rssHeaders) {
                     case .success(let parsed):
                         entries = parsed
                     case .failure(let failure):
@@ -836,9 +839,9 @@ final class IngestionService {
             let newestPublishedAt = dedicatedItems
                 .compactMap { parseISO8601Date($0.published_at) }
                 .max() ?? .distantPast
-            guard supplementStaleWithFallback,
-                  classifyFreshness,
-                  newestPublishedAt < now().addingTimeInterval(-Self.freshnessWindow),
+            guard supplementWithFallback || (supplementStaleWithFallback &&
+                  classifyFreshness &&
+                  newestPublishedAt < now().addingTimeInterval(-Self.freshnessWindow)),
                   let fallbackSite,
                   !fallbackSite.isEmpty else {
                 return dedicatedItems
@@ -854,7 +857,7 @@ final class IngestionService {
             )
             return dedupedSortedCapped(dedicatedItems + fallbackItems)
         }
-        if dedicatedResult.1 && !dedicatedResult.2 { return [] }
+        if dedicatedResult.1 && !dedicatedResult.2 && !supplementWithFallback { return [] }
         if dedicatedResult.2 && !dedicatedResult.3 { return [] }
         guard let fallbackSite, !fallbackSite.isEmpty else { return [] }
         return await fetchGoogleNews(

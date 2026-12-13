@@ -39,7 +39,8 @@ final class I18nTranslationsTests: XCTestCase {
         XCTAssertEqual(i18n.t("searchEmptyKeywordBody"), "キーワードを入力するか、上の保存済みキーワードを選択してください。")
         XCTAssertEqual(i18n.t("selectMultipleImages"), "複数の画像を選択")
         XCTAssertNotEqual(i18n.t("paidDiagnosticsToggle"), "paidDiagnosticsToggle")
-        XCTAssertTrue(i18n.t("privacySentBody").contains("ホスト障害情報"))
+        XCTAssertTrue(i18n.t("privacySentBody").contains("Googleサービス"))
+        XCTAssertFalse(i18n.t("privacySentBody").contains("ホスト機能"))
         
         i18n.setLanguage("en")
         XCTAssertEqual(i18n.lang, "en")
@@ -51,7 +52,8 @@ final class I18nTranslationsTests: XCTestCase {
         XCTAssertEqual(i18n.t("searchAddKeywordHint"), "Add watch keywords in Settings, or type a keyword here.")
         XCTAssertEqual(i18n.t("imageNoLargeImages"), "No large images found on this page.")
         XCTAssertNotEqual(i18n.t("paidDiagnosticsFooter"), "paidDiagnosticsFooter")
-        XCTAssertTrue(i18n.t("privacySentBody").contains("opt in"))
+        XCTAssertTrue(i18n.t("privacySentBody").contains("Google services"))
+        XCTAssertFalse(i18n.t("privacySentBody").contains("hosted"))
         
         i18n.setLanguage("zh-TW")
         XCTAssertEqual(i18n.lang, "zh-TW")

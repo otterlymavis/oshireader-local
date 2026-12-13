@@ -218,11 +218,7 @@ struct SearchView: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.colors.border, lineWidth: 1))
             .cornerRadius(8)
 
-            if activeTerms.isEmpty {
-                Text(i18n.t("searchAddKeywordHint"))
-                    .font(.system(size: 13))
-                    .foregroundColor(theme.colors.textMuted)
-            } else {
+            if !activeTerms.isEmpty {
                 FlowLayout(spacing: 8) {
                     ForEach(activeTerms) { term in
                         SearchChip(
@@ -280,16 +276,6 @@ struct SearchView: View {
 
     private var selectedGroupSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(i18n.tSearchGroup(selectedGroup))
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundColor(theme.colors.text)
-                Spacer()
-                Text(selectedGroup == "Custom" ? i18n.t("searchSavedUrls") : (trimmedKeyword.isEmpty ? i18n.t("searchEnterKeyword") : trimmedKeyword))
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(theme.colors.textMuted)
-            }
-
             if selectedGroup != "Custom" && trimmedKeyword.isEmpty {
                 emptyKeywordPrompt
             } else if selectedLinks.isEmpty {

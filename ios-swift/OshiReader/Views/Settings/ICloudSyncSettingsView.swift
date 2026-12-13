@@ -55,13 +55,13 @@ struct ICloudSyncSettingsView: View {
         switch cloudSync.status {
         case .idle:
             if let lastSyncedAt = cloudSync.lastSyncedAt {
-                return relativeTimeString(from: lastSyncedAt)
+                return relativeTimeString(from: lastSyncedAt, language: i18n.lang)
             }
             return i18n.t("iCloudSyncNeverSynced")
         case .syncing:
             return i18n.t("iCloudSyncSyncing")
         case .succeeded(let date):
-            return relativeTimeString(from: date)
+            return relativeTimeString(from: date, language: i18n.lang)
         case .failed(let message):
             return message
         case .unavailable(let message):

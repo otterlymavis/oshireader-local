@@ -82,14 +82,30 @@ func iso8601String(from date: Date) -> String {
     _ISO8601Cache.withoutFractional.string(from: date)
 }
 
-private let _relativeDateTimeFormatter: RelativeDateTimeFormatter = {
-    let formatter = RelativeDateTimeFormatter()
-    formatter.unitsStyle = .abbreviated
-    return formatter
+private let _relativeDateTimeFormatters: [String: RelativeDateTimeFormatter] = {
+    let localeIdentifiers = [
+        "system": Locale.current.identifier,
+        "en": "en_US",
+        "ja": "ja_JP",
+        "zh-TW": "zh_Hant_TW",
+        "zh-CN": "zh_Hans_CN"
+    ]
+    return localeIdentifiers.mapValues { identifier in
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .abbreviated
+        formatter.locale = Locale(identifier: identifier)
+        return formatter
+    }
 }()
 
-func relativeTimeString(from date: Date, relativeTo reference: Date = Date()) -> String {
-    _relativeDateTimeFormatter.localizedString(for: date, relativeTo: reference)
+func relativeTimeString(
+    from date: Date,
+    relativeTo reference: Date = Date(),
+    language: String? = nil
+) -> String {
+    let formatter = _relativeDateTimeFormatters[language ?? "system"]
+        ?? _relativeDateTimeFormatters["system"]!
+    return formatter.localizedString(for: date, relativeTo: reference)
 }
 
 /// Whether `keyword` matches `loweredHaystack`, which the caller must have

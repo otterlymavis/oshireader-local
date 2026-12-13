@@ -67,10 +67,12 @@ struct NotificationSettingsView: View {
                 }
                 .accessibilityIdentifier("settings.notificationStatus")
 
-                Label(i18n.t("notificationSetupHint"), systemImage: "info.circle")
-                    .font(.caption)
-                    .foregroundColor(theme.colors.textMuted)
-                    .accessibilityIdentifier("settings.notificationSetupHint")
+                if notifications.authorizationStatus == .notDetermined || notifications.authorizationStatus == .denied {
+                    Label(i18n.t("notificationSetupHint"), systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundColor(theme.colors.textMuted)
+                        .accessibilityIdentifier("settings.notificationSetupHint")
+                }
 
                 HStack {
                     Label(i18n.t("localAlertBackgroundRefresh"), systemImage: "arrow.clockwise")

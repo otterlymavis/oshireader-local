@@ -533,11 +533,13 @@ struct FeedView: View {
                 Text(isFilteredEmptyState ? i18n.t("feedFilteredEmpty") : i18n.t("feedEmpty"))
                     .font(.headline)
                     .foregroundColor(theme.colors.primary)
-                Text(isFilteredEmptyState ? i18n.t("feedFilteredEmptyBody") : i18n.t("feedEmptyBody"))
-                    .font(.subheadline)
-                    .foregroundColor(theme.colors.textMuted)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                if !isFilteredEmptyState {
+                    Text(i18n.t("feedEmptyBody"))
+                        .font(.subheadline)
+                        .foregroundColor(theme.colors.textMuted)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
+                }
                 if isFilteredEmptyState {
                     Button {
                         clearFeedFilters()
@@ -1196,7 +1198,7 @@ struct FeedCard: View {
     
     private func relativeTime(from isoDate: String) -> String {
         guard let date = parseISO8601Date(isoDate) else { return "" }
-        return relativeTimeString(from: date)
+        return relativeTimeString(from: date, language: i18n.lang)
     }
 }
 
