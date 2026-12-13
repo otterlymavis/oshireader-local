@@ -769,6 +769,27 @@ final class IngestionService {
     ) async -> [FeedItem] {
         guard !mediaOnly, !feedURLs.isEmpty else { return [] }
 
+        // A source that always adds site search runs it alongside the RSS
+        // fetch instead of after it, so the pair fits one background unit
+        // deadline. Its failure goes to a private recorder and is forwarded
+        // only after the RSS result, so a publisher failure still wins.
+        let supplementSite = supplementWithFallback ? fallbackSite.flatMap { $0.isEmpty ? nil : $0 } : nil
+        let supplementRecorder = SourceFailureRecorder()
+        async let supplementItems: [FeedItem] = {
+            guard let supplementSite else { return [] }
+            return await Self.$sourceFailureRecorder.withValue(supplementRecorder) {
+                await self.fetchGoogleNews(
+                    keyword: keyword,
+                    query: "\(keyword) site:\(supplementSite)",
+                    platform: sourceID,
+                    mediaType: "article",
+                    mediaOnly: mediaOnly,
+                    locale: locale,
+                    source: Self.unverifiedDateGoogleNewsSource
+                )
+            }
+        }()
+
         let dedicatedResult = await withTaskGroup(of: ([FeedItem], Bool, Bool, Bool).self) { group in
             for feedURL in feedURLs {
                 group.addTask {
@@ -835,13 +856,23 @@ final class IngestionService {
         }
 
         let dedicatedItems = dedicatedResult.0
+        if supplementSite != nil {
+            // Site search is used whatever the feed returned — including a
+            // 401/403, which otherwise disables the fallback.
+            let fallbackItems = await supplementItems
+            if let activeSourceID = Self.sourceID,
+               let failure = await supplementRecorder.failure(for: activeSourceID) {
+                await recordFailure(failure)
+            }
+            return dedupedSortedCapped(dedicatedItems + fallbackItems)
+        }
         if !dedicatedItems.isEmpty {
             let newestPublishedAt = dedicatedItems
                 .compactMap { parseISO8601Date($0.published_at) }
                 .max() ?? .distantPast
-            guard supplementWithFallback || (supplementStaleWithFallback &&
+            guard supplementStaleWithFallback &&
                   classifyFreshness &&
-                  newestPublishedAt < now().addingTimeInterval(-Self.freshnessWindow)),
+                  newestPublishedAt < now().addingTimeInterval(-Self.freshnessWindow),
                   let fallbackSite,
                   !fallbackSite.isEmpty else {
                 return dedicatedItems
@@ -857,7 +888,7 @@ final class IngestionService {
             )
             return dedupedSortedCapped(dedicatedItems + fallbackItems)
         }
-        if dedicatedResult.1 && !dedicatedResult.2 && !supplementWithFallback { return [] }
+        if dedicatedResult.1 && !dedicatedResult.2 { return [] }
         if dedicatedResult.2 && !dedicatedResult.3 { return [] }
         guard let fallbackSite, !fallbackSite.isEmpty else { return [] }
         return await fetchGoogleNews(

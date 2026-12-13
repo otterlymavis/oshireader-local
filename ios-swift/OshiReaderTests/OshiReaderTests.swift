@@ -1422,6 +1422,112 @@ final class OshiReaderTests: XCTestCase {
         XCTAssertEqual(report.items.first?.source, IngestionService.unverifiedDateGoogleNewsSource)
     }
 
+    func testNatalieFallsBackToSiteSearchWhenFeedRejectsAuthentication() async {
+        let googleNewsRSS = Data("""
+        <rss version="2.0"><channel><item>
+        <title>Music Oshi via site search - Google</title>
+        <link>https://example.com/articles/music-oshi-403</link>
+        <pubDate>Sun, 02 Aug 2026 08:00:00 GMT</pubDate>
+        </item></channel></rss>
+        """.utf8)
+        let service = IngestionService(
+            requestExecutor: { request in
+                let url = request.url?.absoluteString ?? ""
+                if url.contains("natalie.mu/music/feed/news") {
+                    return (Data(), try XCTUnwrap(HTTPURLResponse(
+                        url: request.url!, statusCode: 403, httpVersion: nil, headerFields: nil
+                    )))
+                }
+                if url.contains("news.google.com") {
+                    return (googleNewsRSS, try XCTUnwrap(HTTPURLResponse(
+                        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
+                    )))
+                }
+                throw URLError(.badURL)
+            },
+            retrySleeper: { _ in }
+        )
+
+        let report = await service.ingestReport(
+            term: WatchTerm(keyword: "Music Oshi"),
+            platforms: ["natalie"]
+        )
+
+        XCTAssertEqual(report.items.map(\.url), ["https://example.com/articles/music-oshi-403"])
+        XCTAssertEqual(report.sourceStatuses.first?.outcome, .received)
+    }
+
+    func testNatalieStartsSiteSearchWithoutWaitingForFeed() async {
+        let emptyRSS = Data("<rss version=\"2.0\"><channel></channel></rss>".utf8)
+        let capture = RequestCapture()
+        let service = IngestionService(
+            requestExecutor: { request in
+                let url = request.url?.absoluteString ?? ""
+                if url.contains("natalie.mu/music/feed/news") {
+                    // Hold the feed until site search has started (bounded, so
+                    // a sequential implementation fails instead of hanging).
+                    for _ in 0..<200 {
+                        if await capture.contains({ $0 == "google-start" }) { break }
+                        try await Task.sleep(nanoseconds: 10_000_000)
+                    }
+                    await capture.record("feed-done")
+                    return (emptyRSS, try XCTUnwrap(HTTPURLResponse(
+                        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
+                    )))
+                }
+                if url.contains("news.google.com") {
+                    await capture.record("google-start")
+                    return (emptyRSS, try XCTUnwrap(HTTPURLResponse(
+                        url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil
+                    )))
+                }
+                throw URLError(.badURL)
+            },
+            retrySleeper: { _ in }
+        )
+
+        _ = await service.ingestReport(
+            term: WatchTerm(keyword: "Music Oshi"),
+            platforms: ["natalie"]
+        )
+
+        let events = await capture.urls
+        let googleStart = events.firstIndex(of: "google-start")
+        let feedDone = events.firstIndex(of: "feed-done")
+        XCTAssertNotNil(googleStart)
+        XCTAssertNotNil(feedDone)
+        if let googleStart, let feedDone {
+            XCTAssertLessThan(googleStart, feedDone, "Site search must start before the feed finishes")
+        }
+    }
+
+    func testNatalieFeedFailureOutranksConcurrentSiteSearchFailure() async {
+        let service = IngestionService(
+            requestExecutor: { request in
+                let url = request.url?.absoluteString ?? ""
+                if url.contains("natalie.mu/music/feed/news") {
+                    // Finish after site search has already failed.
+                    try await Task.sleep(nanoseconds: 50_000_000)
+                    return (Data(), try XCTUnwrap(HTTPURLResponse(
+                        url: request.url!, statusCode: 403, httpVersion: nil, headerFields: nil
+                    )))
+                }
+                return (Data(), try XCTUnwrap(HTTPURLResponse(
+                    url: request.url!, statusCode: 429, httpVersion: nil, headerFields: nil
+                )))
+            },
+            retrySleeper: { _ in }
+        )
+
+        let report = await service.ingestReport(
+            term: WatchTerm(keyword: "Music Oshi"),
+            platforms: ["natalie"]
+        )
+
+        XCTAssertTrue(report.items.isEmpty)
+        XCTAssertEqual(report.sourceStatuses.first?.outcome, .failed(.authenticationRequired))
+    }
+
     func testKpopOfficialDedicatedRSSProducesKpopOfficialItems() async {
         let rss = Data("""
         <rss version="2.0"><channel><item>
