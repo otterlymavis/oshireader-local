@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		00F290956537C98A04BE0DC5 /* NotificationAlertTranslator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 479C9F03FCAA842F1AB5C6CE /* NotificationAlertTranslator.swift */; };
 		04ECF722D087530C866ACCCF /* app_icon_preview_black_bg.png in Resources */ = {isa = PBXBuildFile; fileRef = 16AC7000186EF1AE3E971C44 /* app_icon_preview_black_bg.png */; };
+		05AC13B6E345412738041DFC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A84A0727F5B7A2EBAA63D0A6 /* PrivacyInfo.xcprivacy */; };
 		05DC981DC95AD50E05C6336E /* ICloudSyncSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAEF97E830E2C709924CEBC3 /* ICloudSyncSettingsView.swift */; };
 		0A322081F67D3115298CA072 /* FeedQueryingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A605D8E273DCA72E622AEEE3 /* FeedQueryingTests.swift */; };
 		0AADB4A33250AC604852BABC /* OshiReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BBAB62B30911CFD45062E6 /* OshiReaderTests.swift */; };
@@ -62,6 +63,7 @@
 		7A25A83CCF90673F8E2BB8A0 /* OshiReaderWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767B63640366C3537A66102B /* OshiReaderWidget.swift */; };
 		7DFACC0D4D12882AE7987817 /* PendingShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */; };
 		801E0EF4B45D95AF6851665D /* WatchTermDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B46F32BCDD8CADC205B2E597 /* WatchTermDetailView.swift */; };
+		808ABFF54C4A0EFC9C3613D9 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F0D2D53F50AA692B5369A74E /* PrivacyInfo.xcprivacy */; };
 		8295B9798BAB2CD8379BEACD /* IngestionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12A70A437B3A48A6BBA842CF /* IngestionService.swift */; };
 		84E6A3B31ECACD65FB2F003A /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459E75CAD522B9781519DCDF /* AppGroup.swift */; };
 		873A32EA2C39E65224BABDCA /* EncryptedBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D664F1A79B84759EDFCFE098 /* EncryptedBackup.swift */; };
@@ -211,6 +213,7 @@
 		A2869465BDD01355AC22442F /* PrivacyPolicyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyPolicyView.swift; sourceTree = "<group>"; };
 		A3A059DFAA25028841278FC4 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A605D8E273DCA72E622AEEE3 /* FeedQueryingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedQueryingTests.swift; sourceTree = "<group>"; };
+		A84A0727F5B7A2EBAA63D0A6 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		AAEF97E830E2C709924CEBC3 /* ICloudSyncSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICloudSyncSettingsView.swift; sourceTree = "<group>"; };
 		ACA3AE1EDD534978DE7AE566 /* OshiReaderShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OshiReaderShare.entitlements; sourceTree = "<group>"; };
 		AF44B302F88B980D4CE83D1A /* AvatarCompositionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarCompositionsTests.swift; sourceTree = "<group>"; };
@@ -237,6 +240,7 @@
 		E7449B95E462507B33C61B6A /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		EB4698197160905DBD0B1085 /* BackgroundRefreshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefreshManager.swift; sourceTree = "<group>"; };
 		F0B215B1EB3F8C4B93110DEE /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
+		F0D2D53F50AA692B5369A74E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F2B34921879CF965BE3C9A5B /* SelectWatchTermIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectWatchTermIntent.swift; sourceTree = "<group>"; };
 		F3BD3F552894B2E08AD088A2 /* WatchTermsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTermsTests.swift; sourceTree = "<group>"; };
 		F57F75DAE62F1BBB02535FA4 /* OshiReaderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiReaderApp.swift; sourceTree = "<group>"; };
@@ -264,6 +268,7 @@
 				11A0BBF2126EA8E5A490A668 /* OshiReaderWidget.entitlements */,
 				767B63640366C3537A66102B /* OshiReaderWidget.swift */,
 				9A7C4776F953189791CA2B96 /* OshiReaderWidgetBundle.swift */,
+				A84A0727F5B7A2EBAA63D0A6 /* PrivacyInfo.xcprivacy */,
 				F2B34921879CF965BE3C9A5B /* SelectWatchTermIntent.swift */,
 			);
 			path = OshiReaderWidget;
@@ -323,6 +328,7 @@
 			children = (
 				F943C5EB021763D7422C04E7 /* Info.plist */,
 				ACA3AE1EDD534978DE7AE566 /* OshiReaderShare.entitlements */,
+				F0D2D53F50AA692B5369A74E /* PrivacyInfo.xcprivacy */,
 				1243134D0DD96BDA1C961E74 /* ShareConfirmationView.swift */,
 				E7449B95E462507B33C61B6A /* ShareViewController.swift */,
 			);
@@ -481,6 +487,7 @@
 			buildConfigurationList = 61B8DF4C9BE79B0581128101 /* Build configuration list for PBXNativeTarget "OshiReaderWidgetExtension" */;
 			buildPhases = (
 				820BBDC339A9F4F278552932 /* Sources */,
+				1D71F40E7CF9203A9723214F /* Resources */,
 			);
 			buildRules = (
 			);
@@ -498,6 +505,7 @@
 			buildConfigurationList = BB301DE50A9A4227C8841A3C /* Build configuration list for PBXNativeTarget "OshiReaderShareExtension" */;
 			buildPhases = (
 				05759ADE64BE70865722F2C3 /* Sources */,
+				B660E043093DE874AC206FA8 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -566,6 +574,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		1D71F40E7CF9203A9723214F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				05AC13B6E345412738041DFC /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AD64A24A747E4D04927E879A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -577,6 +593,14 @@
 				C0E99BC97CB881646FF5E073 /* app_icon_preview_inverted_lineart.png in Resources */,
 				67E3E43BCE3FCFD489E89088 /* app_icon_preview_white_line_black_bg.png in Resources */,
 				108FBAFB5E9A79C37621A86B /* app_icon_preview_white_otter_black_bg.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B660E043093DE874AC206FA8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				808ABFF54C4A0EFC9C3613D9 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
