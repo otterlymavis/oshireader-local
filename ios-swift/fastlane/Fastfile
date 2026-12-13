@@ -25,6 +25,15 @@ rescue JSON::ParserError
 end
 
 platform :ios do
+  # MARKETING_VERSION from project.yml, so metadata uploads target the
+  # version record being released instead of a hardcoded one.
+  private_lane :marketing_version do
+    get_version_number(
+      xcodeproj: "OshiReader.xcodeproj",
+      target: "OshiReader"
+    )
+  end
+
   private_lane :app_store_connect_key do
     key_id = ENV["APP_STORE_CONNECT_KEY_ID"]
     issuer_id = ENV["APP_STORE_CONNECT_ISSUER_ID"]
@@ -46,7 +55,7 @@ platform :ios do
     deliver(
       api_key: app_store_connect_key,
       app_identifier: "com.otterpia.oshireader",
-      app_version: "1.0.0",
+      app_version: marketing_version,
       metadata_path: "./fastlane/metadata",
       skip_binary_upload: true,
       skip_screenshots: true,
@@ -60,7 +69,7 @@ platform :ios do
     deliver(
       api_key: app_store_connect_key,
       app_identifier: "com.otterpia.oshireader",
-      app_version: "1.0.0",
+      app_version: marketing_version,
       metadata_path: "./fastlane/metadata",
       screenshots_path: "./fastlane/free-screenshots",
       app_icon: "./OshiReader/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png",
@@ -69,8 +78,7 @@ platform :ios do
       overwrite_screenshots: true,
       force: true,
       automatic_release: false,
-      primary_category: "UTILITIES",
-      copyright: "2026 Otterpia"
+      primary_category: "UTILITIES"
     )
   end
 
@@ -87,10 +95,7 @@ platform :ios do
   desc "Build OshiReader Local (free build) and upload to TestFlight"
   lane :beta do
     key = app_store_connect_key
-    version = get_version_number(
-      xcodeproj: "OshiReader.xcodeproj",
-      target: "OshiReader"
-    )
+    version = marketing_version
     next_build = latest_testflight_build_number(
       api_key: key,
       app_identifier: "com.otterpia.oshireader",
