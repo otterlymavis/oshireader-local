@@ -1,0 +1,2 @@
+/* Permission prompt shown before saving an image from the reader. */
+"NSPhotoLibraryAddUsageDescription" = "OshiReader saves images you choose from the reader into your Photos library.";
