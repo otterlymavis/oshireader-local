@@ -9,6 +9,7 @@ struct ReaderSettingsView: View {
     @ObservedObject var appearance: AppearanceManager
     @StateObject private var profiles = LocalProfileStore.shared
     @StateObject private var feedTranslation = FeedTranslationState.shared
+    @ObservedObject private var db = LocalDB.shared
 
     @State private var autoTranslateReader = false
     @State private var translateFeed = false
@@ -30,6 +31,18 @@ struct ReaderSettingsView: View {
                         .font(.caption)
                         .foregroundColor(theme.colors.textMuted)
                 }
+            }
+
+            Section {
+                Toggle(i18n.t("hideOldDiscussionThreads"), isOn: Binding(
+                    get: { db.hidesOldDiscussionThreads },
+                    set: { db.setHidesOldDiscussionThreads($0) }
+                ))
+                .tint(theme.colors.primary)
+                .accessibilityIdentifier("settings.hideOldDiscussionThreadsToggle")
+                Text(i18n.t("hideOldDiscussionThreadsFooter"))
+                    .font(.caption)
+                    .foregroundColor(theme.colors.textMuted)
             }
 
             if #available(iOS 26.0, *), translateFeed {

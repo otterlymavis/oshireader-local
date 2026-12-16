@@ -81,6 +81,18 @@ class I18nManager: ObservableObject {
             "zh-TW": "翻譯動態",
             "zh-CN": "翻译动态"
         ],
+        "hideOldDiscussionThreads": [
+            "en": "Hide old discussion threads",
+            "ja": "古い掲示板スレッドを非表示",
+            "zh-TW": "隱藏舊的討論串",
+            "zh-CN": "隐藏旧的讨论帖"
+        ],
+        "hideOldDiscussionThreadsFooter": [
+            "en": "5ch and GirlsChannel often only show when a thread started. On: threads older than the feed's date range are hidden and don't send alerts. Off: they stay in the feed, since an old thread can still have new replies.",
+            "ja": "5ch・ガールズちゃんねるはスレッドの作成日しか分からないことがあります。オン：フィードの期間より古いスレッドを非表示にし、通知もしません。オフ：古いスレッドにも新しい書き込みがあるため、フィードに表示します。",
+            "zh-TW": "5ch 與 GirlsChannel 常常只顯示討論串的建立日期。開啟：早於動態日期範圍的討論串會隱藏，也不會通知。關閉：舊討論串仍可能有新回覆，因此保留在動態中。",
+            "zh-CN": "5ch 和 GirlsChannel 常常只显示讨论帖的创建日期。开启：早于动态日期范围的讨论帖会隐藏，也不会通知。关闭：旧讨论帖仍可能有新回复，因此保留在动态中。"
+        ],
         "translateFeedFooter": [
             "en": "Translates titles and snippets into the app language. Long-press for the original.",
             "ja": "タイトルと本文をアプリの言語に翻訳します。長押しで原文を表示。",

@@ -329,6 +329,21 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertTrue(waitForElement(identifier: "settings.autoRefreshPicker", timeout: 2, swipes: 4).exists)
     }
 
+    func testReaderSettingsHideOldDiscussionThreadsToggle() throws {
+        tapTab(index: 4, labels: ["Settings"])
+
+        XCTAssertTrue(openSettingsSubpage(link: "settings.readerLink", screenIdentifier: "settings.readerScreen"))
+
+        let toggle = waitForElement(identifier: "settings.hideOldDiscussionThreadsToggle", timeout: 2, swipes: 4)
+        XCTAssertTrue(toggle.exists)
+        // Off by default: old discussion threads stay in the feed.
+        XCTAssertEqual(toggle.value as? String, "0")
+        let control = toggle.switches.firstMatch.exists ? toggle.switches.firstMatch : toggle
+        control.tap()
+        let turnedOn = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
+        wait(for: [turnedOn], timeout: 3)
+    }
+
     func testEncryptedBackupPromptCanBeCancelled() throws {
         tapTab(index: 4, labels: ["Settings"])
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))

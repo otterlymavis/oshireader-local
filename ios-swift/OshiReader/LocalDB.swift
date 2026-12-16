@@ -193,6 +193,23 @@ class LocalDB: ObservableObject {
     private var queryFeedMutationInFlight = false
     private var queryFeedCache: (keyword: String?, days: Int, generation: Int, hourBucket: Int, result: [FeedItem])?
 
+    /// Per-profile "Hide old discussion threads" (Settings → Reader, off by
+    /// default). Discussion sources (5ch / GirlsChannel, i.e.
+    /// `PlatformRegistry.dateCutoffExemptPlatformIDs`) often only carry a thread's creation date, which says nothing
+    /// about current activity. Off: those rows ignore the feed's date range
+    /// and keep alerting. On: the range applies to them like any source, and
+    /// alerts skip them past the 3-day notifiable age — so feed and alerts
+    /// agree either way. `@Published` so a change invalidates `queryFeedCache`.
+    static let hideOldDiscussionThreadsKey = "hide_old_discussion_threads"
+    @Published private(set) var hidesOldDiscussionThreads = false
+
+    @MainActor
+    func setHidesOldDiscussionThreads(_ hides: Bool) {
+        guard hides != hidesOldDiscussionThreads else { return }
+        hidesOldDiscussionThreads = hides
+        UserDefaults.standard.set(hides, forKey: profileKey(Self.hideOldDiscussionThreadsKey))
+    }
+
     private init() {
         self.profileStore = LocalProfileStore.shared
         recoverPendingRestoreIfNeeded()
@@ -238,6 +255,7 @@ class LocalDB: ObservableObject {
         let feedItemsSnapshot = feedItems
         let hiddenItemsSnapshot = hiddenItems
         let subscribedPlatformsSnapshot = subscribedPlatforms
+        let hidesOldDiscussionThreadsSnapshot = hidesOldDiscussionThreads
         let termOptions = termsSnapshot.map { WidgetTermOption(id: $0.id, keyword: $0.keyword) }
         queue.async {
             var itemsByTermID: [String: [FeedItem]] = [:]
@@ -249,7 +267,8 @@ class LocalDB: ObservableObject {
                         feedItems: feedItemsSnapshot,
                         hiddenItems: hiddenItemsSnapshot,
                         subscribedPlatforms: subscribedPlatformsSnapshot,
-                        terms: termsSnapshot
+                        terms: termsSnapshot,
+                        hidesOldDiscussionThreads: hidesOldDiscussionThreadsSnapshot
                     ).prefix(Self.widgetItemsPerTerm)
                 )
             }
@@ -418,6 +437,7 @@ class LocalDB: ObservableObject {
         contentCacheGenerationValue = UserDefaults.standard.integer(forKey: profileKey("content_cache_generation"))
         contentCacheGeneration = contentCacheGenerationValue
         dataRevision = UserDefaults.standard.integer(forKey: profileKey("local_data_revision"))
+        hidesOldDiscussionThreads = UserDefaults.standard.bool(forKey: profileKey(Self.hideOldDiscussionThreadsKey))
         if normalizedLoadedFeedItems {
             saveToFile(name: "feed_items", value: self.feedItems)
         }
@@ -960,9 +980,15 @@ class LocalDB: ObservableObject {
                         return now.timeIntervalSince(published) <= Self.maxNotifiableItemAge
                     }
                     // Other discussion routes can still carry thread-creation dates,
-                    // which are not useful staleness signals for current activity.
+                    // which are not useful staleness signals for current activity —
+                    // unless the profile hides old threads, in which case the feed
+                    // hides them too and an alert would name a post it can't show.
                     if discussionActivityPlatforms.contains(Self.normalizedPlatformKey($0.platform)) {
-                        return true
+                        guard hidesOldDiscussionThreads else { return true }
+                        // The feed drops an undated row under any range, so don't
+                        // alert on one the user has asked to have filtered.
+                        guard let published = parseISO8601Date($0.published_at) else { return false }
+                        return now.timeIntervalSince(published) <= Self.maxNotifiableItemAge
                     }
                     // An unparseable date means we can't tell whether the item is
                     // stale; fail open rather than silently swallow the notification.
@@ -1159,7 +1185,8 @@ class LocalDB: ObservableObject {
             feedItems: feedItems,
             hiddenItems: hiddenItems,
             subscribedPlatforms: subscribedPlatforms,
-            terms: terms
+            terms: terms,
+            hidesOldDiscussionThreads: hidesOldDiscussionThreads
         )
     }
 
@@ -1173,7 +1200,8 @@ class LocalDB: ObservableObject {
         feedItems: [FeedItem],
         hiddenItems: Set<String>,
         subscribedPlatforms: [String],
-        terms: [WatchTerm]
+        terms: [WatchTerm],
+        hidesOldDiscussionThreads: Bool
     ) -> [FeedItem] {
         let now = Date()
         // days == 0 means "All Time" — no cutoff applied
@@ -1182,6 +1210,7 @@ class LocalDB: ObservableObject {
         let strictKeywordPlatforms = PlatformRegistry.strictKeywordPlatformIDs
             .union(["news", "tver"])
         let termsByKeyword = Dictionary(terms.map { ($0.keyword, $0) }, uniquingKeysWith: { first, _ in first })
+        let discussionActivityPlatforms = Self.discussionActivityPlatforms
 
         let candidates = feedItems.compactMap { item -> FeedQueryCandidate? in
             let key = "\(item.id)::\(item.watch_term_keyword)"
@@ -1197,9 +1226,15 @@ class LocalDB: ObservableObject {
                 return nil
             }
             
-            // Apply the user's range to every source's available date, including
-            // discussion activity/creation dates. All Time remains unrestricted.
-            if let cutoff = cutoffDate {
+            // Apply the user's range to every source's available date. Discussion
+            // rows are exempt unless the profile hides old threads (see
+            // `hidesOldDiscussionThreads`), except verified 5ch activity: that
+            // date is the latest reply, so an old one means a dead thread. All
+            // Time remains unrestricted.
+            let skipCutoff = !hidesOldDiscussionThreads
+                && discussionActivityPlatforms.contains(platformKey)
+                && item.source != IngestionService.fiveChVerifiedActivitySource
+            if let cutoff = cutoffDate, !skipCutoff {
                 guard let itemDate = parseISO8601Date(item.published_at), itemDate >= cutoff else {
                     return nil
                 }
@@ -2199,6 +2234,10 @@ class LocalDB: ObservableObject {
             self.oshiAvatars = [:]
             self.compositions = [term.keyword: [layer]]
             self.hiddenItems = []
+            // Settings persist in the retained profile's defaults, so a toggle a
+            // previous UI test flipped would leak into the next launch.
+            self.hidesOldDiscussionThreads = false
+            UserDefaults.standard.removeObject(forKey: self.profileKey(Self.hideOldDiscussionThreadsKey))
             // Do NOT persist fixture data — only seed in-memory so nothing stains the
             // container after the test process exits.
             UserDefaults.standard.removeObject(forKey: self.profileKey("wallpaper_url"))

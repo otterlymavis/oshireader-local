@@ -13,15 +13,17 @@ reading.
 > L5, L6, L10–L17, L19, L20, L24 (cosmetic / fragile-but-correct / narrow
 > edge cases) — none block the app and each is scoped in place below.
 >
-> **Verification (current `master`):** `xcodebuild build` green; `xcodebuild
-> test` → **393 / 393 unit tests pass** and **20 / 20 UI tests pass**. The UI
-> suite was updated alongside the tree's separate change that enables paid
-> push by default (`config/paid-catalog.json` `repository_default_enabled:
-> true`, populated `PUSH_SUBSCRIPTION_PRODUCT_IDS`): the guaranteed-push
-> Settings section is now present under `--uitesting`, so
-> `testPaidPushControlsFollowCatalogConfiguration` asserts its presence + a
-> disabled control, the locale is pinned to English for element lookups, and
-> `PlusStore` StoreKit calls are gated off under `--uitesting`.
+> **Second pass (Dec 2026):** see [Second pass](#second-pass-dec-2026) —
+> R1 (High), R2 (Low) and R3 (Low) fixed. The paid
+> hosted lane was removed in Dec 2026 (`ffc0284`), so findings about
+> `PaidBackendFeedCoordinator`, `PushSyncCoordinator`, `PlusStore`,
+> `BackendClient` and the notification extensions (H1, L10–L12, parts of
+> Coverage) now describe code that is gone.
+>
+> **Verification (current `master`, Dec 16 2026):** `xcodebuild build` green
+> with no compiler warnings; `xcodebuild test -only-testing:OshiReaderTests`
+> → **374 / 374 unit tests pass**; `-only-testing:OshiReaderUITests` →
+> **21 / 21 UI tests pass**.
 
 **Severity key**
 - **High** — data loss / integrity, security, or user-visible wrong behavior that occurs in normal use.
@@ -373,6 +375,93 @@ Called for every feed card, saved card, and platform chip on every render. It ca
 - Flat 30% Apple commission (`APPLE_NET_SHARE = 0.70`) ignores the 15% Small Business / post-year-1 subscription rate — intentionally conservative for a price floor, not a bug; worth a comment.
 
 **✅ Done:** `nonnegative_decimal` catches `(InvalidOperation, ValueError)` → `argparse.ArgumentTypeError` (`--compute abc` now gives a one-line usage error). `main` calls `parser.error(...)` when `seven_day_cost <= 0` instead of extrapolating a zero floor. `APPLE_NET_SHARE` carries a comment explaining the conservative flat-30% choice. The three existing CI invocations are unaffected (exit 0 / exit 2 / annual `199.90` unchanged).
+
+## Second pass (Dec 2026)
+
+Covers what changed since the first review (Aug 28 → Dec 14 2026): the
+paid-lane removal, the notification rewrite (rolling summaries, foreground
+silence, catch-up bar), alert + feed translation, the background-refresh
+chunking and stranded-refresh recovery, the Natalie site-search fallback,
+and the Settings split. Build and unit tests were run.
+
+### R1 (High). The app never knew it was in the foreground
+**Files:** `OshiReader/AppDelegate.swift`, `OshiReader/NotificationManager.swift`
+
+`NotificationManager.isAppForeground` was only set by `handleAppBecameActive()`,
+called only from `AppDelegate.applicationDidBecomeActive`. The app is
+scene-based (`UIApplicationSceneManifest`), so UIKit never calls the delegate's
+lifecycle methods. Confirmed in the simulator with lldb: **0** calls to
+`applicationDidBecomeActive` / `handleAppBecameActive` across a launch and a
+background→foreground round trip, while `didFinishLaunching` and the
+scene-phase background hook fired. `isAppForeground` stayed false for the whole
+process, undoing most of `94fcc00`:
+- foreground refreshes scheduled real alerts; `willPresent` hid those firing
+  while open, but ones still pending (15s spacing) fired as banners with sound
+  after the user left, for posts already seen;
+- pending alerts from time away never became the catch-up count — the bar only
+  appeared via `willPresent`, showing a rolling summary's full `new_count`;
+- `markReviewed` drained queued alerts while the reader was open.
+
+Unit tests missed it because they call `handleAppBecameActive()` directly.
+
+**✅ Fixed.** `AppDelegate.observeAppBecameActive()` (registered in
+`didFinishLaunching`, skipped under unit tests) observes
+`UIApplication.didBecomeActiveNotification` — still posted in scene apps,
+including on cold launch — and runs `handleAppBecameActive()` +
+`refreshAuthorizationStatus()`. The dead delegate method is removed.
+Re-verified with lldb: `handleAppBecameActive` now runs once at cold launch
+and once per return. Invariant noted in `CLAUDE.md`.
+
+### R2 (Low). "Last background refresh" read a frozen profile's key
+**Files:** `OshiReader/BackgroundRefreshManager.swift`, `OshiReader/Views/Settings/SourceStatusSection.swift`
+
+`lastCompletedAtDefaultsKey` was a profile-scoped `static let`, evaluated once
+for whichever profile was active at first access. The BG task is app-wide, so
+after a profile switch + relaunch Settings → Source status read another
+profile's stale or empty value.
+
+**✅ Fixed.** The key is now app-wide (`background_refresh.last_completed_at`);
+`lastCompletedAt(defaults:)` falls back to the newest legacy per-profile value
+so existing installs keep their timestamp. Covered by
+`testLastCompletedAtIsAppWideNotProfileScoped` and
+`testLastCompletedAtFallsBackToNewestLegacyProfileValue`.
+
+### R3 (Low). Discussion alerts can name posts the feed's range hides
+**Files:** `OshiReader/LocalDB.swift` (`mergeItemsBatchedResult` notification filter, `computeQueryFeed`)
+
+Since `fe502f6`, `computeQueryFeed` applies the selected range (default 30
+days) to discussion sources too, but the merge's notification filter still
+exempts `discussionActivityPlatforms` from the 3-day age guard, because their
+fallback rows carry thread-creation dates. A fallback row for an old thread
+can alert while the feed's range hides it. Tapping the alert still opens the
+post in `ReaderView`.
+
+**✅ Fixed (as a user choice).** Per-profile **Settings → Reader → Hide old
+discussion threads** (`LocalDB.hidesOldDiscussionThreads`, key
+`hide_old_discussion_threads`, **off by default**). Off: 5ch / GirlsChannel
+rows (`dateCutoffExemptPlatformIDs`) ignore the feed's range again and keep
+alerting — the pre-`fe502f6` behaviour. On: the range applies to them and the
+alert filter applies the 3-day notifiable age, so feed and alerts agree in
+both modes. Passed into the pure `computeQueryFeed` (widget snapshot too) and
+carried in `LocalProfileSettings` for profile transfers. Covered by
+`testOldDiscussionThreadsIgnoreDateRangeByDefault`,
+`testHidingOldDiscussionThreadsAppliesDateRange`,
+`testOldDiscussionThreadAlertsFollowHideSetting`, both modes of
+`testEverySourceObeysFrontPageDateRanges`, and the UI test
+`testReaderSettingsHideOldDiscussionThreadsToggle`. `resetForUITesting`
+clears the setting: the fixture keeps the first profile's defaults, so a run
+that left the toggle on made the next launch start with it on. Code review follow-ups: verified 5ch activity rows (latest-reply dates) obey the range even in Show mode, and in Hide mode an undated discussion row no longer alerts while the feed drops it (`testVerifiedActivityThreadsObeyDateRangeEvenWhenShowingOldThreads`, `testUndatedDiscussionThreadDoesNotAlertWhenHidingOldThreads`).
+
+**Checked, no findings:** background budget measured from `runStartedAt`;
+per-chunk merge/save; checkpoint validity is revision-only, and merges don't
+advance `dataRevision`, so later chunks in a run aren't discarded; stranded
+refresh recovery and the `.noData` coverage path; translation budget charged
+only inside translation calls, per-call deadline with two-way cancellation,
+separate alert / feed translator backoff; Natalie site search running
+alongside RSS with the publisher failure still taking precedence; no leftover
+references to the removed paid lane.
+
+---
 
 ## Coverage
 

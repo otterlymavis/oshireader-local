@@ -27,6 +27,98 @@ final class FeedQueryingTests: XCTestCase {
     }
 
     @MainActor
+    private func withHideOldDiscussionThreads(_ hides: Bool, _ body: () throws -> Void) rethrows {
+        let previous = db.hidesOldDiscussionThreads
+        db.setHidesOldDiscussionThreads(hides)
+        defer { db.setHidesOldDiscussionThreads(previous) }
+        try body()
+    }
+
+    private func discussionThread(id: String, daysOld: Int, source: String? = nil, publishedAt: String? = nil) -> FeedItem {
+        let formatter = ISO8601DateFormatter()
+        let now = Date()
+        let published = Calendar.current.date(byAdding: .day, value: -daysOld, to: now)!
+        return FeedItem(
+            id: id, platform: "5ch", url: "https://idol.5ch.net/test/read.cgi/board/\(abs(id.hashValue))",
+            title: "Aiko thread \(id)", content_text: "Aiko", author: nil, thumbnail_url: nil,
+            media_type: "text", published_at: publishedAt ?? formatter.string(from: published),
+            watch_term_keyword: "Aiko", fetched_at: formatter.string(from: now),
+            source: source
+        )
+    }
+
+    @MainActor
+    func testOldDiscussionThreadsIgnoreDateRangeByDefault() throws {
+        db.setSubscribedPlatforms(platforms: ["5ch", "news"])
+        db.feedItems = [discussionThread(id: "5ch:old", daysOld: 40)]
+        try withHideOldDiscussionThreads(false) {
+            XCTAssertEqual(db.queryFeed(keyword: nil, days: 30, cacheResult: false).map(\.id), ["5ch:old"])
+        }
+    }
+
+    @MainActor
+    func testHidingOldDiscussionThreadsAppliesDateRange() throws {
+        db.setSubscribedPlatforms(platforms: ["5ch", "news"])
+        db.feedItems = [discussionThread(id: "5ch:old", daysOld: 40), discussionThread(id: "5ch:new", daysOld: 2)]
+        try withHideOldDiscussionThreads(true) {
+            XCTAssertEqual(db.queryFeed(keyword: nil, days: 30).map(\.id), ["5ch:new"])
+            // All Time stays unrestricted.
+            XCTAssertEqual(Set(db.queryFeed(keyword: nil, days: 0).map(\.id)), ["5ch:old", "5ch:new"])
+        }
+        // Turning it back off must not serve the cached hidden result.
+        try withHideOldDiscussionThreads(false) {
+            XCTAssertEqual(Set(db.queryFeed(keyword: nil, days: 30).map(\.id)), ["5ch:old", "5ch:new"])
+        }
+    }
+
+    @MainActor
+    func testOldDiscussionThreadAlertsFollowHideSetting() throws {
+        db.setSubscribedPlatforms(platforms: ["5ch", "news"])
+        func alertedIDs(hiding hides: Bool) -> [String] {
+            db.feedItems = [discussionThread(id: "5ch:seed", daysOld: 0)]
+            var alerted = [String]()
+            withHideOldDiscussionThreads(hides) {
+                _ = db.mergeItems(
+                    newItems: [discussionThread(id: "5ch:old", daysOld: 10), discussionThread(id: "5ch:fresh", daysOld: 1)],
+                    notificationHandler: { items, _ in alerted = items.map(\.id) }
+                )
+            }
+            return alerted.sorted()
+        }
+        XCTAssertEqual(alertedIDs(hiding: false), ["5ch:fresh", "5ch:old"])
+        XCTAssertEqual(alertedIDs(hiding: true), ["5ch:fresh"])
+    }
+
+    @MainActor
+    func testVerifiedActivityThreadsObeyDateRangeEvenWhenShowingOldThreads() throws {
+        db.setSubscribedPlatforms(platforms: ["5ch", "news"])
+        // A verified DAT date is the latest reply, so an old one is a dead thread.
+        db.feedItems = [
+            discussionThread(id: "5ch:dead", daysOld: 40, source: IngestionService.fiveChVerifiedActivitySource),
+            discussionThread(id: "5ch:created", daysOld: 40)
+        ]
+        try withHideOldDiscussionThreads(false) {
+            XCTAssertEqual(db.queryFeed(keyword: nil, days: 30, cacheResult: false).map(\.id), ["5ch:created"])
+        }
+    }
+
+    @MainActor
+    func testUndatedDiscussionThreadDoesNotAlertWhenHidingOldThreads() throws {
+        db.setSubscribedPlatforms(platforms: ["5ch", "news"])
+        db.feedItems = [discussionThread(id: "5ch:seed", daysOld: 0)]
+        var alerted = [String]()
+        withHideOldDiscussionThreads(true) {
+            _ = db.mergeItems(
+                newItems: [discussionThread(id: "5ch:undated", daysOld: 0, publishedAt: "")],
+                notificationHandler: { items, _ in alerted = items.map(\.id) }
+            )
+            // The feed drops it under a range too, so feed and alerts agree.
+            XCTAssertFalse(db.queryFeed(keyword: nil, days: 30, cacheResult: false).map(\.id).contains("5ch:undated"))
+        }
+        XCTAssertEqual(alerted, [])
+    }
+
+    @MainActor
     func testFeedQueryingFilters() throws {
         let formatter = ISO8601DateFormatter()
         let now = Date()
@@ -453,11 +545,17 @@ extension FeedQueryingTests {
             }
         }
         XCTAssertEqual(db.mergeItems(newItems: items), 112)
-        for platform in PlatformRegistry.all {
-            for days in [3, 30, 90, 180, 0] {
-                let visible = FeedView.makeFilteredItems(db: db, keyword: term.keyword, platform: platform.id, mediaFilter: "all", days: days)
-                let expected = days == 0 ? 4 : [1,40,120,190].filter { $0 <= days }.count
-                XCTAssertEqual(visible.count, expected, "\(platform.id) / \(days) days")
+        for hides in [true, false] {
+            withHideOldDiscussionThreads(hides) {
+                for platform in PlatformRegistry.all {
+                    // Showing old discussion threads exempts them from the range.
+                    let exempt = !hides && PlatformRegistry.dateCutoffExemptPlatformIDs.contains(platform.id)
+                    for days in [3, 30, 90, 180, 0] {
+                        let visible = FeedView.makeFilteredItems(db: db, keyword: term.keyword, platform: platform.id, mediaFilter: "all", days: days)
+                        let expected = days == 0 || exempt ? 4 : [1,40,120,190].filter { $0 <= days }.count
+                        XCTAssertEqual(visible.count, expected, "\(platform.id) / \(days) days / hides=\(hides)")
+                    }
+                }
             }
         }
     }

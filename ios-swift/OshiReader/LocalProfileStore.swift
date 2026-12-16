@@ -17,6 +17,7 @@ struct LocalProfileSettings: Codable, Equatable {
     let language: String?
     let autoTranslateReader: Bool?
     let translateFeed: Bool?
+    let hideOldDiscussionThreads: Bool?
 
     static func load(profileID: UUID, defaults: UserDefaults = .standard) -> LocalProfileSettings {
         LocalProfileSettings(
@@ -26,7 +27,8 @@ struct LocalProfileSettings: Codable, Equatable {
             fontSizeChoice: defaults.string(forKey: LocalProfileStore.defaultsKey("app_font_size_choice", profileID: profileID)),
             language: defaults.string(forKey: LocalProfileStore.defaultsKey("selected_lang", profileID: profileID)),
             autoTranslateReader: defaults.object(forKey: LocalProfileStore.defaultsKey("auto_translate_reader", profileID: profileID)) as? Bool,
-            translateFeed: defaults.object(forKey: LocalProfileStore.defaultsKey(FeedTranslationState.enabledKey, profileID: profileID)) as? Bool
+            translateFeed: defaults.object(forKey: LocalProfileStore.defaultsKey(FeedTranslationState.enabledKey, profileID: profileID)) as? Bool,
+            hideOldDiscussionThreads: defaults.object(forKey: LocalProfileStore.defaultsKey(LocalDB.hideOldDiscussionThreadsKey, profileID: profileID)) as? Bool
         )
     }
 
@@ -38,7 +40,8 @@ struct LocalProfileSettings: Codable, Equatable {
             ("app_font_size_choice", fontSizeChoice),
             ("selected_lang", language),
             ("auto_translate_reader", autoTranslateReader),
-            (FeedTranslationState.enabledKey, translateFeed)
+            (FeedTranslationState.enabledKey, translateFeed),
+            (LocalDB.hideOldDiscussionThreadsKey, hideOldDiscussionThreads)
         ]
         for (key, value) in values {
             let storageKey = LocalProfileStore.defaultsKey(key, profileID: profileID)
