@@ -29,7 +29,7 @@ struct OshiReaderApp: App {
         }
     }
 
-    private static var isUnitTesting: Bool {
+    static var isUnitTesting: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil ||
             NSClassFromString("XCTestCase") != nil
     }

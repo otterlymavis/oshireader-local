@@ -19,15 +19,33 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // opens Settings (the only other place this singleton is touched)
         // would never auto-push local changes to iCloud.
         _ = CloudSyncManager.shared
+        observeAppBecameActive()
         return true
     }
 
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        // The feed already contains matches found while away. Turn pending
-        // local alerts into one in-app catch-up notice on return.
-        Task {
-            await NotificationManager.shared.handleAppBecameActive()
-            await NotificationManager.shared.refreshAuthorizationStatus()
+    private var didBecomeActiveObserver: NSObjectProtocol?
+
+    /// The feed already contains matches found while away. Turn pending local
+    /// alerts into one in-app catch-up notice on return, and mark the app
+    /// foreground so new matches only raise that notice.
+    ///
+    /// Not `applicationDidBecomeActive`: this is a scene-based app, so UIKit
+    /// never calls the app delegate's lifecycle methods (confirmed with
+    /// breakpoints — 0 calls across launch and a background round trip),
+    /// which left `NotificationManager` believing it was always in the
+    /// background. The app-level notification is still posted, including on
+    /// a cold launch, because the observer is registered before activation.
+    private func observeAppBecameActive() {
+        guard !OshiReaderApp.isUnitTesting, didBecomeActiveObserver == nil else { return }
+        didBecomeActiveObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            Task { @MainActor in
+                await NotificationManager.shared.handleAppBecameActive()
+                await NotificationManager.shared.refreshAuthorizationStatus()
+            }
         }
     }
 
