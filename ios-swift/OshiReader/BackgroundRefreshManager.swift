@@ -73,10 +73,23 @@ final class BackgroundRefreshManager {
         submitRefreshRequest = submit
     }
 
-    private static let lastCompletedAtDefaultsKey = LocalProfileStore.defaultsKey("background_refresh.last_completed_at")
+    // App-wide, like the task itself. It used to be a profile-scoped
+    // `static let`, frozen to whichever profile was active when first read,
+    // so after a profile switch + relaunch Settings read another profile's
+    // (stale or empty) value.
+    static let lastCompletedAtDefaultsKey = "background_refresh.last_completed_at"
+    private static let legacyLastCompletedAtSuffix = ".background_refresh.last_completed_at"
 
-    static var lastCompletedAt: Date? {
-        let timestamp = UserDefaults.standard.double(forKey: lastCompletedAtDefaultsKey)
+    static func lastCompletedAt(defaults: UserDefaults = .standard) -> Date? {
+        var timestamp = defaults.double(forKey: lastCompletedAtDefaultsKey)
+        if timestamp <= 0 {
+            // Before the key was app-wide each profile held its own copy; the
+            // newest of them is the last time the task actually ran.
+            timestamp = defaults.dictionaryRepresentation()
+                .filter { $0.key.hasPrefix("profile.") && $0.key.hasSuffix(legacyLastCompletedAtSuffix) }
+                .compactMap { $0.value as? Double }
+                .max() ?? 0
+        }
         return timestamp > 0 ? Date(timeIntervalSince1970: timestamp) : nil
     }
 

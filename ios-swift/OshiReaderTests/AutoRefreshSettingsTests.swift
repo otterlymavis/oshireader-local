@@ -77,6 +77,33 @@ final class BackgroundRefreshSchedulingTests: XCTestCase {
     }
 
     @MainActor
+    func testLastCompletedAtIsAppWideNotProfileScoped() {
+        let defaults = isolatedDefaults()
+        XCTAssertNil(BackgroundRefreshManager.lastCompletedAt(defaults: defaults))
+
+        defaults.set(1_700_000_500.0, forKey: BackgroundRefreshManager.lastCompletedAtDefaultsKey)
+        // A stale per-profile copy must not win over the app-wide value.
+        defaults.set(1_700_000_900.0, forKey: "profile.\(UUID().uuidString).background_refresh.last_completed_at")
+
+        XCTAssertEqual(
+            BackgroundRefreshManager.lastCompletedAt(defaults: defaults),
+            Date(timeIntervalSince1970: 1_700_000_500)
+        )
+    }
+
+    @MainActor
+    func testLastCompletedAtFallsBackToNewestLegacyProfileValue() {
+        let defaults = isolatedDefaults()
+        defaults.set(1_700_000_100.0, forKey: "profile.\(UUID().uuidString).background_refresh.last_completed_at")
+        defaults.set(1_700_000_300.0, forKey: "profile.\(UUID().uuidString).background_refresh.last_completed_at")
+
+        XCTAssertEqual(
+            BackgroundRefreshManager.lastCompletedAt(defaults: defaults),
+            Date(timeIntervalSince1970: 1_700_000_300)
+        )
+    }
+
+    @MainActor
     func testFirstOpportunityIsSubmittedSynchronouslyWithFiveMinuteEligibility() {
         var submitted = [BGAppRefreshTaskRequest]()
         let manager = BackgroundRefreshManager(

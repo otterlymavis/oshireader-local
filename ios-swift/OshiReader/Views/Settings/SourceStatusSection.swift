@@ -80,7 +80,7 @@ struct SourceStatusSummarySection: View {
     }
 
     private var backgroundRefreshStatusText: String {
-        guard let completedAt = BackgroundRefreshManager.lastCompletedAt else {
+        guard let completedAt = BackgroundRefreshManager.lastCompletedAt() else {
             return i18n.t("backgroundRefreshNeverRun")
         }
         let formatter = RelativeDateTimeFormatter()
