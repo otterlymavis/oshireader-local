@@ -1,0 +1,2 @@
+• Old 5ch and GirlsChannel threads now stay in your feed whatever date range you pick, so you don't miss new replies in long-running threads. To hide threads older than the range, turn on Settings → Reader → Hide old discussion threads.
+• Fixed: new-match alerts no longer pop up while you're using the app. They now show in the "new matches in your feed" bar.
