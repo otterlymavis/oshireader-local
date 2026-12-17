@@ -1,0 +1,2 @@
+/* Permission prompt shown before saving an image from the reader. */
+"NSPhotoLibraryAddUsageDescription" = "OshiReader 會將你在閱讀器中選擇的圖片儲存到「照片」圖庫。";

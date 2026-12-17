@@ -171,6 +171,7 @@
 		2180149C9256C0D1EE52951D /* ReaderSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderSettingsView.swift; sourceTree = "<group>"; };
 		225E5A2942CCC270A7951737 /* LocalProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProfileStore.swift; sourceTree = "<group>"; };
 		281B85D31BF641436C65758B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2E81039D1C8A1BCABD0EC17F /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		34D8E3C1B440572DBA2FD128 /* ExtensionStrings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionStrings.swift; sourceTree = "<group>"; };
 		38E2A4AD366F04A8FA48CA53 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3B2EB2292A40CF27516AF61E /* CustomURLsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomURLsTests.swift; sourceTree = "<group>"; };
@@ -205,6 +206,7 @@
 		866A42C8B01CDE66550FBC36 /* ReaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderView.swift; sourceTree = "<group>"; };
 		86982AF846CF5F002A8068BE /* PlatformRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformRegistry.swift; sourceTree = "<group>"; };
 		86DFBED5896E9A350F1637BD /* SourceStatusSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceStatusSection.swift; sourceTree = "<group>"; };
+		892562219350A1C93721CDFF /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		8ABBAAC9FBCEE7096DFB0D9D /* FeedMergingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedMergingTests.swift; sourceTree = "<group>"; };
 		8DF12C3060E778F400352CB9 /* OshiReaderWidgetExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = OshiReaderWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		91138D12C85BFE8A84D02216 /* QuietHours.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuietHours.swift; sourceTree = "<group>"; };
@@ -561,6 +563,8 @@
 				Base,
 				en,
 				ja,
+				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = C8CC1AB8D8DC07163F23EB6C;
 			minimizedProjectReferenceProxies = 1;
@@ -763,6 +767,8 @@
 			children = (
 				505729EB7954239E0671EBD7 /* en */,
 				4287D6DC86ED0751F7C75B2E /* ja */,
+				2E81039D1C8A1BCABD0EC17F /* zh-Hans */,
+				892562219350A1C93721CDFF /* zh-Hant */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";
