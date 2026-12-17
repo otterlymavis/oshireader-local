@@ -11,7 +11,7 @@ enum ExtensionStrings {
             "en": "Long-press to choose a watch term",
             "ja": "長押しして追跡キーワードを選択",
             "zh-TW": "長按以選擇追蹤關鍵字",
-            "zh-CN": "长按以选择追踪关键字"
+            "zh-CN": "长按以选择要追踪的关键词"
         ],
         "widgetNoItems": [
             "en": "No recent items",
@@ -28,8 +28,8 @@ enum ExtensionStrings {
         "shareNoLinkFound": [
             "en": "No shareable link was found on this page.",
             "ja": "このページには共有可能なリンクが見つかりませんでした。",
-            "zh-TW": "在此頁面上找不到可分享的連結。",
-            "zh-CN": "在此页面上未找到可分享的链接。"
+            "zh-TW": "此頁面上沒有可分享的連結。",
+            "zh-CN": "此页面上没有可分享的链接。"
         ],
         "shareCancel": [
             "en": "Cancel",

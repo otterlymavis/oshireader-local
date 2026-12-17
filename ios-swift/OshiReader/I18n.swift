@@ -54,7 +54,7 @@ class I18nManager: ObservableObject {
         "catchUpSummaryFmt": [
             "en": "%d new matches in your feed",
             "ja": "フィードに新着%d件",
-            "zh-TW": "動態中有 %d 則新項目",
+            "zh-TW": "動態中有 %d 則新內容",
             "zh-CN": "动态中有 %d 条新内容"
         ],
         "viewFeed": [
@@ -72,8 +72,8 @@ class I18nManager: ObservableObject {
         "notificationTranslationFooter": [
             "en": "Translates notifications on-device into the app language. Download languages above for background translation.",
             "ja": "通知を端末内でアプリの言語に翻訳します。バックグラウンド翻訳には上の言語をダウンロードしてください。",
-            "zh-TW": "在裝置上將通知翻譯成 App 語言。背景翻譯需下載上方語言。",
-            "zh-CN": "在设备上将通知翻译成 App 语言。后台翻译需下载上方语言。"
+            "zh-TW": "在裝置上將通知翻譯成 App 語言。如需在背景翻譯，請先下載上方的語言。",
+            "zh-CN": "在设备上将通知翻译成 App 语言。如需在后台翻译，请先下载上方的语言。"
         ],
         "translateFeed": [
             "en": "Translate feed",
@@ -84,26 +84,26 @@ class I18nManager: ObservableObject {
         "hideOldDiscussionThreads": [
             "en": "Hide old discussion threads",
             "ja": "古い掲示板スレッドを非表示",
-            "zh-TW": "隱藏舊的討論串",
-            "zh-CN": "隐藏旧的讨论帖"
+            "zh-TW": "隱藏舊討論串",
+            "zh-CN": "隐藏旧讨论帖"
         ],
         "hideOldDiscussionThreadsFooter": [
             "en": "5ch and GirlsChannel often only show when a thread started. On: threads older than the feed's date range are hidden and don't send alerts. Off: they stay in the feed, since an old thread can still have new replies.",
             "ja": "5ch・ガールズちゃんねるはスレッドの作成日しか分からないことがあります。オン：フィードの期間より古いスレッドを非表示にし、通知もしません。オフ：古いスレッドにも新しい書き込みがあるため、フィードに表示します。",
-            "zh-TW": "5ch 與 GirlsChannel 常常只顯示討論串的建立日期。開啟：早於動態日期範圍的討論串會隱藏，也不會通知。關閉：舊討論串仍可能有新回覆，因此保留在動態中。",
-            "zh-CN": "5ch 和 GirlsChannel 常常只显示讨论帖的创建日期。开启：早于动态日期范围的讨论帖会隐藏，也不会通知。关闭：旧讨论帖仍可能有新回复，因此保留在动态中。"
+            "zh-TW": "5ch 與 GirlsChannel 通常只顯示討論串的建立日期。開啟時，早於動態日期範圍的討論串會被隱藏，也不會通知。關閉時，舊討論串可能仍有新回覆，因此會保留在動態中。",
+            "zh-CN": "5ch 和 GirlsChannel 通常只显示讨论帖的创建日期。开启后，早于动态日期范围的讨论帖会被隐藏，也不会通知。关闭后，旧讨论帖可能仍有新回复，因此会保留在动态中。"
         ],
         "translateFeedFooter": [
             "en": "Translates titles and snippets into the app language. Long-press for the original.",
             "ja": "タイトルと本文をアプリの言語に翻訳します。長押しで原文を表示。",
-            "zh-TW": "將標題與摘要翻譯成 App 語言。長按可查看原文。",
-            "zh-CN": "将标题与摘要翻译成 App 语言。长按可查看原文。"
+            "zh-TW": "將標題與摘要翻譯成 App 語言。長按卡片可查看原文。",
+            "zh-CN": "将标题和摘要翻译成 App 语言。长按卡片可查看原文。"
         ],
         "feedTranslationFooter": [
             "en": "Download languages above for on-device translation.",
             "ja": "端末内で翻訳するには、上の言語をダウンロードしてください。",
-            "zh-TW": "下載上方語言，即可在裝置上翻譯。",
-            "zh-CN": "下载上方语言，即可在设备上翻译。"
+            "zh-TW": "下載上方的語言後，即可在裝置上翻譯。",
+            "zh-CN": "下载上方的语言后，即可在设备上翻译。"
         ],
         "translationLanguagesHeader": [
             "en": "Translation languages",
@@ -138,8 +138,8 @@ class I18nManager: ObservableObject {
         "translationStatusUnsupported": [
             "en": "Not available",
             "ja": "利用不可",
-            "zh-TW": "無法使用",
-            "zh-CN": "不可用"
+            "zh-TW": "不支援",
+            "zh-CN": "不支持"
         ],
         "translationDownload": [
             "en": "Download",
@@ -156,8 +156,8 @@ class I18nManager: ObservableObject {
         "tabOshi": [
             "en": "My Oshi",
             "ja": "推しリスト",
-            "zh-TW": "推",
-            "zh-CN": "推"
+            "zh-TW": "我的推",
+            "zh-CN": "我的推"
         ],
         "tabSearch": [
             "en": "Search",
@@ -186,8 +186,8 @@ class I18nManager: ObservableObject {
         "allInfo": [
             "en": "All Info",
             "ja": "全情報",
-            "zh-TW": "全部資訊",
-            "zh-CN": "全部信息"
+            "zh-TW": "全部內容",
+            "zh-CN": "全部内容"
         ],
         "mediaOnly": [
             "en": "Media Only",
@@ -198,44 +198,44 @@ class I18nManager: ObservableObject {
         "period": [
             "en": "Period",
             "ja": "期間",
-            "zh-TW": "時間",
-            "zh-CN": "时间"
+            "zh-TW": "時間範圍",
+            "zh-CN": "时间范围"
         ],
         "allTime": [
             "en": "All Time",
             "ja": "全期間",
-            "zh-TW": "全部",
-            "zh-CN": "全部"
+            "zh-TW": "不限",
+            "zh-CN": "不限"
         ],
         "days3": [
             "en": "3 Days",
             "ja": "3日間",
-            "zh-TW": "3天",
-            "zh-CN": "3天"
+            "zh-TW": "3 天",
+            "zh-CN": "3 天"
         ],
         "month1": [
             "en": "1 Month",
             "ja": "1ヶ月",
-            "zh-TW": "1個月",
-            "zh-CN": "1个月"
+            "zh-TW": "1 個月",
+            "zh-CN": "1 个月"
         ],
         "months3": [
             "en": "3 Months",
             "ja": "3ヶ月",
-            "zh-TW": "3個月",
-            "zh-CN": "3个月"
+            "zh-TW": "3 個月",
+            "zh-CN": "3 个月"
         ],
         "months6": [
             "en": "6 Months",
             "ja": "6ヶ月",
-            "zh-TW": "6個月",
-            "zh-CN": "6个月"
+            "zh-TW": "6 個月",
+            "zh-CN": "6 个月"
         ],
         "keyword": [
             "en": "Keyword",
             "ja": "キーワード",
             "zh-TW": "關鍵字",
-            "zh-CN": "关键字"
+            "zh-CN": "关键词"
         ],
         "feedEmpty": [
             "en": "Feed is Empty",
@@ -246,8 +246,8 @@ class I18nManager: ObservableObject {
         "feedEmptyBody": [
             "en": "Register watch keywords in Settings to track your Oshi.",
             "ja": "「設定」タブからキーワードを登録するとここに情報が表示されます",
-            "zh-TW": "在「設定」中新增關鍵字以開始獲取結果。",
-            "zh-CN": "在「设置」中添加关键字以开始获取结果。"
+            "zh-TW": "在「設定」中新增關鍵字，開始追蹤你的推。",
+            "zh-CN": "在“设置”中添加关键词，开始追踪你的推。"
         ],
         "feedFilteredEmpty": [
             "en": "No Results Match Filters",
@@ -258,8 +258,8 @@ class I18nManager: ObservableObject {
         "feedFilteredEmptyBody": [
             "en": "Stored results exist, but the current keyword, source, media, or time filter is hiding them.",
             "ja": "保存済みの結果はありますが、現在のキーワード、ソース、メディア、期間フィルターで非表示になっています。",
-            "zh-TW": "已有儲存結果，但目前的關鍵字、來源、媒體或時間篩選將其隱藏。",
-            "zh-CN": "已有保存结果，但当前的关键字、来源、媒体或时间筛选将其隐藏。"
+            "zh-TW": "已有儲存的結果，但被目前的關鍵字、來源、媒體或時間篩選隱藏了。",
+            "zh-CN": "已有保存的结果，但被当前的关键词、来源、媒体或时间筛选隐藏了。"
         ],
         "clearFilters": [
             "en": "Clear Filters",
@@ -296,44 +296,44 @@ class I18nManager: ObservableObject {
         "refreshStatusIncompleteCached": [
             "en": "Refresh incomplete {time} · showing cached items",
             "ja": "{time}の更新は未完了・キャッシュを表示中",
-            "zh-TW": "{time}重新整理未完成・正在顯示快取項目",
-            "zh-CN": "{time}刷新未完成・正在显示缓存项目"
+            "zh-TW": "{time}重新整理未完成 · 顯示快取內容",
+            "zh-CN": "{time}刷新未完成 · 显示缓存内容"
         ],
         "refreshStatusFailedCached": [
             "en": "Refresh failed {time} · showing cached items",
             "ja": "{time}の更新に失敗・キャッシュを表示中",
-            "zh-TW": "{time}重新整理失敗・正在顯示快取項目",
-            "zh-CN": "{time}刷新失败・正在显示缓存项目"
+            "zh-TW": "{time}重新整理失敗 · 顯示快取內容",
+            "zh-CN": "{time}刷新失败 · 显示缓存内容"
         ],
         "refreshStatusUpdatedNewIncomplete": [
             "en": "Updated {time} · {count} new · some sources incomplete",
             "ja": "{time}に更新・新着{count}件・一部のソースは未完了",
-            "zh-TW": "{time}已更新・{count} 個新項目・部分來源未完成",
-            "zh-CN": "{time}已更新・{count} 个新项目・部分来源未完成"
+            "zh-TW": "{time}已更新 · {count} 則新內容 · 部分來源未完成",
+            "zh-CN": "{time}已更新 · {count} 条新内容 · 部分来源未完成"
         ],
         "refreshStatusCheckedIncomplete": [
             "en": "Checked {time} · some sources incomplete",
             "ja": "{time}に確認・一部のソースは未完了",
-            "zh-TW": "{time}已檢查・部分來源未完成",
-            "zh-CN": "{time}已检查・部分来源未完成"
+            "zh-TW": "{time}已檢查 · 部分來源未完成",
+            "zh-CN": "{time}已检查 · 部分来源未完成"
         ],
         "refreshStatusUpdatedNew": [
             "en": "Updated {time} · {count} new",
             "ja": "{time}に更新・新着{count}件",
-            "zh-TW": "{time}已更新・{count} 個新項目",
-            "zh-CN": "{time}已更新・{count} 个新项目"
+            "zh-TW": "{time}已更新 · {count} 則新內容",
+            "zh-CN": "{time}已更新 · {count} 条新内容"
         ],
         "refreshStatusCheckedCurrent": [
             "en": "Checked {time} · feed is current",
             "ja": "{time}に確認・フィードは最新です",
-            "zh-TW": "{time}已檢查・動態消息為最新",
-            "zh-CN": "{time}已检查・动态消息为最新"
+            "zh-TW": "{time}已檢查 · 動態已是最新",
+            "zh-CN": "{time}已检查 · 动态已是最新"
         ],
         "backgroundRefreshNeverRun": [
             "en": "Background refresh: hasn't run yet — iOS schedules it, timing varies",
             "ja": "バックグラウンド更新：まだ実行されていません（タイミングはiOSが決定します）",
-            "zh-TW": "背景重新整理：尚未執行過（時機由 iOS 決定）",
-            "zh-CN": "后台刷新：尚未运行过（时机由 iOS 决定）"
+            "zh-TW": "背景重新整理：尚未執行（由 iOS 安排，時間不固定）",
+            "zh-CN": "后台刷新：尚未运行（由 iOS 安排，时间不固定）"
         ],
         "backgroundRefreshLastRun": [
             "en": "Background refresh: last ran {time}",
@@ -344,8 +344,8 @@ class I18nManager: ObservableObject {
         "dataAndProfilesSection": [
             "en": "Data & Profiles",
             "ja": "データとプロフィール",
-            "zh-TW": "資料與設定檔",
-            "zh-CN": "数据与配置文件"
+            "zh-TW": "資料與個人檔案",
+            "zh-CN": "数据与个人资料"
         ],
         "sourceStatusBadgeOK": [
             "en": "Working",
@@ -362,8 +362,8 @@ class I18nManager: ObservableObject {
         "sourceStatusBadgeFiltered": [
             "en": "Filtered out",
             "ja": "フィルターで除外",
-            "zh-TW": "已被篩選",
-            "zh-CN": "已被过滤"
+            "zh-TW": "已過濾",
+            "zh-CN": "已过滤"
         ],
         "sourceStatusBadgeFailed": [
             "en": "Failed",
@@ -386,20 +386,20 @@ class I18nManager: ObservableObject {
         "sourceItemsQueries": [
             "en": "{items} current items · {queries} queries",
             "ja": "最新の項目 {items}件 · {queries}クエリ",
-            "zh-TW": "{items} 個近期項目 · {queries} 次查詢",
-            "zh-CN": "{items} 个近期项目 · {queries} 次查询"
+            "zh-TW": "{items} 則近期結果 · {queries} 次查詢",
+            "zh-CN": "{items} 条近期结果 · {queries} 次查询"
         ],
         "sourceStaleItemsQueries": [
             "en": "{items} older matches · no current result · {queries} queries",
             "ja": "古い一致 {items}件 · 最新結果なし · {queries}クエリ",
-            "zh-TW": "{items} 個較舊結果 · 無近期結果 · {queries} 次查詢",
-            "zh-CN": "{items} 个较旧结果 · 无近期结果 · {queries} 次查询"
+            "zh-TW": "{items} 則較舊結果 · 無近期結果 · {queries} 次查詢",
+            "zh-CN": "{items} 条较旧结果 · 无近期结果 · {queries} 次查询"
         ],
         "sourceNoMatchingItemsQueries": [
             "en": "No matching items · {queries} queries",
             "ja": "一致する項目なし · {queries}クエリ",
-            "zh-TW": "無符合項目 · {queries} 次查詢",
-            "zh-CN": "无匹配项目 · {queries} 次查询"
+            "zh-TW": "無相符結果 · {queries} 次查詢",
+            "zh-CN": "无匹配结果 · {queries} 次查询"
         ],
         "sourceFailureQueries": [
             "en": "{failure} · {queries} queries",
@@ -410,8 +410,8 @@ class I18nManager: ObservableObject {
         "sourceCooldown": [
             "en": "Skipped — repeated failures, retrying later",
             "ja": "スキップ — 連続失敗のため後で再試行します",
-            "zh-TW": "已略過 — 連續失敗，稍後重試",
-            "zh-CN": "已跳过 — 连续失败，稍后重试"
+            "zh-TW": "已略過：連續失敗，稍後會重試",
+            "zh-CN": "已跳过：连续失败，稍后会重试"
         ],
         "notChecked": [
             "en": "Not checked",
@@ -428,8 +428,8 @@ class I18nManager: ObservableObject {
         "sourceHistorySummary": [
             "en": "{current} · 10d: {received} current, {stale} stale, {empty} empty, {failed} failed · {total} returned items · checked {checked}{lastFailure}",
             "ja": "{current} · 10日間: 最新 {received}、古い {stale}、空 {empty}、失敗 {failed} · 取得 {total}件 · 確認 {checked}{lastFailure}",
-            "zh-TW": "{current} · 10 天：近期 {received}、過舊 {stale}、空白 {empty}、失敗 {failed} · 共傳回 {total} 個項目 · 檢查 {checked}{lastFailure}",
-            "zh-CN": "{current} · 10 天：近期 {received}、过旧 {stale}、空白 {empty}、失败 {failed} · 共返回 {total} 个项目 · 检查 {checked}{lastFailure}"
+            "zh-TW": "{current} · 近 10 天：近期 {received}、過舊 {stale}、無結果 {empty}、失敗 {failed} · 共傳回 {total} 則 · 檢查 {checked} 次{lastFailure}",
+            "zh-CN": "{current} · 近 10 天：近期 {received}、过旧 {stale}、无结果 {empty}、失败 {failed} · 共返回 {total} 条 · 检查 {checked} 次{lastFailure}"
         ],
         "cancel": [
             "en": "Cancel",
@@ -458,8 +458,8 @@ class I18nManager: ObservableObject {
         "ok": [
             "en": "OK",
             "ja": "OK",
-            "zh-TW": "OK",
-            "zh-CN": "OK"
+            "zh-TW": "好",
+            "zh-CN": "好"
         ],
         "edit": [
             "en": "Edit",
@@ -488,14 +488,14 @@ class I18nManager: ObservableObject {
         "aliasLimitReached": [
             "en": "You can add up to 5 aliases per keyword.",
             "ja": "キーワードごとに追加できる別名は5件までです。",
-            "zh-TW": "每個關鍵字最多可新增5個別名。",
-            "zh-CN": "每个关键词最多可添加5个别名。"
+            "zh-TW": "每個關鍵字最多可新增 5 個別名。",
+            "zh-CN": "每个关键词最多可添加 5 个别名。"
         ],
         "customUrlLimitReached": [
             "en": "You can add up to 200 custom URLs.",
             "ja": "追加できるカスタムURLは200件までです。",
-            "zh-TW": "最多可新增200個自訂網址。",
-            "zh-CN": "最多可添加200个自定义网址。"
+            "zh-TW": "最多可新增 200 個自訂網址。",
+            "zh-CN": "最多可添加 200 个自定义网址。"
         ],
         "shareAddFailedTitle": [
             "en": "Couldn't Add Shared Link",
@@ -512,8 +512,8 @@ class I18nManager: ObservableObject {
         "oshiEmptyBody": [
             "en": "Register a keyword in Settings and profile canvas will appear here.",
             "ja": "「設定」からキーワードを登録するとアバタープロフィールが表示されます",
-            "zh-TW": "在「設定」中新增關鍵字以開始獲取結果。",
-            "zh-CN": "在「设置」中添加关键字以开始获取结果。"
+            "zh-TW": "在「設定」中新增關鍵字後，推的頭像畫布就會出現在這裡。",
+            "zh-CN": "在“设置”中添加关键词后，推的头像画布就会显示在这里。"
         ],
         "clearSearch": [
             "en": "Clear search",
@@ -543,19 +543,19 @@ class I18nManager: ObservableObject {
             "en": "Keywords",
             "ja": "キーワード管理",
             "zh-TW": "關鍵字管理",
-            "zh-CN": "关键字管理"
+            "zh-CN": "关键词管理"
         ],
         "hidePost": [
             "en": "Hide Post",
             "ja": "投稿を非表示",
             "zh-TW": "隱藏貼文",
-            "zh-CN": "隐藏帖子"
+            "zh-CN": "隐藏内容"
         ],
         "hidePostConfirm": [
             "en": "Hide Post",
             "ja": "非表示にする",
             "zh-TW": "隱藏貼文",
-            "zh-CN": "隐藏帖子"
+            "zh-CN": "隐藏"
         ],
         "hidePostTitleFmt": [
             "en": "Hide “%@”?",
@@ -566,8 +566,8 @@ class I18nManager: ObservableObject {
         "hidePostMessage": [
             "en": "This hides only this post from your feed. The keyword stays followed.",
             "ja": "この投稿だけをフィードから非表示にします。キーワードのフォローは継続されます。",
-            "zh-TW": "這只會從動態中隱藏這篇貼文。關鍵字仍會繼續追蹤。",
-            "zh-CN": "这只会从动态中隐藏这篇帖子。关键词仍会继续追踪。"
+            "zh-TW": "只會從動態中隱藏這篇貼文，關鍵字仍會繼續追蹤。",
+            "zh-CN": "只会从动态中隐藏这条内容，关键词仍会继续追踪。"
         ],
         "stopFollowing": [
             "en": "Stop Following",
@@ -584,26 +584,26 @@ class I18nManager: ObservableObject {
         "stopFollowingMessage": [
             "en": "This removes the keyword and its cached posts from this device.",
             "ja": "この端末からキーワードと保存済みの投稿を削除します。",
-            "zh-TW": "這會從此裝置移除該關鍵字與已快取的貼文。",
-            "zh-CN": "这会从此设备移除该关键字与已缓存的帖子。"
+            "zh-TW": "將從此裝置移除這個關鍵字及其快取的貼文。",
+            "zh-CN": "将从此设备移除这个关键词及其缓存的内容。"
         ],
         "addKeyword": [
             "en": "Add Keyword",
             "ja": "キーワード追加",
             "zh-TW": "新增關鍵字",
-            "zh-CN": "新增关键字"
+            "zh-CN": "添加关键词"
         ],
         "inputKeyword": [
             "en": "Enter keyword...",
             "ja": "キーワードを入力...",
-            "zh-TW": "關鍵字（例：偶像名稱）",
-            "zh-CN": "关键字（例：偶像名字）"
+            "zh-TW": "關鍵字（例如：偶像名稱）",
+            "zh-CN": "关键词（例如：偶像名字）"
         ],
         "invalidUrl": [
             "en": "Invalid URL",
             "ja": "無効なURL",
             "zh-TW": "無效的網址",
-            "zh-CN": "无效的链接"
+            "zh-CN": "无效的网址"
         ],
         "customUrlDuplicate": [
             "en": "This URL has already been added.",
@@ -614,8 +614,8 @@ class I18nManager: ObservableObject {
         "readerLoadingPage": [
             "en": "Loading page...",
             "ja": "ページを読み込み中...",
-            "zh-TW": "正在載入頁面...",
-            "zh-CN": "正在加载页面..."
+            "zh-TW": "正在載入頁面…",
+            "zh-CN": "正在加载页面…"
         ],
         "readerLoadFailed": [
             "en": "Page could not be loaded.",
@@ -626,8 +626,8 @@ class I18nManager: ObservableObject {
         "readerSignInRequired": [
             "en": "X requires sign-in to show this content.",
             "ja": "Xはこの内容を表示するにはログインが必要です。",
-            "zh-TW": "X 需要登入才能顯示此內容。",
-            "zh-CN": "X 需要登录才能显示此内容。"
+            "zh-TW": "需要登入 X 才能顯示此內容。",
+            "zh-CN": "需要登录 X 才能显示此内容。"
         ],
         "readerSignInButton": [
             "en": "Sign in",
@@ -638,8 +638,8 @@ class I18nManager: ObservableObject {
         "readerSignInReturnMessage": [
             "en": "After signing in, return to reload results.",
             "ja": "ログイン後、戻ると検索結果を再読み込みします。",
-            "zh-TW": "登入後返回即可重新載入結果。",
-            "zh-CN": "登录后返回即可重新加载结果。"
+            "zh-TW": "登入後返回，即可重新載入結果。",
+            "zh-CN": "登录后返回，即可重新加载结果。"
         ],
         "readerSignInReturnButton": [
             "en": "Back to search",
@@ -650,8 +650,8 @@ class I18nManager: ObservableObject {
         "readerCouldNotDisplay": [
             "en": "This page couldn't be displayed in the app.",
             "ja": "このページはアプリ内で表示できませんでした。",
-            "zh-TW": "此頁面無法在應用程式內顯示。",
-            "zh-CN": "此页面无法在应用内显示。"
+            "zh-TW": "此頁面無法在 App 內顯示。",
+            "zh-CN": "此页面无法在 App 内显示。"
         ],
         "readerOpenInBrowser": [
             "en": "Open in Browser",
@@ -662,8 +662,8 @@ class I18nManager: ObservableObject {
         "readerModeText": [
             "en": "Reader Text Mode",
             "ja": "リーダーテキスト表示",
-            "zh-TW": "閱讀器文字模式",
-            "zh-CN": "阅读器文字模式"
+            "zh-TW": "純文字閱讀模式",
+            "zh-CN": "纯文本阅读模式"
         ],
         "readerModeWeb": [
             "en": "Original Web Mode",
@@ -710,7 +710,7 @@ class I18nManager: ObservableObject {
         "photosAccessRequired": [
             "en": "Photos access is required to save images.",
             "ja": "画像を保存するには写真へのアクセスが必要です。",
-            "zh-TW": "需要相簿存取權限才能儲存圖片。",
+            "zh-TW": "需要照片存取權限才能儲存圖片。",
             "zh-CN": "需要照片访问权限才能保存图片。"
         ],
         "readerTitle": [
@@ -734,14 +734,14 @@ class I18nManager: ObservableObject {
         "imageSelectionError": [
             "en": "Image selection is unavailable. Please try again.",
             "ja": "画像選択を利用できません。もう一度お試しください。",
-            "zh-TW": "無法使用圖片選取功能，請再試一次。",
-            "zh-CN": "无法使用图片选择功能，请重试。"
+            "zh-TW": "無法選取圖片，請再試一次。",
+            "zh-CN": "无法选择图片，请重试。"
         ],
         "savedImagesToPhotos": [
             "en": "Saved %d image(s) to Photos.",
             "ja": "%d 枚の画像を保存しました。",
-            "zh-TW": "已儲存 %d 張圖片到相簿。",
-            "zh-CN": "已保存 %d 张图片到照片。"
+            "zh-TW": "已將 %d 張圖片儲存到照片。",
+            "zh-CN": "已将 %d 张图片保存到照片。"
         ],
         "imageNoneSaved": [
             "en": "No images could be saved.",
@@ -788,8 +788,8 @@ class I18nManager: ObservableObject {
         "fitToCanvas": [
             "en": "Fit",
             "ja": "合わせる",
-            "zh-TW": "符合",
-            "zh-CN": "适应"
+            "zh-TW": "符合畫布",
+            "zh-CN": "适应画布"
         ],
         "scaleUp": [
             "en": "Scale Up",
@@ -824,16 +824,16 @@ class I18nManager: ObservableObject {
         "searchStickers": [
             "en": "Search Irasutoya...",
             "ja": "いらすとやで検索...",
-            "zh-TW": "搜尋貼紙...",
-            "zh-CN": "搜索贴纸..."
+            "zh-TW": "搜尋 Irasutoya…",
+            "zh-CN": "搜索 Irasutoya…"
         ],
 
         // MARK: - Settings section headers
         "platformSettings": [
             "en": "Source Platforms",
             "ja": "配信プラットフォーム設定",
-            "zh-TW": "訂閱平台",
-            "zh-CN": "订阅平台"
+            "zh-TW": "來源平台",
+            "zh-CN": "来源平台"
         ],
         "selectAll": [
             "en": "Select All",
@@ -898,14 +898,14 @@ class I18nManager: ObservableObject {
         "autoRefreshFooter": [
             "en": "Refreshes the feed on this interval while the app is open. iOS controls refreshes while the app is closed.",
             "ja": "アプリを開いている間、この間隔でフィードを更新します。アプリを閉じている間の更新はiOSが制御します。",
-            "zh-TW": "在 App 開啟期間，會依此間隔重新整理動態。App 關閉時的更新由 iOS 控制。",
-            "zh-CN": "在 App 打开期间，会按此间隔刷新动态。App 关闭时的更新由 iOS 控制。"
+            "zh-TW": "App 開啟時，會依此間隔重新整理動態。App 關閉時何時更新由 iOS 決定。",
+            "zh-CN": "App 打开时，会按此间隔刷新动态。App 关闭时何时更新由 iOS 决定。"
         ],
         "notificationSetupHint": [
             "en": "Allow notifications to receive alerts for new matches.",
             "ja": "新しい一致の通知を受け取るには、通知を許可してください。",
-            "zh-TW": "允許通知即可接收新相符項目的提醒。",
-            "zh-CN": "允许通知即可接收新匹配项目的提醒。"
+            "zh-TW": "允許通知後，有新的相符內容時會提醒你。",
+            "zh-CN": "允许通知后，有新的匹配内容时会提醒你。"
         ],
         "enableNotifications": [
             "en": "Enable Notifications",
@@ -928,8 +928,8 @@ class I18nManager: ObservableObject {
         "notificationStatusQuiet": [
             "en": "Quietly enabled",
             "ja": "控えめに有効",
-            "zh-TW": "靜默啟用",
-            "zh-CN": "静默启用"
+            "zh-TW": "已啟用（靜默傳送）",
+            "zh-CN": "已启用（静默推送）"
         ],
         "notificationStatusDisabled": [
             "en": "Disabled in iOS Settings",
@@ -956,40 +956,40 @@ class I18nManager: ObservableObject {
             "zh-CN": "未知"
         ],
         "manyActiveTermsWarning": [
-            "en": "%d active watch terms — refresh may take longer. Upgrade to OshiReader+ for faster refresh.",
-            "ja": "アクティブなキーワードが%d件あります。更新に時間がかかる場合があります。OshiReader+にアップグレードすると更新が速くなります。",
-            "zh-TW": "已啟用 %d 個追蹤關鍵字，更新可能需要更長時間。升級至 OshiReader+ 以加快更新速度。",
-            "zh-CN": "已启用 %d 个追踪关键字,更新可能需要更长时间。升级至 OshiReader+ 以加快更新速度。"
+            "en": "%d active watch terms — refresh may take longer.",
+            "ja": "アクティブなキーワードが%d件あります。更新に時間がかかる場合があります。",
+            "zh-TW": "已啟用 %d 個追蹤關鍵字，更新可能需要較長時間。",
+            "zh-CN": "已启用 %d 个追踪关键词，更新可能需要较长时间。"
         ],
         "groupNotificationsToggle": [
             "en": "Rolling Keyword Summaries",
             "ja": "キーワードごとに通知を更新",
-            "zh-TW": "持續更新關鍵字摘要",
-            "zh-CN": "持续更新关键字摘要"
+            "zh-TW": "依關鍵字彙整通知",
+            "zh-CN": "按关键词汇总通知"
         ],
         "groupNotificationsFooter": [
             "en": "Keep one notification per keyword and update its count as new posts arrive. Alerts clear as you review the posts.",
             "ja": "キーワードごとに1件の通知を保ち、新着が増えると件数を更新します。投稿を確認すると、その投稿の通知が消えます。",
-            "zh-TW": "每個關鍵字保留一則通知，並隨新貼文到來更新數量。查看貼文後，相關通知會清除。",
-            "zh-CN": "每个关键字保留一条通知，并随新帖子到来更新数量。查看帖子后，相关通知会清除。"
+            "zh-TW": "每個關鍵字只保留一則通知，有新貼文時更新數量。查看貼文後，通知會隨之更新或清除。",
+            "zh-CN": "每个关键词只保留一条通知，有新内容时更新数量。查看内容后，通知会随之更新或清除。"
         ],
         "notificationGroupedCountFmt": [
             "en": "%d new items",
             "ja": "新着%d件",
-            "zh-TW": "%d 則新項目",
-            "zh-CN": "%d 条新项目"
+            "zh-TW": "%d 則新內容",
+            "zh-CN": "%d 条新内容"
         ],
         "quietHoursToggle": [
             "en": "Quiet Hours",
             "ja": "サイレント時間",
-            "zh-TW": "安靜時段",
-            "zh-CN": "安静时段"
+            "zh-TW": "勿擾時段",
+            "zh-CN": "免打扰时段"
         ],
         "quietHoursFooter": [
             "en": "Holds new-item alerts until this period ends, then sends one summary.",
             "ja": "この時間帯の新着通知は、終了時に1件にまとめて届きます。",
-            "zh-TW": "新項目通知會延至時段結束後，以一則摘要送出。",
-            "zh-CN": "新项目通知会延至时段结束后，以一条摘要发送。"
+            "zh-TW": "此時段內的新內容通知會延到時段結束後，彙整成一則摘要送出。",
+            "zh-CN": "此时段内的新内容通知会延到时段结束后，汇总成一条摘要发送。"
         ],
         "quietHoursStart": [
             "en": "Starts",
@@ -1012,8 +1012,8 @@ class I18nManager: ObservableObject {
         "appearanceSection": [
             "en": "Theme & Appearance",
             "ja": "テーマとカスタマイズ",
-            "zh-TW": "外觀設定",
-            "zh-CN": "外观设置"
+            "zh-TW": "主題與外觀",
+            "zh-CN": "主题与外观"
         ],
         "readerSection": [
             "en": "Reader",
@@ -1024,8 +1024,8 @@ class I18nManager: ObservableObject {
         "credentialsSection": [
             "en": "API Credentials",
             "ja": "API設定",
-            "zh-TW": "API設定",
-            "zh-CN": "API设置"
+            "zh-TW": "API 憑證",
+            "zh-CN": "API 凭据"
         ],
         "dataSection": [
             "en": "Data",
@@ -1072,14 +1072,14 @@ class I18nManager: ObservableObject {
         "iCloudSyncFooter": [
             "en": "Syncs your terms, saved pages, custom URLs, and settings across your devices via your private iCloud account. Whichever device saves last wins if the same data changes on two devices at once.",
             "ja": "キーワード、保存したページ、カスタムURL、設定を、あなたのiCloudアカウント経由でデバイス間で同期します。同じデータが2台のデバイスで同時に変更された場合は、最後に保存した方が優先されます。",
-            "zh-TW": "透過你的私人 iCloud 帳號，在裝置之間同步追蹤關鍵字、已儲存頁面、自訂網址與設定。若同一份資料在兩台裝置上同時變更，以最後儲存的為準。",
-            "zh-CN": "通过你的私人 iCloud 账号，在设备之间同步追踪关键字、已保存页面、自定义网址与设置。若同一份数据在两台设备上同时更改，以最后保存的为准。"
+            "zh-TW": "透過你的私人 iCloud 帳號，在裝置之間同步追蹤關鍵字、已儲存頁面、自訂網址與設定。若兩台裝置同時變更同一份資料，以最後儲存的為準。",
+            "zh-CN": "通过你的私人 iCloud 账户，在设备之间同步追踪关键词、已保存页面、自定义网址和设置。若两台设备同时更改同一份数据，以最后保存的为准。"
         ],
         "iCloudSyncMultiProfileUnavailable": [
             "en": "iCloud Sync is only available with a single local profile — it isn't supported across multiple profiles yet.",
             "ja": "iCloud同期はローカルプロフィールが1つの場合のみ利用できます。複数プロフィールにはまだ対応していません。",
-            "zh-TW": "iCloud 同步僅適用於單一本機個人檔案，目前尚不支援多個個人檔案。",
-            "zh-CN": "iCloud 同步仅适用于单个本地个人资料，目前尚不支持多个个人资料。"
+            "zh-TW": "iCloud 同步僅適用於只有一個個人檔案的情況，目前尚不支援多個個人檔案。",
+            "zh-CN": "iCloud 同步仅适用于只有一个个人资料的情况，目前尚不支持多个个人资料。"
         ],
 
         // MARK: - Settings controls
@@ -1110,8 +1110,8 @@ class I18nManager: ObservableObject {
         "collectionMode": [
             "en": "Collection Mode",
             "ja": "収集モード",
-            "zh-TW": "收集模式",
-            "zh-CN": "收集模式"
+            "zh-TW": "收錄內容",
+            "zh-CN": "收录内容"
         ],
         "sourceSelection": [
             "en": "Sources",
@@ -1128,8 +1128,8 @@ class I18nManager: ObservableObject {
         "searchStickersButton": [
             "en": "Search Stickers",
             "ja": "スタンプを検索",
-            "zh-TW": "搜尋貼圖",
-            "zh-CN": "搜索贴图"
+            "zh-TW": "搜尋貼紙",
+            "zh-CN": "搜索贴纸"
         ],
         "allSources": [
             "en": "All sources",
@@ -1140,8 +1140,8 @@ class I18nManager: ObservableObject {
         "selectedSources": [
             "en": "Selected",
             "ja": "選択",
-            "zh-TW": "選取",
-            "zh-CN": "选择"
+            "zh-TW": "已選取",
+            "zh-CN": "已选择"
         ],
         "add": [
             "en": "Add",
@@ -1158,8 +1158,8 @@ class I18nManager: ObservableObject {
         "credentialsFooter": [
             "en": "Stored only on this device (Keychain). X results require your own bearer token; without it that source is skipped.",
             "ja": "このデバイスのKeychainにのみ保存されます。Xの結果には自分のBearer Tokenが必要です。未設定の場合、そのソースはスキップされます。",
-            "zh-TW": "僅儲存在此裝置的 Keychain。X 結果需要你自己的 Bearer Token；未設定時會略過該來源。",
-            "zh-CN": "仅存储在此设备的 Keychain。X 结果需要你自己的 Bearer Token；未设置时会跳过该来源。"
+            "zh-TW": "僅儲存在此裝置的鑰匙圈中。X 的結果需要你自己的 Bearer Token；未設定時會略過此來源。",
+            "zh-CN": "仅存储在此设备的钥匙串中。X 的结果需要你自己的 Bearer Token；未设置时会跳过此来源。"
         ],
         "twitterBearerTokenPlaceholder": [
             "en": "X Bearer Token",
@@ -1236,8 +1236,8 @@ class I18nManager: ObservableObject {
         "termsOfUse": [
             "en": "Terms of Use (EULA)",
             "ja": "利用規約(EULA)",
-            "zh-TW": "使用條款(EULA)",
-            "zh-CN": "使用条款(EULA)"
+            "zh-TW": "使用條款（EULA）",
+            "zh-CN": "使用条款（EULA）"
         ],
         "privacyStoredTitle": [
             "en": "Data Stored on This Device",
@@ -1249,7 +1249,7 @@ class I18nManager: ObservableObject {
             "en": "Oshi Reader stores watch keywords, feed items, saved pages, custom URLs, display settings, wallpaper choices, avatar compositions, and cached article HTML locally on this device. If you enable iCloud Sync, selected data is also copied to your private iCloud account.",
             "ja": "推しリーダーは、キーワード、フィード項目、保存済みページ、カスタムURL、表示設定、壁紙の選択、アバター構成、オフライン閲覧用の記事HTMLキャッシュを、このデバイス内に保存します。iCloud同期を有効にすると、一部のデータは個人のiCloudアカウントにもコピーされます。",
             "zh-TW": "Oshi Reader 會將追蹤關鍵字、動態項目、已儲存頁面、自訂網址、顯示設定、壁紙選擇、頭像組合與離線閱讀用的文章 HTML 快取儲存在此裝置。啟用 iCloud 同步後，部分資料也會複製到你的私人 iCloud 帳號。",
-            "zh-CN": "Oshi Reader 会将追踪关键字、动态项目、已保存页面、自定义网址、显示设置、壁纸选择、头像组合以及离线阅读用的文章 HTML 缓存保存在此设备。启用 iCloud 同步后，部分数据也会复制到你的私人 iCloud 账户。"
+            "zh-CN": "Oshi Reader 会将追踪关键词、动态项目、已保存页面、自定义网址、显示设置、壁纸选择、头像组合以及离线阅读用的文章 HTML 缓存保存在此设备。启用 iCloud 同步后，部分数据也会复制到你的私人 iCloud 账户。"
         ],
         "privacySentTitle": [
             "en": "Data Sent for App Functionality",
@@ -1260,8 +1260,8 @@ class I18nManager: ObservableObject {
         "privacySentBody": [
             "en": "When you add watch keywords, refresh feeds, search stickers, translate sticker queries, or open articles, related keywords, search text, URLs, and article requests may be sent to Google services, Irasutoya/Blogger feeds, news feeds, and the websites you choose to open.",
             "ja": "キーワードの追加、フィード更新、ステッカー検索、ステッカー検索語の翻訳、記事の表示を行うと、関連するキーワード、検索テキスト、URL、記事リクエストが、Googleサービス、いらすとや/Bloggerフィード、ニュースフィード、または開くことを選んだWebサイトへ送信される場合があります。",
-            "zh-TW": "當你新增追蹤關鍵字、重新整理動態、搜尋貼紙、翻譯貼紙搜尋詞或開啟文章時，相關關鍵字、搜尋文字、網址與文章請求可能會傳送至 Google 服務、Irasutoya/Blogger feeds、新聞 feeds，以及你選擇開啟的網站。",
-            "zh-CN": "当你添加追踪关键字、刷新动态、搜索贴纸、翻译贴纸搜索词或打开文章时，相关关键字、搜索文本、网址和文章请求可能会发送到 Google 服务、Irasutoya/Blogger feeds、新闻 feeds，以及你选择打开的网站。"
+            "zh-TW": "當你新增追蹤關鍵字、重新整理動態、搜尋貼紙、翻譯貼紙搜尋詞或開啟文章時，相關的關鍵字、搜尋文字、網址與文章請求可能會傳送至 Google 服務、Irasutoya/Blogger 訂閱來源、新聞訂閱來源，以及你選擇開啟的網站。",
+            "zh-CN": "当你添加追踪关键词、刷新动态、搜索贴纸、翻译贴纸搜索词或打开文章时，相关的关键词、搜索文本、网址和文章请求可能会发送到 Google 服务、Irasutoya/Blogger 订阅源、新闻订阅源，以及你选择打开的网站。"
         ],
         "privacyTrackingTitle": [
             "en": "Tracking and Advertising",
@@ -1272,8 +1272,8 @@ class I18nManager: ObservableObject {
         "privacyTrackingBody": [
             "en": "This app does not use advertising identifiers, App Tracking Transparency, third-party ad SDKs, or data broker tracking. Data is used solely to provide feed, reader, search, translation, and customization features.",
             "ja": "このアプリは、広告識別子、App Tracking Transparency、第三者広告SDK、データブローカーによるトラッキングを使用しません。データはフィード、リーダー、検索、翻訳、カスタマイズ機能の提供にのみ使用されます。",
-            "zh-TW": "本 app 不使用廣告識別碼、App Tracking Transparency、第三方廣告 SDK 或資料仲介商追蹤。資料僅用於提供動態、閱讀器、搜尋、翻譯與自訂功能。",
-            "zh-CN": "本 app 不使用广告标识符、App Tracking Transparency、第三方广告 SDK 或数据经纪商追踪。数据仅用于提供动态、阅读器、搜索、翻译和自定义功能。"
+            "zh-TW": "本 App 不使用廣告識別碼、App Tracking Transparency、第三方廣告 SDK 或資料仲介商追蹤。資料僅用於提供動態、閱讀器、搜尋、翻譯與自訂功能。",
+            "zh-CN": "本 App 不使用广告标识符、App Tracking Transparency、第三方广告 SDK 或数据经纪商追踪。数据仅用于提供动态、阅读器、搜索、翻译和自定义功能。"
         ],
         "privacyPermissionsTitle": [
             "en": "Permissions",
@@ -1284,104 +1284,104 @@ class I18nManager: ObservableObject {
         "privacyPermissionsBody": [
             "en": "Notifications: requested when you enable keyword alerts or send a test notification.\n\nPhoto Library: requested when you save an image from the article reader to your Photos.\n\nThis app does not request access to location, contacts, camera, microphone, Bluetooth, health data, or motion sensors.",
             "ja": "通知: キーワード通知を有効にする時、またはテスト通知を送信する時にリクエストされます。\n\n写真ライブラリ: 記事リーダーから画像を写真に保存する時にリクエストされます。\n\nこのアプリは、位置情報、連絡先、カメラ、マイク、Bluetooth、ヘルスケアデータ、モーションセンサーへのアクセスをリクエストしません。",
-            "zh-TW": "通知：當你啟用關鍵字提醒或傳送測試通知時會請求此權限。\n\n照片圖庫：當你從文章閱讀器將圖片儲存到照片時會請求此權限。\n\n本 app 不會請求位置、聯絡人、相機、麥克風、Bluetooth、健康資料或動作感測器的存取權。",
-            "zh-CN": "通知：当你启用关键字提醒或发送测试通知时会请求此权限。\n\n照片图库：当你从文章阅读器将图片保存到照片时会请求此权限。\n\n本 app 不会请求位置、联系人、相机、麦克风、Bluetooth、健康数据或运动传感器的访问权限。"
+            "zh-TW": "通知：當你啟用關鍵字提醒或傳送測試通知時會請求此權限。\n\n照片：當你從文章閱讀器將圖片儲存到照片時會請求此權限。\n\n本 App 不會請求位置、聯絡人、相機、麥克風、藍牙、健康資料或動作感測器的存取權。",
+            "zh-CN": "通知：当你启用关键词提醒或发送测试通知时会请求此权限。\n\n照片：当你从文章阅读器将图片保存到照片时会请求此权限。\n\n本 App 不会请求位置、通讯录、相机、麦克风、蓝牙、健康数据或运动传感器的访问权限。"
         ],
         "profiles": [
             "en": "Profiles",
             "ja": "プロフィール",
             "zh-TW": "個人檔案",
-            "zh-CN": "个人档案"
+            "zh-CN": "个人资料"
         ],
         "profilesFooter": [
             "en": "Profiles stay on this device. Imported profile packages create a new profile.",
             "ja": "プロフィールはこのデバイス内に保存されます。読み込んだプロフィールパッケージは新しいプロフィールとして作成されます。",
             "zh-TW": "個人檔案會保留在此裝置上。匯入的個人檔案套件會建立新的個人檔案。",
-            "zh-CN": "个人档案会保留在此设备上。导入的个人档案包会创建新的个人档案。"
+            "zh-CN": "个人资料会保留在此设备上。导入的个人资料包会创建新的个人资料。"
         ],
         "addProfile": [
             "en": "Add profile",
             "ja": "プロフィールを追加",
             "zh-TW": "新增個人檔案",
-            "zh-CN": "添加个人档案"
+            "zh-CN": "添加个人资料"
         ],
         "renameProfile": [
             "en": "Rename profile",
             "ja": "プロフィール名を変更",
             "zh-TW": "重新命名個人檔案",
-            "zh-CN": "重命名个人档案"
+            "zh-CN": "重命名个人资料"
         ],
         "exportProfile": [
             "en": "Export profile",
             "ja": "プロフィールを書き出す",
             "zh-TW": "匯出個人檔案",
-            "zh-CN": "导出个人档案"
+            "zh-CN": "导出个人资料"
         ],
         "importProfile": [
             "en": "Import profile",
             "ja": "プロフィールを読み込む",
             "zh-TW": "匯入個人檔案",
-            "zh-CN": "导入个人档案"
+            "zh-CN": "导入个人资料"
         ],
         "profileName": [
             "en": "Profile name",
             "ja": "プロフィール名",
             "zh-TW": "個人檔案名稱",
-            "zh-CN": "个人档案名称"
+            "zh-CN": "个人资料名称"
         ],
         "profileStatus": [
             "en": "Profile status",
             "ja": "プロフィールの状態",
             "zh-TW": "個人檔案狀態",
-            "zh-CN": "个人档案状态"
+            "zh-CN": "个人资料状态"
         ],
         "profileImported": [
             "en": "Imported profile %@.",
             "ja": "プロフィール「%@」を読み込みました。",
             "zh-TW": "已匯入個人檔案「%@」。",
-            "zh-CN": "已导入个人档案“%@”。"
+            "zh-CN": "已导入个人资料“%@”。"
         ],
         "profileInvalidName": [
             "en": "Profile names must not be empty.",
             "ja": "プロフィール名は空にできません。",
             "zh-TW": "個人檔案名稱不可空白。",
-            "zh-CN": "个人档案名称不能为空。"
+            "zh-CN": "个人资料名称不能为空。"
         ],
         "profileDuplicateName": [
             "en": "A profile with that name already exists.",
             "ja": "同じ名前のプロフィールがすでに存在します。",
             "zh-TW": "已有相同名稱的個人檔案。",
-            "zh-CN": "已存在同名个人档案。"
+            "zh-CN": "已存在同名个人资料。"
         ],
         "profileNotFound": [
             "en": "The selected profile is no longer available.",
             "ja": "選択したプロフィールは利用できません。",
             "zh-TW": "選取的個人檔案已無法使用。",
-            "zh-CN": "所选个人档案已不可用。"
+            "zh-CN": "所选个人资料已不可用。"
         ],
         "cannotDeleteLastProfile": [
             "en": "The final profile cannot be deleted.",
             "ja": "最後のプロフィールは削除できません。",
             "zh-TW": "無法刪除最後一個個人檔案。",
-            "zh-CN": "无法删除最后一个个人档案。"
+            "zh-CN": "无法删除最后一个个人资料。"
         ],
         "invalidProfilePackage": [
             "en": "The profile package is invalid or incomplete.",
             "ja": "プロフィールパッケージが無効または不完全です。",
             "zh-TW": "個人檔案套件無效或不完整。",
-            "zh-CN": "个人档案包无效或不完整。"
+            "zh-CN": "个人资料包无效或不完整。"
         ],
         "unsupportedProfilePackageVersion": [
             "en": "This profile package version is not supported.",
             "ja": "このプロフィールパッケージのバージョンには対応していません。",
             "zh-TW": "不支援此個人檔案套件版本。",
-            "zh-CN": "不支持此个人档案包版本。"
+            "zh-CN": "不支持此个人资料包版本。"
         ],
         "profilePackageTooLarge": [
             "en": "The profile package is too large.",
             "ja": "プロフィールパッケージが大きすぎます。",
             "zh-TW": "個人檔案套件太大。",
-            "zh-CN": "个人档案包太大。"
+            "zh-CN": "个人资料包太大。"
         ],
         "clearAllData": [
             "en": "Clear All Data",
@@ -1398,8 +1398,8 @@ class I18nManager: ObservableObject {
         "clearAllDataMessage": [
             "en": "This removes keywords, feed items, saved pages, custom URLs, avatars, hidden items, wallpaper, and source order from this device.",
             "ja": "キーワード、フィードアイテム、保存ページ、カスタムURL、アバター、非表示アイテム、壁紙、ソース順序がこのデバイスから削除されます。",
-            "zh-TW": "將從此裝置移除關鍵字、動態項目、已儲存頁面、自訂URL、頭貼、隱藏項目、壁紙及來源順序。",
-            "zh-CN": "将从此设备移除关键词、动态项目、已保存页面、自定义URL、头像、隐藏项目、壁纸及来源顺序。"
+            "zh-TW": "將從此裝置移除關鍵字、動態項目、已儲存頁面、自訂網址、頭像、隱藏項目、壁紙及來源順序。",
+            "zh-CN": "将从此设备移除关键词、动态项目、已保存页面、自定义网址、头像、隐藏项目、壁纸及来源顺序。"
         ],
 
         // MARK: - OshiView
@@ -1412,14 +1412,14 @@ class I18nManager: ObservableObject {
         "oshiTrackingCount": [
             "en": "%d tracked",
             "ja": "%d人の推しを追跡中",
-            "zh-TW": "追蹤中：%d",
-            "zh-CN": "追踪中：%d"
+            "zh-TW": "追蹤中 %d 個",
+            "zh-CN": "追踪中 %d 个"
         ],
         "tapToAddToCanvas": [
             "en": "Tap an image below to add it.",
             "ja": "下の画像をタップして追加",
-            "zh-TW": "點擊下方圖片以加入。",
-            "zh-CN": "点击下方图片以添加。"
+            "zh-TW": "點一下下方圖片即可加入。",
+            "zh-CN": "点击下方图片即可添加。"
         ],
 
         // MARK: - AvatarEditorView
@@ -1438,20 +1438,20 @@ class I18nManager: ObservableObject {
         "noStickersFound": [
             "en": "No stickers found",
             "ja": "イラストが見つかりません",
-            "zh-TW": "找不到貼圖",
-            "zh-CN": "找不到贴图"
+            "zh-TW": "找不到貼紙",
+            "zh-CN": "找不到贴纸"
         ],
         "layerForward": [
             "en": "↑Fwd",
             "ja": "↑前",
-            "zh-TW": "↑前",
-            "zh-CN": "↑前"
+            "zh-TW": "↑上移",
+            "zh-CN": "↑上移"
         ],
         "layerBack": [
             "en": "↓Back",
             "ja": "↓後",
-            "zh-TW": "↓後",
-            "zh-CN": "↓后"
+            "zh-TW": "↓下移",
+            "zh-CN": "↓下移"
         ],
 
         // MARK: - SavedView
@@ -1464,8 +1464,8 @@ class I18nManager: ObservableObject {
         "savedEmptyTitle": [
             "en": "No Saved Articles",
             "ja": "ブックマークがありません",
-            "zh-TW": "尚無儲存文章",
-            "zh-CN": "暂无保存文章"
+            "zh-TW": "尚無已儲存的文章",
+            "zh-CN": "暂无已保存的文章"
         ],
         "savedEmptyBody": [
             "en": "Save feed articles to read here offline.",
@@ -1484,14 +1484,14 @@ class I18nManager: ObservableObject {
         "feedLoadMoreFmt": [
             "en": "Load more (%d remaining)",
             "ja": "もっと見る（残り%d件）",
-            "zh-TW": "載入更多（剩餘%d則）",
-            "zh-CN": "加载更多（剩余%d条）"
+            "zh-TW": "載入更多（還有 %d 則）",
+            "zh-CN": "加载更多（还有 %d 条）"
         ],
         "addCustomFeed": [
             "en": "Add Custom RSS/Web Feed",
             "ja": "カスタムRSS/Webフィードを追加",
-            "zh-TW": "新增自訂RSS/網頁來源",
-            "zh-CN": "添加自定义RSS/网页来源"
+            "zh-TW": "新增自訂 RSS / 網頁來源",
+            "zh-CN": "添加自定义 RSS / 网页来源"
         ],
         "feedTitlePlaceholder": [
             "en": "Feed/Webpage Title…",
@@ -1508,8 +1508,8 @@ class I18nManager: ObservableObject {
         "reorderSources": [
             "en": "Reorder Sources",
             "ja": "ソースを並び替え",
-            "zh-TW": "重新排列來源",
-            "zh-CN": "重新排列来源"
+            "zh-TW": "調整來源順序",
+            "zh-CN": "调整来源顺序"
         ],
         "refresh": [
             "en": "Refresh",
@@ -1550,8 +1550,8 @@ class I18nManager: ObservableObject {
         "imageNoLargeImages": [
             "en": "No large images found on this page.",
             "ja": "このページに大きな画像が見つかりませんでした。",
-            "zh-TW": "此頁面未找到大圖片。",
-            "zh-CN": "此页面未找到大图片。"
+            "zh-TW": "此頁面沒有找到大圖。",
+            "zh-CN": "此页面没有找到大图。"
         ],
         "back": [
             "en": "Back",
@@ -1569,7 +1569,7 @@ class I18nManager: ObservableObject {
             "en": "Remove alias %@",
             "ja": "別名「%@」を削除",
             "zh-TW": "移除別名「%@」",
-            "zh-CN": "移除别名「%@」"
+            "zh-CN": "移除别名“%@”"
         ],
         "noCustomUrlsAdded": [
             "en": "No custom URLs added yet",
@@ -1580,8 +1580,8 @@ class I18nManager: ObservableObject {
         "searchSelectArticle": [
             "en": "Select a search result to read",
             "ja": "検索リンクから記事を選択してください",
-            "zh-TW": "請選擇搜尋結果閱讀",
-            "zh-CN": "请选择搜索结果阅读"
+            "zh-TW": "請選擇要閱讀的搜尋結果",
+            "zh-CN": "请选择要阅读的搜索结果"
         ],
         "exportBackup": [
             "en": "Export Local Backup",
@@ -1646,8 +1646,8 @@ class I18nManager: ObservableObject {
         "encryptedBackupExportPasswordHint": [
             "en": "Use at least 12 characters. The password is never stored.",
             "ja": "12文字以上を使用してください。パスワードは保存されません。",
-            "zh-TW": "請使用至少 12 個字元。密碼永遠不會被儲存。",
-            "zh-CN": "请使用至少 12 个字符。密码永远不会被保存。"
+            "zh-TW": "請使用至少 12 個字元。密碼不會被儲存。",
+            "zh-CN": "请使用至少 12 个字符。密码不会被保存。"
         ],
         "encryptedBackupImportPasswordHint": [
             "en": "Enter the password used when this encrypted backup was exported.",
@@ -1688,8 +1688,8 @@ class I18nManager: ObservableObject {
         "encryptedBackupKeyDerivationFailed": [
             "en": "The encrypted backup key could not be derived.",
             "ja": "暗号化バックアップキーを生成できませんでした。",
-            "zh-TW": "無法衍生加密備份金鑰。",
-            "zh-CN": "无法派生加密备份密钥。"
+            "zh-TW": "無法產生加密備份金鑰。",
+            "zh-CN": "无法生成加密备份密钥。"
         ],
         "encryptedBackupPayloadTooLarge": [
             "en": "The encrypted backup file is too large.",
@@ -1754,20 +1754,20 @@ class I18nManager: ObservableObject {
         "searchSavedUrls": [
             "en": "Saved URLs",
             "ja": "保存済みURL",
-            "zh-TW": "已儲存的URL",
-            "zh-CN": "已保存的URL"
+            "zh-TW": "已儲存的網址",
+            "zh-CN": "已保存的网址"
         ],
         "searchEnterKeyword": [
             "en": "Enter keyword",
             "ja": "キーワードを入力",
             "zh-TW": "輸入關鍵字",
-            "zh-CN": "输入关键字"
+            "zh-CN": "输入关键词"
         ],
         "searchEmptyKeywordBody": [
             "en": "Type a keyword or choose one of your saved keywords above.",
             "ja": "キーワードを入力するか、上の保存済みキーワードを選択してください。",
             "zh-TW": "請輸入關鍵字，或選擇上方已儲存的關鍵字。",
-            "zh-CN": "请输入关键字，或选择上方已保存的关键字。"
+            "zh-CN": "请输入关键词，或选择上方已保存的关键词。"
         ],
         "searchAddKeywordHint": [
             "en": "Add watch keywords in Settings, or type a keyword here.",
@@ -1802,8 +1802,8 @@ class I18nManager: ObservableObject {
         "searchGroupWriting": [
             "en": "Writing",
             "ja": "ライター",
-            "zh-TW": "寫作",
-            "zh-CN": "写作"
+            "zh-TW": "文章",
+            "zh-CN": "文章"
         ],
         "searchGroupSocial": [
             "en": "Social",
@@ -1814,8 +1814,8 @@ class I18nManager: ObservableObject {
         "searchGroupCommunity": [
             "en": "Community",
             "ja": "コミュニティ",
-            "zh-TW": "社區",
-            "zh-CN": "社区"
+            "zh-TW": "論壇",
+            "zh-CN": "论坛"
         ],
         "searchGroupWeb": [
             "en": "Web",
