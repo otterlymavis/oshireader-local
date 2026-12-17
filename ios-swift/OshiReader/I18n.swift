@@ -4,14 +4,14 @@ class I18nManager: ObservableObject {
     static let shared = I18nManager()
     private var profileID: UUID?
     
-    @Published var lang: String = "ja" // Default to ja
+    @Published var lang: String = "ja"
     
     private init() {
         let activeProfileID = LocalProfileStore.shared.activeProfileID
         self.profileID = activeProfileID
         self.lang = UserDefaults.standard.string(
             forKey: LocalProfileStore.defaultsKey("selected_lang", profileID: activeProfileID)
-        ) ?? "ja"
+        ) ?? SharedAppLanguage.deviceDefault()
         SharedAppLanguage.write(lang)
     }
 
@@ -24,7 +24,7 @@ class I18nManager: ObservableObject {
     @MainActor
     func configure(profileID: UUID) {
         self.profileID = profileID
-        self.lang = UserDefaults.standard.string(forKey: storageKey("selected_lang")) ?? "ja"
+        self.lang = UserDefaults.standard.string(forKey: storageKey("selected_lang")) ?? SharedAppLanguage.deviceDefault()
         SharedAppLanguage.write(lang)
     }
 

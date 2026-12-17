@@ -67,4 +67,54 @@ final class I18nTranslationsTests: XCTestCase {
         XCTAssertEqual(i18n.t("tabSaved"), "已保存")
         XCTAssertEqual(i18n.t("sourceSelectionMenu"), "来源选择")
     }
+
+    func testDeviceDefaultLanguageMapsPreferredLanguages() {
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["zh-Hant-TW"]), "zh-TW")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["zh-Hant-HK"]), "zh-TW")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["zh-HK"]), "zh-TW")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["zh-Hans-CN"]), "zh-CN")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["zh-Hans-SG"]), "zh-CN")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["en-GB"]), "en")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["ja-JP"]), "ja")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["ko-KR", "zh-Hant-TW"]), "zh-TW")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: ["ko-KR"]), "ja")
+        XCTAssertEqual(SharedAppLanguage.deviceDefault(preferredLanguages: []), "ja")
+    }
+
+    func testLanguageSeedUsesDeviceLanguageOnlyOnFreshInstall() throws {
+        let suiteName = "lang-seed-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let active = UUID()
+        let key = LocalProfileStore.defaultsKey("selected_lang", profileID: active)
+
+        LocalProfileStore.seedLanguageIfNeeded(
+            profileIDs: [active], activeProfileID: active, isFreshInstall: true,
+            defaults: defaults, preferredLanguages: ["zh-Hans-CN"]
+        )
+        XCTAssertEqual(defaults.string(forKey: key), "zh-CN")
+
+        // Runs once: a later launch never overrides it.
+        defaults.removeObject(forKey: key)
+        LocalProfileStore.seedLanguageIfNeeded(
+            profileIDs: [active], activeProfileID: active, isFreshInstall: true,
+            defaults: defaults, preferredLanguages: ["en-US"]
+        )
+        XCTAssertNil(defaults.string(forKey: key))
+    }
+
+    func testLanguageSeedKeepsJapaneseForExistingInstall() throws {
+        let suiteName = "lang-seed-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let unset = UUID(), chosen = UUID()
+        defaults.set("en", forKey: LocalProfileStore.defaultsKey("selected_lang", profileID: chosen))
+
+        LocalProfileStore.seedLanguageIfNeeded(
+            profileIDs: [unset, chosen], activeProfileID: unset, isFreshInstall: false,
+            defaults: defaults, preferredLanguages: ["zh-Hant-TW"]
+        )
+        XCTAssertEqual(defaults.string(forKey: LocalProfileStore.defaultsKey("selected_lang", profileID: unset)), "ja")
+        XCTAssertEqual(defaults.string(forKey: LocalProfileStore.defaultsKey("selected_lang", profileID: chosen)), "en")
+    }
 }

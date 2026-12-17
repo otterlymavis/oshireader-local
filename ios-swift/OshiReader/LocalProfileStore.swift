@@ -147,6 +147,9 @@ final class LocalProfileStore: ObservableObject {
         let root = documentsDirectory.appendingPathComponent(Self.rootDirectoryName, isDirectory: true)
         try? fileManager.createDirectory(at: root, withIntermediateDirectories: true)
 
+        let isFreshInstall = Self.loadRegistry(from: documentsDirectory, decoder: JSONDecoder()) == nil
+            && !Self.hasLegacyData(in: documentsDirectory, defaults: defaults, fileManager: fileManager)
+
         if let registry = Self.loadRegistry(from: documentsDirectory, decoder: JSONDecoder()), !registry.profiles.isEmpty,
            registry.profiles.contains(where: { $0.id == registry.activeProfileID }) {
             self.profiles = registry.profiles
@@ -163,6 +166,49 @@ final class LocalProfileStore: ObservableObject {
         }
         ensureProfileDirectory(for: activeProfileID)
         migrateLegacySettingsIfNeeded(to: activeProfileID)
+        Self.seedLanguageIfNeeded(
+            profileIDs: profiles.map(\.id),
+            activeProfileID: activeProfileID,
+            isFreshInstall: isFreshInstall,
+            defaults: defaults
+        )
+    }
+
+    static let languageSeededKey = "i18n.language_default_seeded"
+
+    /// Runs once per install. A profile without a saved language follows the
+    /// device language (`SharedAppLanguage.deviceDefault`); before that, the
+    /// default was always Japanese. So on an install that predates this, every
+    /// profile without a saved language is pinned to "ja" (its users keep the
+    /// UI they had), and only a fresh install starts in the device language.
+    static func seedLanguageIfNeeded(
+        profileIDs: [UUID],
+        activeProfileID: UUID,
+        isFreshInstall: Bool,
+        defaults: UserDefaults,
+        preferredLanguages: [String] = Locale.preferredLanguages
+    ) {
+        guard !defaults.bool(forKey: languageSeededKey) else { return }
+        defer { defaults.set(true, forKey: languageSeededKey) }
+        let targets = isFreshInstall ? [activeProfileID] : profileIDs
+        let language = isFreshInstall
+            ? SharedAppLanguage.deviceDefault(preferredLanguages: preferredLanguages)
+            : "ja"
+        for id in targets {
+            let key = defaultsKey("selected_lang", profileID: id)
+            if defaults.string(forKey: key) == nil {
+                defaults.set(language, forKey: key)
+            }
+        }
+    }
+
+    /// Data from a version that predates profiles (moved by `migrateLegacyData`).
+    private static func hasLegacyData(in directory: URL, defaults: UserDefaults, fileManager: FileManager) -> Bool {
+        if ["selected_lang", "app_theme_mode", "sources_order", "local_data_revision"]
+            .contains(where: { defaults.object(forKey: $0) != nil }) { return true }
+        return ProfileDataFiles.all.contains {
+            fileManager.fileExists(atPath: directory.appendingPathComponent("\($0).json").path)
+        }
     }
 
     var activeProfile: LocalProfile {

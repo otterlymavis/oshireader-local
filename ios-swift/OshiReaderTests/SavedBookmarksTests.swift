@@ -250,7 +250,7 @@ final class SavedBookmarksTests: XCTestCase {
         XCTAssertEqual(theme.style, .colourful)
         XCTAssertEqual(appearance.fontChoice, .normal)
         XCTAssertEqual(appearance.fontSizeChoice, .normal)
-        XCTAssertEqual(i18n.lang, "ja")
+        XCTAssertEqual(i18n.lang, SharedAppLanguage.deviceDefault())
 
         try db.switchProfile(to: originalID)
         XCTAssertEqual(theme.mode, .dark)

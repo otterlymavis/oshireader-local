@@ -25,6 +25,28 @@ enum SharedAppLanguage {
     /// default so an extension launched before the app has ever run still
     /// picks a sensible language.
     static var current: String {
-        suite?.string(forKey: key) ?? "ja"
+        suite?.string(forKey: key) ?? deviceDefault()
+    }
+
+    /// The app language matching the device's preferred languages: the first
+    /// of them the app supports, else Japanese. Chinese picks the script
+    /// (Hant / TW / HK / MO → zh-TW, any other zh → zh-CN).
+    static func deviceDefault(preferredLanguages: [String] = Locale.preferredLanguages) -> String {
+        for identifier in preferredLanguages {
+            let language = Locale.Language(identifier: identifier)
+            switch language.languageCode?.identifier {
+            case "ja": return "ja"
+            case "en": return "en"
+            case "zh":
+                if language.script?.identifier == "Hant" { return "zh-TW" }
+                if language.script?.identifier == "Hans" { return "zh-CN" }
+                switch language.region?.identifier {
+                case "TW", "HK", "MO": return "zh-TW"
+                default: return "zh-CN"
+                }
+            default: continue
+            }
+        }
+        return "ja"
     }
 }
