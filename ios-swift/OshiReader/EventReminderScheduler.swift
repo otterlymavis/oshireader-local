@@ -36,6 +36,9 @@ final class EventReminderScheduler {
         let identifier: String
         let fireDate: Date
         let event: ScheduleEvent
+        /// Set when this is about the ticket (its result or payment), not
+        /// the event itself.
+        var ticketStep: ScheduleEventKind? = nil
     }
 
     private let center: NotificationCenterClient
@@ -49,8 +52,23 @@ final class EventReminderScheduler {
     /// An automatic entry follows its keyword's alert switch, so a keyword the
     /// user keeps quiet stays quiet; the bell on the entry overrides that, and
     /// also a reminder setting of Off (`leadMinutes` 0).
+    /// A lost lottery means not going, so only an explicit bell reminds of it.
     nonisolated static func isEnabled(_ event: ScheduleEvent, terms: [WatchTerm], leadMinutes: Int) -> Bool {
-        event.reminder ?? (leadMinutes > 0 && (event.isManual || terms.contains { $0.keyword == event.keyword && $0.notify_on_new }))
+        // Not something the user wrote as an event, and it has no bell.
+        if event.isBirthday {
+            return leadMinutes > 0 && terms.contains { $0.keyword == event.keyword && $0.notify_on_new }
+        }
+        return event.reminder ?? (leadMinutes > 0 && event.ticketStatus != .lost && (event.isManual || terms.contains { $0.keyword == event.keyword && $0.notify_on_new }))
+    }
+
+    /// What the editor says under a ticket date: only promise a reminder that
+    /// will be scheduled. A saved edit always becomes the user's own event.
+    nonisolated static func ticketFooterKey(for event: ScheduleEvent, terms: [WatchTerm], leadMinutes: Int) -> String? {
+        guard event.ticketStep != nil else { return nil }
+        var saved = event
+        saved.isManual = true
+        if isEnabled(saved, terms: terms, leadMinutes: leadMinutes) { return "oshiTicketFooter" }
+        return event.reminder == false ? "oshiTicketFooterBellOff" : "oshiTicketFooterOff"
     }
 
     nonisolated static func plan(
@@ -78,8 +96,30 @@ final class EventReminderScheduler {
                     identifier: "\(identifierPrefix)\(event.id)-\(Int(date.timeIntervalSince1970))", fireDate: date, event: event
                 ))
             }
+            // The evening before and that morning, so there is time to pay.
+            if let step = event.ticketStep {
+                let day = step.day.date(in: calendar)
+                let morning = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day)
+                let evening = calendar.date(byAdding: .day, value: -1, to: day)
+                    .flatMap { calendar.date(bySettingHour: 20, minute: 0, second: 0, of: $0) }
+                for date in [evening, morning].compactMap({ $0 }) where date > now {
+                    reminders.append(Reminder(
+                        identifier: "\(identifierPrefix)\(event.id)-\(step.kind.rawValue)-\(Int(date.timeIntervalSince1970))",
+                        fireDate: date, event: event, ticketStep: step.kind
+                    ))
+                }
+            }
         }
         return Array(reminders.sorted { ($0.fireDate, $0.identifier) < ($1.fireDate, $1.identifier) }.prefix(limit))
+    }
+
+    /// For a reminder the user just asked for: iOS drops it without permission.
+    static func requestPermissionAndReschedule() {
+        Task {
+            if await NotificationManager.shared.requestAuthorizationIfNeededForLocalAlerts() {
+                await shared.reschedule()
+            }
+        }
     }
 
     /// Rebuilds pending reminders for the active profile. Overlapping calls
@@ -93,7 +133,7 @@ final class EventReminderScheduler {
         let task = Task { @MainActor in
             await previous?.value
             guard current == generation else { return }
-            await apply(events: events ?? LocalDB.shared.scheduleEvents, terms: terms ?? LocalDB.shared.terms, now: now)
+            await apply(events: events ?? (LocalDB.shared.scheduleEvents + LocalDB.shared.birthdayEvents(now: now)), terms: terms ?? LocalDB.shared.terms, now: now)
         }
         running = task
         await task.value
@@ -131,12 +171,20 @@ final class EventReminderScheduler {
         let event = reminder.event
         let content = UNMutableNotificationContent()
         content.title = event.keyword.isEmpty ? event.kind.title(language: language) : event.keyword
-        let when = [
-            ScheduleFormat.day(event.day(), language: language, now: reminder.fireDate),
-            event.isAllDay ? nil : ScheduleFormat.time(event, language: language),
-            event.kind.title(language: language),
-            event.isDeadline && event.kind != .ticketPayment ? ScheduleFormat.deadline(language: language) : nil
-        ].compactMap { $0 }.joined(separator: " · ")
+        let when: String
+        if let step = event.ticketStep, step.kind == reminder.ticketStep {
+            when = [
+                ScheduleFormat.day(step.day.date(), language: language, now: reminder.fireDate),
+                step.kind.title(language: language)
+            ].joined(separator: " · ")
+        } else {
+            when = [
+                ScheduleFormat.day(event.day(), language: language, now: reminder.fireDate),
+                event.isAllDay ? nil : ScheduleFormat.time(event, language: language),
+                event.isBirthday ? nil : event.kind.title(language: language),
+                event.isDeadline && event.kind != .ticketPayment ? ScheduleFormat.deadline(language: language) : nil
+            ].compactMap { $0 }.joined(separator: " · ")
+        }
         content.subtitle = when
         content.body = String(event.title.prefix(180))
         // It can't wait for quiet hours to end like a new-post alert does, so

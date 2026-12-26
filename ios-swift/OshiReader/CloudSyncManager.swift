@@ -122,14 +122,14 @@ final class CloudSyncManager: ObservableObject {
         }
 
         do {
-            if try await pullIfNewer() {
-                // We just adopted the remote's exact state — it already
-                // represents this revision, so there's nothing new to push.
-                markSynced(pushedRevision: LocalDB.shared.syncRevision)
-            } else {
-                try await pushIfChanged()
-                markSynced(pushedRevision: LocalDB.shared.syncRevision)
+            // Adopting the remote's exact state leaves nothing to push. When
+            // the import kept data an older build's snapshot lacks, iCloud
+            // still needs it (the import moved the revision, so this pushes).
+            var isUploaded = true
+            if try await pullIfNewer() != .adopted {
+                isUploaded = try await pushIfChanged()
             }
+            markSynced(pushedRevision: isUploaded ? LocalDB.shared.syncRevision : nil)
             status = .succeeded(lastSyncedAt ?? Date())
             return true
         } catch {
@@ -138,12 +138,13 @@ final class CloudSyncManager: ObservableObject {
         }
     }
 
-    private func markSynced(pushedRevision: Int) {
+    /// nil leaves the current revision pending for the next cycle.
+    private func markSynced(pushedRevision: Int?) {
         let now = Date()
         lastSyncedAt = now
         let defaults = UserDefaults.standard
         defaults.set(now.timeIntervalSince1970, forKey: Self.lastSyncedAtKey)
-        defaults.set(pushedRevision, forKey: Self.lastPushedRevisionKey)
+        if let pushedRevision { defaults.set(pushedRevision, forKey: Self.lastPushedRevisionKey) }
     }
 
     private var lastSeenRemoteUpdatedAt: Date? {
@@ -167,26 +168,31 @@ final class CloudSyncManager: ObservableObject {
         }
     }
 
-    /// Returns true if a newer remote snapshot was found and imported.
-    private func pullIfNewer() async throws -> Bool {
+    private enum PullResult {
+        case upToDate, adopted, adoptedKeepingLocalData
+    }
+
+    /// Imports the remote snapshot if it is newer than the last one seen.
+    private func pullIfNewer() async throws -> PullResult {
         guard let record = try await fetchRemoteRecord(),
               let asset = record["data"] as? CKAsset,
               let fileURL = asset.fileURL,
               let remoteUpdatedAt = record["updatedAt"] as? Date else {
-            return false
+            return .upToDate
         }
-        if let lastSeen = lastSeenRemoteUpdatedAt, remoteUpdatedAt <= lastSeen { return false }
+        if let lastSeen = lastSeenRemoteUpdatedAt, remoteUpdatedAt <= lastSeen { return .upToDate }
 
         let data = try Data(contentsOf: fileURL)
-        try await LocalDB.shared.importBackupDataOffMain(data)
+        let keptLocalData = try await LocalDB.shared.importBackupDataOffMain(data)
         setLastSeenRemoteUpdatedAt(remoteUpdatedAt)
-        return true
+        return keptLocalData ? .adoptedKeepingLocalData : .adopted
     }
 
-    private func pushIfChanged() async throws {
+    /// Returns false when iCloud still lacks something this device has.
+    private func pushIfChanged() async throws -> Bool {
         let currentRevision = LocalDB.shared.syncRevision
         let lastPushedRevision = UserDefaults.standard.object(forKey: Self.lastPushedRevisionKey) as? Int
-        guard lastPushedRevision != currentRevision else { return }
+        guard lastPushedRevision != currentRevision else { return true }
 
         let data = try LocalDB.shared.exportBackupData()
         let tempURL = FileManager.default.temporaryDirectory
@@ -213,9 +219,9 @@ final class CloudSyncManager: ObservableObject {
                let latestAsset = latest["data"] as? CKAsset,
                let latestURL = latestAsset.fileURL {
                 let latestData = try Data(contentsOf: latestURL)
-                try await LocalDB.shared.importBackupDataOffMain(latestData)
+                let keptLocalData = try await LocalDB.shared.importBackupDataOffMain(latestData)
                 setLastSeenRemoteUpdatedAt(latestUpdatedAt)
-                return
+                return !keptLocalData
             }
             latest["data"] = CKAsset(fileURL: tempURL)
             pushedAt = Date()
@@ -223,6 +229,7 @@ final class CloudSyncManager: ObservableObject {
             _ = try await database.save(latest)
             setLastSeenRemoteUpdatedAt(pushedAt)
         }
+        return true
     }
 
     private static let multipleProfilesMessage = "iCloud Sync only supports a single local profile."

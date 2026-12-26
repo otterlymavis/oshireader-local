@@ -29,6 +29,7 @@
 		2900AF5AC0B858A33B944506 /* FeedTranslationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C32D46F8575265000B529CB /* FeedTranslationState.swift */; };
 		29A8075BD371F81336CBAD15 /* PrivacyPolicyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2869465BDD01355AC22442F /* PrivacyPolicyView.swift */; };
 		2D631170F7550DEF263CFE8E /* QuietHours.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91138D12C85BFE8A84D02216 /* QuietHours.swift */; };
+		3005DEFE15EA49679A686650 /* OshiLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B027C89E168AF66B8CC581 /* OshiLog.swift */; };
 		3A5EF9BED92C6586E48DD522 /* CustomURLsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2EB2292A40CF27516AF61E /* CustomURLsTests.swift */; };
 		3AB3254733131B0DD9FF3935 /* KeychainHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0DBC0B647BE9C319275510 /* KeychainHelper.swift */; };
 		3F56F6C118A8F9790E4B900A /* SavedBookmarksTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6C1CB795D1C2C6476413D4 /* SavedBookmarksTests.swift */; };
@@ -48,6 +49,7 @@
 		5616A4D24B025D3B258D8EFD /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB07A4A295E6B82E88BBEB7 /* SearchView.swift */; };
 		56B219B8852A3E4F23AE8C44 /* RSSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = C44592E7052345592D0CB8FA /* RSSParser.swift */; };
 		56ECEE1891E6C7AD085796BB /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3C7AB5D135169FD79851DA6 /* Theme.swift */; };
+		574836C68345A0F69D877FB8 /* OshiLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF914C8B5EA44B3234C944DB /* OshiLogView.swift */; };
 		58362EFF206206356F4A6E97 /* NotificationDeliverySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57E67E3249F42C007E1E661 /* NotificationDeliverySettings.swift */; };
 		59605798DD7D6B5D0C6934AD /* FeedMergingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ABBAAC9FBCEE7096DFB0D9D /* FeedMergingTests.swift */; };
 		5A725005C5C6CE4C2148A38A /* RefreshDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F89CFA2D8D85DC78AE5134 /* RefreshDiagnostics.swift */; };
@@ -109,6 +111,7 @@
 		C97A019FA31C7241CFFEFCCB /* app_icon_preview_dark_mode_outline.png in Resources */ = {isa = PBXBuildFile; fileRef = 470F1460E896D82E6ED8B5A3 /* app_icon_preview_dark_mode_outline.png */; };
 		CB45E12713243928A5088590 /* LocalDB.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC815F05EA634BBCAB4CCF02 /* LocalDB.swift */; };
 		CBD8FE72D221C32C495A5D5E /* NotificationTranslationSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C047753B7C7880512A94128 /* NotificationTranslationSection.swift */; };
+		CFD2B35799AB9986C38F421D /* OshiLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C903A7F5C60E6F34C286B2B6 /* OshiLogTests.swift */; };
 		D4AA026BBFB1B986F6D83237 /* OshiScheduleWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BECFCE9A4D1C7C4C301288E /* OshiScheduleWidget.swift */; };
 		D52495292898CC66D9765714 /* OshiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16205C1ECDAC6AB69095DEDA /* OshiView.swift */; };
 		DF209DB68817A4F2F8248D5B /* NotificationNavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 720597F8B0D3B8680AAB2C90 /* NotificationNavigationManager.swift */; };
@@ -116,6 +119,7 @@
 		F5552C78BFC7538E35202795 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB4698197160905DBD0B1085 /* BackgroundRefreshManager.swift */; };
 		F7E683333A8FBCCFECD77E0A /* ShareConfirmationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1243134D0DD96BDA1C961E74 /* ShareConfirmationView.swift */; };
 		FB106A1DD6864D2F0B84A86E /* SavedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 170F57BD3D60F9B8037B9376 /* SavedView.swift */; };
+		FFE80144B37B51C08C1F9295 /* OshiLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B027C89E168AF66B8CC581 /* OshiLog.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -254,6 +258,7 @@
 		C457E76B82EE6391C9F2F394 /* AppIntentNavigation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntentNavigation.swift; sourceTree = "<group>"; };
 		C57E67E3249F42C007E1E661 /* NotificationDeliverySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationDeliverySettings.swift; sourceTree = "<group>"; };
 		C5D040C2B5C75B3256B8C9E2 /* app_icon_preview_white_line_black_bg.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = app_icon_preview_white_line_black_bg.png; sourceTree = "<group>"; };
+		C903A7F5C60E6F34C286B2B6 /* OshiLogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiLogTests.swift; sourceTree = "<group>"; };
 		C96792D04C20B7635508EF1E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CA093C93D4514C0B73101C23 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PendingShare.swift; sourceTree = "<group>"; };
@@ -267,11 +272,13 @@
 		E7449B95E462507B33C61B6A /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		E9C5983E78F9C5AA8D003CFC /* WidgetFeedCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetFeedCacheTests.swift; sourceTree = "<group>"; };
 		EB4698197160905DBD0B1085 /* BackgroundRefreshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefreshManager.swift; sourceTree = "<group>"; };
+		EF914C8B5EA44B3234C944DB /* OshiLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiLogView.swift; sourceTree = "<group>"; };
 		F0B215B1EB3F8C4B93110DEE /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		F0D2D53F50AA692B5369A74E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F2B34921879CF965BE3C9A5B /* SelectWatchTermIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectWatchTermIntent.swift; sourceTree = "<group>"; };
 		F3BD3F552894B2E08AD088A2 /* WatchTermsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTermsTests.swift; sourceTree = "<group>"; };
 		F57F75DAE62F1BBB02535FA4 /* OshiReaderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiReaderApp.swift; sourceTree = "<group>"; };
+		F5B027C89E168AF66B8CC581 /* OshiLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OshiLog.swift; sourceTree = "<group>"; };
 		F943C5EB021763D7422C04E7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FC815F05EA634BBCAB4CCF02 /* LocalDB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDB.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -342,6 +349,7 @@
 				711DA15EF5C72099ADC21791 /* I18nTranslationsTests.swift */,
 				99AB7408CEA4F755369E8E83 /* MultiKeywordSourceFetchingTests.swift */,
 				19AB271592D587FC13D28880 /* OPMLExportTests.swift */,
+				C903A7F5C60E6F34C286B2B6 /* OshiLogTests.swift */,
 				49BBAB62B30911CFD45062E6 /* OshiReaderTests.swift */,
 				B65740337942B3153894F17F /* QuietHoursTests.swift */,
 				9675FB082F347D4E252DC4CA /* RSSParserHardeningTests.swift */,
@@ -397,6 +405,7 @@
 				D22EE2906443FC7711C23B3A /* AvatarEditorView.swift */,
 				84500A11E3895A0801822A4E /* FeedView.swift */,
 				D1118BB657059BA4F91C1030 /* ForegroundAutoRefresh.swift */,
+				EF914C8B5EA44B3234C944DB /* OshiLogView.swift */,
 				16205C1ECDAC6AB69095DEDA /* OshiView.swift */,
 				866A42C8B01CDE66550FBC36 /* ReaderView.swift */,
 				170F57BD3D60F9B8037B9376 /* SavedView.swift */,
@@ -439,6 +448,7 @@
 				CA093C93D4514C0B73101C23 /* NotificationManager.swift */,
 				720597F8B0D3B8680AAB2C90 /* NotificationNavigationManager.swift */,
 				C2869A981771391FE1432892 /* OPMLExporter.swift */,
+				F5B027C89E168AF66B8CC581 /* OshiLog.swift */,
 				56F97FCE5F8F2EFBC98E2310 /* OshiReader.entitlements */,
 				F57F75DAE62F1BBB02535FA4 /* OshiReaderApp.swift */,
 				CA6698BAA13BEAE4F52D45E7 /* PendingShare.swift */,
@@ -682,6 +692,7 @@
 				24B8DB32CD3DA922463E1D01 /* I18nTranslationsTests.swift in Sources */,
 				4D5B8601900B57538D633AE6 /* MultiKeywordSourceFetchingTests.swift in Sources */,
 				75F9570478935E8B02FC3AC5 /* OPMLExportTests.swift in Sources */,
+				CFD2B35799AB9986C38F421D /* OshiLogTests.swift in Sources */,
 				0AADB4A33250AC604852BABC /* OshiReaderTests.swift in Sources */,
 				559484C2784624E02C6938D0 /* QuietHoursTests.swift in Sources */,
 				5D1D23FCF9B5A67F87DA457D /* RSSParserHardeningTests.swift in Sources */,
@@ -702,6 +713,7 @@
 				10DD81AB5B111BD29BC4C76B /* AppLogger.swift in Sources */,
 				1A5517EB824E35E3C7C4A7D6 /* ExtensionStrings.swift in Sources */,
 				54037E3E06284CCCD79895A0 /* Models.swift in Sources */,
+				3005DEFE15EA49679A686650 /* OshiLog.swift in Sources */,
 				7A25A83CCF90673F8E2BB8A0 /* OshiReaderWidget.swift in Sources */,
 				0D2B6E4DE3D40D56B8112532 /* OshiReaderWidgetBundle.swift in Sources */,
 				D4AA026BBFB1B986F6D83237 /* OshiScheduleWidget.swift in Sources */,
@@ -754,6 +766,8 @@
 				AE934F2A3A2459DF45805CAE /* NotificationSettingsView.swift in Sources */,
 				CBD8FE72D221C32C495A5D5E /* NotificationTranslationSection.swift in Sources */,
 				C390F5E971F63FEB201C0124 /* OPMLExporter.swift in Sources */,
+				FFE80144B37B51C08C1F9295 /* OshiLog.swift in Sources */,
+				574836C68345A0F69D877FB8 /* OshiLogView.swift in Sources */,
 				A0AC4C89B94E168EE1AC6027 /* OshiReaderApp.swift in Sources */,
 				D52495292898CC66D9765714 /* OshiView.swift in Sources */,
 				7DFACC0D4D12882AE7987817 /* PendingShare.swift in Sources */,

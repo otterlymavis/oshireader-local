@@ -160,12 +160,7 @@ struct ScheduleView: View {
     private func reminderButton(_ event: ScheduleEvent, isOn: Bool) -> some View {
         Button {
             db.setScheduleReminder(id: event.id, isOn: !isOn)
-            guard !isOn else { return }
-            Task {
-                if await NotificationManager.shared.requestAuthorizationIfNeededForLocalAlerts() {
-                    await EventReminderScheduler.shared.reschedule()
-                }
-            }
+            if !isOn { EventReminderScheduler.requestPermissionAndReschedule() }
         } label: {
             Label(i18n.t(isOn ? "scheduleReminderOff" : "scheduleReminderOn"), systemImage: isOn ? "bell.slash" : "bell")
         }
@@ -197,7 +192,7 @@ private struct ScheduleRow: View {
 
     private var detail: String {
         let source = event.platform.flatMap { PlatformRegistry.definition(for: $0)?.name }
-        return [event.keyword, event.kind.title(language: language), ScheduleFormat.span(event, language: language), source]
+        return [event.keyword, event.kind.title(language: language), event.ticketStatus?.title(language: language), ScheduleFormat.span(event, language: language), event.venue, source]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
@@ -313,6 +308,32 @@ struct ScheduleEventEditor: View {
                     Toggle(i18n.t("scheduleIsDeadline"), isOn: $event.isDeadline)
                 }
                 Section {
+                    TextField(i18n.t("oshiVenue"), text: Binding(
+                        get: { event.venue ?? "" },
+                        set: { event.venue = $0.isEmpty ? nil : $0 }
+                    ))
+                    .accessibilityIdentifier("scheduleEditor.venue")
+                }
+                Section {
+                    Picker(i18n.t("oshiTicketStatus"), selection: $event.ticketStatus) {
+                        Text(i18n.t("oshiTicketNone")).tag(OshiTicketStatus?.none)
+                        ForEach(OshiTicketStatus.allCases) { Text($0.title(language: i18n.lang)).tag(OshiTicketStatus?.some($0)) }
+                    }
+                    .accessibilityIdentifier("scheduleEditor.ticketStatus")
+                    if event.ticketStatus == .applied {
+                        OptionalDayRow(title: i18n.t("oshiResultDay"), day: $event.ticketResultDay)
+                    }
+                    if event.ticketStatus == .won {
+                        OptionalDayRow(title: i18n.t("oshiPaymentDay"), day: $event.paymentDueDay)
+                    }
+                } header: {
+                    Text(i18n.t("oshiTicket"))
+                } footer: {
+                    if let key = EventReminderScheduler.ticketFooterKey(for: event, terms: terms, leadMinutes: EventReminderSettings.current()) {
+                        Text(i18n.t(key))
+                    }
+                }
+                Section {
                     TextField(i18n.t("scheduleLink"), text: Binding(
                         get: { event.url ?? "" },
                         set: { event.url = $0.isEmpty ? nil : $0 }
@@ -328,7 +349,9 @@ struct ScheduleEventEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button(i18n.t("cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(i18n.t("save")) {
-                        onSave(edited())
+                        let result = edited()
+                        onSave(result)
+                        if result.ticketStep != nil { EventReminderScheduler.requestPermissionAndReschedule() }
                         dismiss()
                     }
                     .disabled(trimmedTitle.isEmpty)
@@ -341,6 +364,10 @@ struct ScheduleEventEditor: View {
     private func edited() -> ScheduleEvent {
         var result = event
         result.title = trimmedTitle
+        result.venue = event.venue.flatMap {
+            let venue = $0.trimmingCharacters(in: .whitespacesAndNewlines)
+            return venue.isEmpty ? nil : venue
+        }
         result.url = event.url.flatMap { raw in
             let link = raw.trimmingCharacters(in: .whitespacesAndNewlines)
             guard let scheme = URL(string: link)?.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return nil }
@@ -357,5 +384,25 @@ struct ScheduleEventEditor: View {
             }
         }
         return result
+    }
+}
+
+/// A date the user may leave out: a switch, and a picker once it is on.
+struct OptionalDayRow: View {
+    let title: String
+    @Binding var day: OshiDay?
+    var latest: Date = .distantFuture
+
+    var body: some View {
+        Toggle(title, isOn: Binding(
+            get: { day != nil },
+            set: { day = $0 ? OshiDay(Date()) : nil }
+        ))
+        if let day {
+            DatePicker(title, selection: Binding(
+                get: { day.date() },
+                set: { self.day = OshiDay($0) }
+            ), in: Date.distantPast...latest, displayedComponents: .date)
+        }
     }
 }

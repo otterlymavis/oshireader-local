@@ -48,6 +48,7 @@ targets:
       - path: OshiReader/ExtensionStrings.swift
       - path: OshiReader/WidgetSnapshot.swift
       - path: OshiReader/ScheduleEvent.swift
+      - path: OshiReader/OshiLog.swift
       - path: OshiReader/WidgetFeedLoader.swift
       - path: OshiReader/RSSParser.swift
     settings:

@@ -33,6 +33,330 @@ class I18nManager: ObservableObject {
     }
     
     private let translations: [String: [String: String]] = [
+        "oshiModeOshi": [
+            "en": "Oshi",
+            "ja": "推し",
+            "zh-TW": "推",
+            "zh-CN": "推"
+        ],
+        "oshiModeLog": [
+            "en": "Log",
+            "ja": "記録",
+            "zh-TW": "記錄",
+            "zh-CN": "记录"
+        ],
+        "oshiModeEvents": [
+            "en": "Events",
+            "ja": "予定",
+            "zh-TW": "行程",
+            "zh-CN": "日程"
+        ],
+        "oshiAddExpense": [
+            "en": "Log spending",
+            "ja": "支出を記録",
+            "zh-TW": "記錄支出",
+            "zh-CN": "记录支出"
+        ],
+        "oshiEditExpense": [
+            "en": "Edit spending",
+            "ja": "支出を編集",
+            "zh-TW": "編輯支出",
+            "zh-CN": "编辑支出"
+        ],
+        "oshiSupportDayFmt": [
+            "en": "Day %d as a fan",
+            "ja": "推して%d日目",
+            "zh-TW": "推的第 %d 天",
+            "zh-CN": "推的第 %d 天"
+        ],
+        "oshiSetDates": [
+            "en": "Set fan day and birthday",
+            "ja": "推し始めた日・誕生日を設定",
+            "zh-TW": "設定入坑日與生日",
+            "zh-CN": "设置入坑日和生日"
+        ],
+        "oshiDatesTitle": [
+            "en": "Dates",
+            "ja": "記念日",
+            "zh-TW": "紀念日",
+            "zh-CN": "纪念日"
+        ],
+        "oshiSince": [
+            "en": "Fan since",
+            "ja": "推し始めた日",
+            "zh-TW": "入坑日",
+            "zh-CN": "入坑日"
+        ],
+        "oshiBirthday": [
+            "en": "Birthday",
+            "ja": "誕生日",
+            "zh-TW": "生日",
+            "zh-CN": "生日"
+        ],
+        "oshiNextUp": [
+            "en": "Next up",
+            "ja": "つぎの楽しみ",
+            "zh-TW": "接下來的期待",
+            "zh-CN": "接下来的期待"
+        ],
+        "oshiNoNextUp": [
+            "en": "No events planned",
+            "ja": "予定はまだありません",
+            "zh-TW": "目前沒有行程",
+            "zh-CN": "目前没有日程"
+        ],
+        "oshiSpentThisMonth": [
+            "en": "Spent this month",
+            "ja": "今月つかった額",
+            "zh-TW": "本月支出",
+            "zh-CN": "本月支出"
+        ],
+        "oshiSpentInMonth": [
+            "en": "Spent",
+            "ja": "つかった額",
+            "zh-TW": "支出",
+            "zh-CN": "支出"
+        ],
+        "oshiEntries": [
+            "en": "Entries",
+            "ja": "書きこみ",
+            "zh-TW": "紀錄明細",
+            "zh-CN": "记录明细"
+        ],
+        "oshiNoExpenses": [
+            "en": "Nothing logged this month. Tap + to add a ticket, goods or anything else.",
+            "ja": "この月の記録はまだありません。＋からチケットやグッズの支出を追加できます。",
+            "zh-TW": "這個月還沒有紀錄。點一下 + 新增門票、周邊等支出。",
+            "zh-CN": "这个月还没有记录。点按 + 添加门票、周边等支出。"
+        ],
+        "oshiSoFar": [
+            "en": "So far",
+            "ja": "これまでの推し活",
+            "zh-TW": "至今的推活",
+            "zh-CN": "至今的推活"
+        ],
+        "oshiTotalSpent": [
+            "en": "Total spent",
+            "ja": "合計金額",
+            "zh-TW": "總支出",
+            "zh-CN": "总支出"
+        ],
+        "oshiEventsAttended": [
+            "en": "Events attended",
+            "ja": "参加したイベント",
+            "zh-TW": "參加過的活動",
+            "zh-CN": "参加过的活动"
+        ],
+        "oshiUnassigned": [
+            "en": "No oshi",
+            "ja": "推し指定なし",
+            "zh-TW": "未指定",
+            "zh-CN": "未指定"
+        ],
+        "oshiPreviousMonth": [
+            "en": "Previous month",
+            "ja": "前の月",
+            "zh-TW": "上個月",
+            "zh-CN": "上个月"
+        ],
+        "oshiNextMonth": [
+            "en": "Next month",
+            "ja": "次の月",
+            "zh-TW": "下個月",
+            "zh-CN": "下个月"
+        ],
+        "oshiAmount": [
+            "en": "Amount (yen)",
+            "ja": "金額（円）",
+            "zh-TW": "金額（日圓）",
+            "zh-CN": "金额（日元）"
+        ],
+        "oshiExpenseNote": [
+            "en": "What was it for?",
+            "ja": "ひとこと",
+            "zh-TW": "用途",
+            "zh-CN": "用途"
+        ],
+        "oshiPlace": [
+            "en": "Place",
+            "ja": "場所",
+            "zh-TW": "地點",
+            "zh-CN": "地点"
+        ],
+        "oshiCategory": [
+            "en": "Category",
+            "ja": "カテゴリ",
+            "zh-TW": "類別",
+            "zh-CN": "类别"
+        ],
+        "oshiDaysLeftFmt": [
+            "en": "%d days left",
+            "ja": "あと%d日",
+            "zh-TW": "還有 %d 天",
+            "zh-CN": "还有 %d 天"
+        ],
+        "oshiOneDayLeft": [
+            "en": "1 day left",
+            "ja": "あと1日",
+            "zh-TW": "還有 1 天",
+            "zh-CN": "还有 1 天"
+        ],
+        "oshiToday": [
+            "en": "Today",
+            "ja": "今日",
+            "zh-TW": "今天",
+            "zh-CN": "今天"
+        ],
+        "oshiUpcoming": [
+            "en": "Coming up",
+            "ja": "これからの予定",
+            "zh-TW": "即將到來",
+            "zh-CN": "即将到来"
+        ],
+        "oshiEnded": [
+            "en": "Past events",
+            "ja": "おわった予定",
+            "zh-TW": "已結束",
+            "zh-CN": "已结束"
+        ],
+        "oshiEventsEmptyBody": [
+            "en": "Add a concert or fan meeting to count down to it and track its ticket. Concerts found in your news also appear here.",
+            "ja": "ライブやイベントを追加すると、カウントダウンや当落・入金の管理ができます。ニュースで見つかったライブもここに表示されます。",
+            "zh-TW": "新增演唱會或見面會，即可倒數並追蹤抽選與付款。新聞中找到的演唱會也會顯示在這裡。",
+            "zh-CN": "添加演唱会或见面会，即可倒数并跟踪抽选和付款。新闻中找到的演唱会也会显示在这里。"
+        ],
+        "oshiEventsFooter": [
+            "en": "TV, streams and releases are in Feed → Schedule.",
+            "ja": "テレビ・配信・リリースは「フィード」→「スケジュール」にあります。",
+            "zh-TW": "電視、直播與發行請見「動態」→「行程」。",
+            "zh-CN": "电视、直播和发行请见“动态”→“日程”。"
+        ],
+        "oshiVenue": [
+            "en": "Venue",
+            "ja": "会場",
+            "zh-TW": "場地",
+            "zh-CN": "场地"
+        ],
+        "oshiTicket": [
+            "en": "Ticket",
+            "ja": "チケット",
+            "zh-TW": "門票",
+            "zh-CN": "门票"
+        ],
+        "oshiTicketStatus": [
+            "en": "Ticket status",
+            "ja": "当落・入金状況",
+            "zh-TW": "票務狀態",
+            "zh-CN": "票务状态"
+        ],
+        "oshiTicketNone": [
+            "en": "Not set",
+            "ja": "未設定",
+            "zh-TW": "未設定",
+            "zh-CN": "未设置"
+        ],
+        "oshiResultDay": [
+            "en": "Results on",
+            "ja": "当落発表日",
+            "zh-TW": "抽選結果公布日",
+            "zh-CN": "抽选结果公布日"
+        ],
+        "oshiPaymentDay": [
+            "en": "Pay by",
+            "ja": "入金期限",
+            "zh-TW": "付款期限",
+            "zh-CN": "付款期限"
+        ],
+        "oshiTicketFooter": [
+            "en": "You'll be reminded the evening before and that morning.",
+            "ja": "前日の夜と当日の朝にお知らせします。",
+            "zh-TW": "會在前一天晚上與當天早上提醒你。",
+            "zh-CN": "会在前一天晚上和当天早上提醒你。"
+        ],
+        "oshiTicketFooterBellOff": [
+            "en": "This event's bell is off, so you won't be reminded. Turn it on in Feed → Schedule.",
+            "ja": "この予定のベルがオフのため、お知らせしません。「フィード」→「スケジュール」でオンにできます。",
+            "zh-TW": "此行程的鈴鐺已關閉，不會提醒你。可在「動態」→「行程」中開啟。",
+            "zh-CN": "此日程的铃铛已关闭，不会提醒你。可在“动态”→“日程”中打开。"
+        ],
+        "oshiBirthdayFooter": [
+            "en": "You'll be reminded at 9:00 on the day.",
+            "ja": "当日の朝9時にお知らせします。",
+            "zh-TW": "會在當天早上 9 點提醒你。",
+            "zh-CN": "会在当天早上 9 点提醒你。"
+        ],
+        "oshiBirthdayFooterOff": [
+            "en": "To be reminded, turn on this keyword's notifications and event reminders in Settings.",
+            "ja": "お知らせを受け取るには、「設定」でこのキーワードの通知と予定のリマインダーをオンにしてください。",
+            "zh-TW": "若要收到提醒，請在「設定」中開啟此關鍵字的通知與行程提醒。",
+            "zh-CN": "若要收到提醒，请在“设置”中打开此关键词的通知和日程提醒。"
+        ],
+        "oshiTicketFooterOff": [
+            "en": "Event reminders are off in Settings → Notifications, so only events with their bell on will remind you.",
+            "ja": "「設定」→「通知」で予定のリマインダーがオフのため、ベルをオンにした予定だけお知らせします。",
+            "zh-TW": "「設定」→「通知」中的行程提醒已關閉，只有開啟鈴鐺的行程會提醒你。",
+            "zh-CN": "“设置”→“通知”中的日程提醒已关闭，只有打开铃铛的日程会提醒你。"
+        ],
+        "oshiMoreActions": [
+            "en": "More",
+            "ja": "その他の操作",
+            "zh-TW": "更多",
+            "zh-CN": "更多"
+        ],
+        "oshiOpenPost": [
+            "en": "Open post",
+            "ja": "記事を開く",
+            "zh-TW": "開啟貼文",
+            "zh-CN": "打开帖子"
+        ],
+        "expenseCategory_ticket": [
+            "en": "Tickets",
+            "ja": "チケット",
+            "zh-TW": "門票",
+            "zh-CN": "门票"
+        ],
+        "expenseCategory_goods": [
+            "en": "Goods",
+            "ja": "グッズ",
+            "zh-TW": "周邊",
+            "zh-CN": "周边"
+        ],
+        "expenseCategory_media": [
+            "en": "CD / DVD",
+            "ja": "CD・DVD",
+            "zh-TW": "CD / DVD",
+            "zh-CN": "CD / DVD"
+        ],
+        "expenseCategory_streaming": [
+            "en": "Streaming",
+            "ja": "配信",
+            "zh-TW": "線上直播",
+            "zh-CN": "线上直播"
+        ],
+        "expenseCategory_travel": [
+            "en": "Travel",
+            "ja": "遠征・交通",
+            "zh-TW": "交通住宿",
+            "zh-CN": "交通住宿"
+        ],
+        "expenseCategory_food": [
+            "en": "Café & food",
+            "ja": "カフェ・飲食",
+            "zh-TW": "咖啡廳與餐飲",
+            "zh-CN": "咖啡厅和餐饮"
+        ],
+        "expenseCategory_gift": [
+            "en": "Gifts",
+            "ja": "プレゼント",
+            "zh-TW": "禮物",
+            "zh-CN": "礼物"
+        ],
+        "expenseCategory_other": [
+            "en": "Other",
+            "ja": "その他",
+            "zh-TW": "其他",
+            "zh-CN": "其他"
+        ],
         "feedMode": [
             "en": "View",
             "ja": "表示",
@@ -1372,10 +1696,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "存储在此设备的数据"
         ],
         "privacyStoredBody": [
-            "en": "Oshi Reader stores watch keywords, feed items, saved pages, custom URLs, display settings, wallpaper choices, avatar compositions, and cached article HTML locally on this device. If you enable iCloud Sync, selected data is also copied to your private iCloud account.",
-            "ja": "推しリーダーは、キーワード、フィード項目、保存済みページ、カスタムURL、表示設定、壁紙の選択、アバター構成、オフライン閲覧用の記事HTMLキャッシュを、このデバイス内に保存します。iCloud同期を有効にすると、一部のデータは個人のiCloudアカウントにもコピーされます。",
-            "zh-TW": "Oshi Reader 會將追蹤關鍵字、動態項目、已儲存頁面、自訂網址、顯示設定、壁紙選擇、頭像組合與離線閱讀用的文章 HTML 快取儲存在此裝置。啟用 iCloud 同步後，部分資料也會複製到你的私人 iCloud 帳號。",
-            "zh-CN": "Oshi Reader 会将追踪关键词、动态项目、已保存页面、自定义网址、显示设置、壁纸选择、头像组合以及离线阅读用的文章 HTML 缓存保存在此设备。启用 iCloud 同步后，部分数据也会复制到你的私人 iCloud 账户。"
+            "en": "Oshi Reader stores watch keywords, feed items, saved pages, custom URLs, display settings, wallpaper choices, avatar compositions, schedule entries, the spending and dates you record, and cached article HTML locally on this device. If you enable iCloud Sync, selected data is also copied to your private iCloud account.",
+            "ja": "推しリーダーは、キーワード、フィード項目、保存済みページ、カスタムURL、表示設定、壁紙の選択、アバター構成、予定、記録した支出や記念日、オフライン閲覧用の記事HTMLキャッシュを、このデバイス内に保存します。iCloud同期を有効にすると、一部のデータは個人のiCloudアカウントにもコピーされます。",
+            "zh-TW": "Oshi Reader 會將追蹤關鍵字、動態項目、已儲存頁面、自訂網址、顯示設定、壁紙選擇、頭像組合、行程、你記錄的支出與紀念日，以及離線閱讀用的文章 HTML 快取儲存在此裝置。啟用 iCloud 同步後，部分資料也會複製到你的私人 iCloud 帳號。",
+            "zh-CN": "Oshi Reader 会将追踪关键词、动态项目、已保存页面、自定义网址、显示设置、壁纸选择、头像组合、日程、你记录的支出和纪念日，以及离线阅读用的文章 HTML 缓存保存在此设备。启用 iCloud 同步后，部分数据也会复制到你的私人 iCloud 账户。"
         ],
         "privacySentTitle": [
             "en": "Data Sent for App Functionality",

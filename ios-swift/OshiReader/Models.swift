@@ -432,6 +432,17 @@ struct ScrapeRun: Codable, Hashable {
     let logs: [ScraperLog]
 }
 
+/// Wraps one element so a malformed entry doesn't fail the whole collection:
+/// the error is swallowed and `value` is nil.
+struct FailableDecodable<Wrapped: Decodable>: Decodable {
+    let value: Wrapped?
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        value = try? container.decode(Wrapped.self)
+    }
+}
+
 // MARK: - Local backup
 struct LocalBackup: Codable {
     static let currentVersion = 2
@@ -451,6 +462,8 @@ struct LocalBackup: Codable {
     let hidden_items: [String]
     /// nil in a backup from a build without the schedule.
     let schedule_events: [ScheduleEvent]?
+    /// nil in a backup from a build without the spending log.
+    let oshi_log: OshiLog?
 
     init(
         exportedAt: String,
@@ -465,7 +478,8 @@ struct LocalBackup: Codable {
         oshiAvatars: [String: String],
         compositions: [String: [AvatarLayer]],
         hiddenItems: [String],
-        scheduleEvents: [ScheduleEvent]? = nil
+        scheduleEvents: [ScheduleEvent]? = nil,
+        oshiLog: OshiLog? = nil
     ) {
         self.version = Self.currentVersion
         self.exported_at = exportedAt
@@ -481,6 +495,7 @@ struct LocalBackup: Codable {
         self.compositions = compositions
         self.hidden_items = hiddenItems
         self.schedule_events = scheduleEvents
+        self.oshi_log = oshiLog
     }
 
     init(from decoder: Decoder) throws {
@@ -503,10 +518,11 @@ struct LocalBackup: Codable {
         self.compositions = try container.decodeIfPresent([String: [AvatarLayer]].self, forKey: .compositions) ?? [:]
         self.hidden_items = try container.decodeIfPresent([String].self, forKey: .hidden_items) ?? []
         self.schedule_events = try container.decodeIfPresent([ScheduleEvent].self, forKey: .schedule_events)
+        self.oshi_log = try container.decodeIfPresent(OshiLog.self, forKey: .oshi_log)
     }
 
     private enum CodingKeys: String, CodingKey {
         case version, exported_at, terms, feed_items, saved_pages, custom_urls, ameblo_blogs
-        case subscribed_platforms, wallpaper, sources_order, oshi_avatars, compositions, hidden_items, schedule_events
+        case subscribed_platforms, wallpaper, sources_order, oshi_avatars, compositions, hidden_items, schedule_events, oshi_log
     }
 }

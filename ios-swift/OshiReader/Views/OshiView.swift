@@ -7,6 +7,8 @@ struct OshiView: View {
     @StateObject private var i18n = I18nManager.shared
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var mode: OshiMode = .oshi
+    @State private var sheet: OshiSheet?
     @State private var activePage = 0
     @State private var showEditorKeyword: String? = nil
     @State private var cachedSortedTerms: [WatchTerm]
@@ -23,7 +25,24 @@ struct OshiView: View {
             ZStack {
                 theme.colors.bg.ignoresSafeArea()
                 
-                if cachedSortedTerms.isEmpty {
+                VStack(spacing: 0) {
+                Picker(i18n.t("oshiListTitle"), selection: $mode) {
+                    Text(i18n.t("oshiModeOshi")).tag(OshiMode.oshi)
+                    Text(i18n.t("oshiModeLog")).tag(OshiMode.log)
+                    Text(i18n.t("oshiModeEvents")).tag(OshiMode.events)
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(theme.colors.card)
+                .accessibilityIdentifier("oshi.modePicker")
+
+                if mode == .log {
+                    OshiLogView(db: db, theme: theme, i18n: i18n, sheet: $sheet)
+                } else if mode == .events {
+                    OshiEventsView(db: db, theme: theme, i18n: i18n, sheet: $sheet)
+                } else if cachedSortedTerms.isEmpty {
+                    Spacer()
                     VStack(spacing: 12) {
                         Text("(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧")
                             .font(.title)
@@ -37,6 +56,7 @@ struct OshiView: View {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 48)
                     }
+                    Spacer()
                 } else {
                     VStack(spacing: 0) {
                         // Static Header
@@ -64,7 +84,7 @@ struct OshiView: View {
                                 let count = cachedFeedCountsByKeyword[term.keyword, default: 0]
                                 let layers = db.compositions[term.keyword] ?? []
                                 
-                                OshiPage(term: term, count: count, layers: layers, theme: theme, i18n: i18n) {
+                                OshiPage(term: term, count: count, layers: layers, theme: theme, i18n: i18n, mode: $mode, sheet: $sheet) {
                                     showEditorKeyword = term.keyword
                                 }
                                 .tag(idx)
@@ -87,8 +107,44 @@ struct OshiView: View {
                         }
                     }
                 }
+                }
             }
             .navigationTitle(i18n.t("oshiListTitle"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button { sheet = .expense(OshiExpense(keyword: currentKeyword, amount: 0, day: OshiDay(Date())), isNew: true) } label: {
+                            Label(i18n.t("oshiAddExpense"), systemImage: "yensign.circle")
+                        }
+                        Button { sheet = .event(ScheduleEventEditor.blank(keyword: currentKeyword), isNew: true) } label: {
+                            Label(i18n.t("scheduleAdd"), systemImage: "calendar.badge.plus")
+                        }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel(i18n.t("add"))
+                    .accessibilityIdentifier("oshi.addButton")
+                }
+            }
+            .sheet(item: $sheet) { sheet in
+                switch sheet {
+                case .expense(let expense, let isNew):
+                    OshiExpenseEditor(expense: expense, isNew: isNew, terms: cachedSortedTerms, i18n: i18n) { db.saveExpense($0) }
+                case .event(let event, let isNew):
+                    ScheduleEventEditor(event: event, isNew: isNew, terms: db.terms, i18n: i18n) { db.saveScheduleEvent($0) }
+                case .dates(let keyword):
+                    OshiDatesEditor(
+                        keyword: keyword, dates: db.oshiLog.dates[keyword] ?? OshiDates(),
+                        remindsBirthday: EventReminderSettings.current() != EventReminderSettings.off
+                            && db.term(matchingKeyword: keyword)?.notify_on_new == true,
+                        i18n: i18n
+                    ) {
+                        db.setOshiDates($0, keyword: keyword)
+                    }
+                case .post(let item):
+                    NavigationStack { ReaderView(feedItem: item) }
+                }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(item: $showEditorKeyword) { keyword in
                 AvatarEditorView(keyword: keyword)
@@ -104,6 +160,11 @@ struct OshiView: View {
                 rebuildOshiCache()
             }
         }
+    }
+
+    /// New entries start filed under the oshi on screen.
+    private var currentKeyword: String {
+        cachedSortedTerms.indices.contains(activePage) ? cachedSortedTerms[activePage].keyword : ""
     }
 
     private static func sortedTerms(from terms: [WatchTerm]) -> [WatchTerm] {
@@ -139,6 +200,8 @@ struct OshiPage: View {
     let layers: [AvatarLayer]
     let theme: ThemeManager
     let i18n: I18nManager
+    @Binding var mode: OshiMode
+    @Binding var sheet: OshiSheet?
     let onEdit: () -> Void
 
     @StateObject private var db = LocalDB.shared
@@ -150,6 +213,7 @@ struct OshiPage: View {
             let H = W // Square avatar canvas
             let scaleFactor = W / 300.0 // 300 is our base canvas coordinate system
             
+            ScrollView {
             VStack(spacing: 0) {
                 // Composed Avatar Canvas
                 Button(action: onEdit) {
@@ -262,8 +326,13 @@ struct OshiPage: View {
                 }
                 .padding(18)
                 .background(theme.colors.card)
-                
-                Spacer()
+
+                OshiPageSummary(keyword: term.keyword, db: db, theme: theme, i18n: i18n, mode: $mode, sheet: $sheet)
+                    .padding(14)
+                    // The pager runs under the floating tab bar without
+                    // passing on its safe area.
+                    .padding(.bottom, 90)
+            }
             }
         }
     }

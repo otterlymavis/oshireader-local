@@ -50,6 +50,71 @@ enum ScheduleEventKind: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// A calendar date with no time zone: "10 January" stays the 10th wherever
+/// the phone is.
+struct OshiDay: Codable, Hashable, Comparable {
+    var year: Int
+    var month: Int
+    var day: Int
+
+    init(year: Int, month: Int, day: Int) {
+        self.year = year
+        self.month = month
+        self.day = day
+    }
+
+    /// The day `date` falls on in the calendar's time zone. Always a Gregorian
+    /// year: `Calendar.current` can be 和暦.
+    init(_ date: Date, calendar: Calendar = .current) {
+        let parts = Self.gregorian(calendar.timeZone).dateComponents([.year, .month, .day], from: date)
+        self.init(year: parts.year ?? 1970, month: parts.month ?? 1, day: parts.day ?? 1)
+    }
+
+    private static func gregorian(_ timeZone: TimeZone) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar
+    }
+
+    private static let utc = gregorian(TimeZone(secondsFromGMT: 0)!)
+
+    /// Start of this day in the calendar's time zone.
+    func date(in calendar: Calendar = .current) -> Date {
+        Self.gregorian(calendar.timeZone).date(from: DateComponents(year: year, month: month, day: day)) ?? .distantPast
+    }
+
+    /// 29 February in a common year becomes 1 March.
+    var normalized: OshiDay { OshiDay(date(in: Self.utc), calendar: Self.utc) }
+
+    var isValid: Bool { (1...9999).contains(year) && (1...12).contains(month) && (1...31).contains(day) && normalized == self }
+
+    func days(until other: OshiDay) -> Int {
+        Self.utc.dateComponents([.day], from: date(in: Self.utc), to: other.date(in: Self.utc)).day ?? 0
+    }
+
+    static func < (lhs: OshiDay, rhs: OshiDay) -> Bool {
+        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
+    }
+}
+
+/// Where the user stands with a ticket for an entry.
+enum OshiTicketStatus: String, Codable, CaseIterable, Identifiable {
+    case applied, won, paid, lost
+
+    var id: String { rawValue }
+
+    func title(language: String) -> String {
+        let names: [String: String]
+        switch self {
+        case .applied: names = ["en": "Applied", "ja": "応募中", "zh-TW": "已登記", "zh-CN": "已登记"]
+        case .won: names = ["en": "Won", "ja": "当選", "zh-TW": "中選", "zh-CN": "中签"]
+        case .paid: names = ["en": "Paid", "ja": "入金済み", "zh-TW": "已付款", "zh-CN": "已付款"]
+        case .lost: names = ["en": "Not selected", "ja": "落選", "zh-TW": "未中選", "zh-CN": "未中签"]
+        }
+        return names[language] ?? names["en"] ?? rawValue
+    }
+}
+
 /// One dated entry on the schedule: read from a post by `ScheduleExtractor`
 /// or typed in by the user.
 struct ScheduleEvent: Codable, Hashable, Identifiable {
@@ -74,6 +139,34 @@ struct ScheduleEvent: Codable, Hashable, Identifiable {
     var isHidden: Bool = false
     /// The user's own bell choice; nil follows the keyword's alert setting.
     var reminder: Bool? = nil
+    var venue: String? = nil
+    var ticketStatus: OshiTicketStatus? = nil
+    /// When the lottery result comes out.
+    var ticketResultDay: OshiDay? = nil
+    /// The last day to pay for a ticket that was won.
+    var paymentDueDay: OshiDay? = nil
+
+    /// Whether it carries fields a build without My Oshi plans doesn't know.
+    var hasPlanDetails: Bool {
+        venue != nil || ticketStatus != nil || ticketResultDay != nil || paymentDueDay != nil
+    }
+
+    mutating func copyPlanDetails(from other: ScheduleEvent) {
+        venue = other.venue
+        ticketStatus = other.ticketStatus
+        ticketResultDay = other.ticketResultDay
+        paymentDueDay = other.paymentDueDay
+    }
+
+    /// The date the user has to act on next: the result while waiting for it,
+    /// the payment once the ticket is won.
+    var ticketStep: (kind: ScheduleEventKind, day: OshiDay)? {
+        switch ticketStatus {
+        case .applied: return ticketResultDay.map { (.ticketResult, $0) }
+        case .won: return paymentDueDay.map { (.ticketPayment, $0) }
+        case .paid, .lost, nil: return nil
+        }
+    }
 
     static let japanCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -192,6 +285,10 @@ enum ScheduleFormat {
             return (["ja": "明日", "zh-TW": "明天", "zh-CN": "明天"][language] ?? "Tomorrow") + (short ? "" : " " + label)
         }
         return label
+    }
+
+    static func month(_ date: Date, language: String) -> String {
+        string(date, language: language, template: "yMMMM")
     }
 
     /// "10/3 – 10/9" for a window or a run; nil for a single moment.

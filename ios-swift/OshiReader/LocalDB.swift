@@ -89,11 +89,12 @@ enum ProfileDataFiles {
         "oshi_compositions",
         "hidden_items",
         "schedule_events",
+        "oshi_log",
     ]
 
     /// Stores a restore staged by an older build won't list. Without this a
     /// restore interrupted by an app update would be rejected on relaunch.
-    static let addedAfterFirstRelease: Set<String> = ["schedule_events"]
+    static let addedAfterFirstRelease: Set<String> = ["schedule_events", "oshi_log"]
 }
 
 /// What `LocalDB.processPendingShares()` did with a drained batch, so the UI
@@ -164,9 +165,11 @@ class LocalDB: ObservableObject {
     @Published var hiddenItems: Set<String> = []
     /// Includes rows the user removed (`isHidden`); views read `visibleScheduleEvents`.
     @Published var scheduleEvents: [ScheduleEvent] = []
+    /// Spending and personal dates the user records on My Oshi.
+    @Published var oshiLog = OshiLog()
     @Published private(set) var contentCacheGeneration: Int = 0
     @Published private(set) var dataRevision: Int = 0
-    /// Schedule edits only. Kept apart from `dataRevision`, which guards
+    /// Schedule and oshi log edits only. Kept apart from `dataRevision`, which guards
     /// ingestion: a bell tap must not discard a refresh that is under way.
     @Published private(set) var scheduleRevision: Int = 0
     /// Everything iCloud sync has to notice.
@@ -300,7 +303,8 @@ class LocalDB: ObservableObject {
     static func widgetEvents(from sorted: [ScheduleEvent], now: Date) -> [ScheduleEvent] {
         var countByKeyword: [String: Int] = [:]
         var result: [ScheduleEvent] = []
-        for event in sorted where event.isUpcoming(at: now) {
+        // A lost lottery means not going, so it mustn't lead the widget.
+        for event in sorted where event.isUpcoming(at: now) && event.ticketStatus != .lost {
             let count = countByKeyword[event.keyword, default: 0]
             guard result.count < widgetScheduleEvents || count < widgetScheduleEventsPerKeyword else { continue }
             countByKeyword[event.keyword] = count + 1
@@ -460,6 +464,7 @@ class LocalDB: ObservableObject {
         var loadedCompositions: [String: [AvatarLayer]] = [:]
         var hiddenArray: [String] = []
         var loadedScheduleEvents: [ScheduleEvent] = []
+        var loadedOshiLog = OshiLog()
 
         loadConcurrently { loadedTerms = self.loadArrayFromFile(name: "terms") }
         loadConcurrently { loadedFeedItems = self.loadArrayFromFile(name: "feed_items") }
@@ -477,6 +482,7 @@ class LocalDB: ObservableObject {
         loadConcurrently { loadedOshiAvatars = self.loadFromFile(name: "oshi_avatars", defaultValue: [:]) }
         loadConcurrently { loadedCompositions = self.loadFromFile(name: "oshi_compositions", defaultValue: [:]) }
         loadConcurrently { loadedScheduleEvents = self.loadArrayFromFile(name: "schedule_events") }
+        loadConcurrently { loadedOshiLog = self.loadFromFile(name: "oshi_log", defaultValue: OshiLog()) }
         loadConcurrently { hiddenArray = self.loadFromFile(name: "hidden_items", defaultValue: []) }
         group.wait()
 
@@ -517,6 +523,7 @@ class LocalDB: ObservableObject {
             }
         }
         self.scheduleEvents = loadedScheduleEvents
+        self.oshiLog = loadedOshiLog
         self.oshiAvatars = loadedOshiAvatars
         self.compositions = loadedCompositions
         let normalizedHiddenArray = hiddenArray.compactMap {
@@ -559,18 +566,6 @@ class LocalDB: ObservableObject {
         } catch {
             AppLogger.persistence.error("Failed to load \(name): \(error.localizedDescription)")
             return defaultValue
-        }
-    }
-
-    /// Wraps a single array element so one malformed entry doesn't fail the
-    /// whole array decode — `decode()` swallows the per-element error and
-    /// leaves `value` nil instead of throwing.
-    private struct FailableDecodable<Wrapped: Decodable>: Decodable {
-        let value: Wrapped?
-
-        init(from decoder: Decoder) throws {
-            let container = try decoder.singleValueContainer()
-            value = try? container.decode(Wrapped.self)
         }
     }
 
@@ -1887,6 +1882,7 @@ class LocalDB: ObservableObject {
         compositions = [:]
         hiddenItems = []
         scheduleEvents = []
+        oshiLog = OshiLog()
         UserDefaults.standard.removeObject(forKey: profileKey(Self.scheduleDiscoveryKey))
         WidgetFeedCacheStore.prune(profileID: activeProfile.id, keepingTermIDs: [])
 
@@ -2014,6 +2010,7 @@ class LocalDB: ObservableObject {
             )
             copy.isManual = true
             copy.reminder = event.reminder
+            copy.copyPlanDetails(from: event)
             scheduleEvents.append(copy)
         }
         didEditSchedule()
@@ -2040,10 +2037,77 @@ class LocalDB: ObservableObject {
     @MainActor
     private func didEditSchedule() {
         scheduleEvents = ScheduleMerger.capped(scheduleEvents, limit: Self.maximumScheduleEvents, now: Date())
-        scheduleRevision &+= 1
-        UserDefaults.standard.set(scheduleRevision, forKey: profileKey("schedule_revision"))
+        advanceScheduleRevision()
         saveScheduleEvents()
         Task { await EventReminderScheduler.shared.reschedule() }
+    }
+
+    private func advanceScheduleRevision() {
+        scheduleRevision &+= 1
+        UserDefaults.standard.set(scheduleRevision, forKey: profileKey("schedule_revision"))
+    }
+
+    // MARK: - Oshi log
+
+    @MainActor
+    func saveExpense(_ expense: OshiExpense) {
+        if let index = oshiLog.expenses.firstIndex(where: { $0.id == expense.id }) {
+            oshiLog.expenses[index] = expense
+        } else {
+            oshiLog.expenses.append(expense)
+        }
+        didEditOshiLog()
+    }
+
+    @MainActor
+    func removeExpense(id: String) {
+        oshiLog.expenses.removeAll { $0.id == id }
+        didEditOshiLog()
+    }
+
+    @MainActor
+    func setOshiDates(_ dates: OshiDates, keyword: String) {
+        oshiLog.dates[keyword] = dates
+        didEditOshiLog()
+        Task { await EventReminderScheduler.shared.reschedule() }
+    }
+
+    @MainActor
+    private func didEditOshiLog() {
+        oshiLog = oshiLog.sanitized()
+        advanceScheduleRevision()
+        saveToFile(name: "oshi_log", value: oshiLog)
+    }
+
+    /// The next birthday of each followed oshi. Dates of a keyword the user
+    /// stopped following are kept, but no longer announced.
+    func birthdayEvents(now: Date = Date()) -> [ScheduleEvent] {
+        let today = OshiDay(now)
+        return terms.compactMap { term in
+            oshiLog.dates[term.keyword]?.nextBirthday(from: today).map {
+                ScheduleEvent.birthday(of: term.keyword, on: $0, language: I18nManager.shared.lang)
+            }
+        }
+    }
+
+    private static func oshiLogUITestFixture(keyword: String) -> (log: OshiLog, event: ScheduleEvent) {
+        let today = OshiDay(Date())
+        func day(_ offset: Int) -> OshiDay { OshiDay(Date().addingTimeInterval(TimeInterval(offset * 24 * 3600))) }
+        let log = OshiLog(
+            expenses: [
+                OshiExpense(id: "ui-ticket", keyword: keyword, amount: 9800, title: "Summer tour", category: .ticket, day: today),
+                OshiExpense(id: "ui-goods", keyword: "Second Oshi", amount: 3200, title: "Acrylic stand", category: .goods, place: "Tokyo Dome", day: today),
+            ],
+            dates: [keyword: OshiDates(since: day(-730), birthday: day(67))]
+        )
+        var event = ScheduleEvent(
+            id: "manual:ui-concert", keyword: keyword, title: "UITest Oshi tour final", kind: .live,
+            date: day(23).date(in: ScheduleEvent.japanCalendar), isAllDay: true, isManual: true
+        )
+        event.venue = "Pia Arena MM"
+        event.ticketStatus = .won
+        event.paymentDueDay = day(5)
+        return (log, event)
     }
 
     private static func scheduleUITestFixture(keyword: String) -> [ScheduleEvent] {
@@ -2112,7 +2176,8 @@ class LocalDB: ObservableObject {
             oshiAvatars: oshiAvatars,
             compositions: compositions,
             hiddenItems: Array(hiddenItems),
-            scheduleEvents: scheduleEvents
+            scheduleEvents: scheduleEvents,
+            oshiLog: oshiLog
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -2149,6 +2214,8 @@ class LocalDB: ObservableObject {
         let hiddenItems: [String]
         /// nil when the backup predates the schedule.
         let scheduleEvents: [ScheduleEvent]?
+        /// nil when the backup predates the log.
+        let oshiLog: OshiLog?
         let encodedFiles: [(String, Data)]
     }
 
@@ -2232,18 +2299,40 @@ class LocalDB: ObservableObject {
             scheduleEvents: backup.schedule_events.map {
                 ScheduleMerger.capped($0, limit: maximumScheduleEvents, now: Date())
             },
+            oshiLog: backup.oshi_log?.sanitized(),
             encodedFiles: encodedFiles
         )
     }
 
+    /// Returns true when something on this device was kept because the backup
+    /// comes from a build that doesn't know it. iCloud sync then still has to
+    /// upload the combined state.
     @MainActor
-    private func applyPreparedImport(_ prepared: PreparedBackupImport) throws {
+    private func applyPreparedImport(_ prepared: PreparedBackupImport) throws -> Bool {
         // A backup from a build without the schedule (an older device on the
         // same iCloud account) says nothing about it, so keep what is here.
         let importedKeywords = Set(prepared.terms.map(\.keyword))
-        let importedSchedule = prepared.scheduleEvents
+        var importedSchedule = prepared.scheduleEvents
             ?? scheduleEvents.filter { $0.isManual || importedKeywords.contains($0.keyword) }
-        let encodedFiles = try prepared.encodedFiles + [("schedule_events", JSONEncoder().encode(importedSchedule))]
+        var keptLocalData = prepared.scheduleEvents == nil && !importedSchedule.isEmpty
+        let importedLog = prepared.oshiLog ?? oshiLog
+        if prepared.oshiLog == nil {
+            keptLocalData = keptLocalData || importedLog != OshiLog()
+            // The same older build drops ticket details from the events it
+            // passes on, which would also cancel their payment reminders.
+            let local = Dictionary(
+                scheduleEvents.filter(\.hasPlanDetails).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }
+            )
+            for index in importedSchedule.indices where !importedSchedule[index].hasPlanDetails {
+                guard let source = local[importedSchedule[index].id] else { continue }
+                importedSchedule[index].copyPlanDetails(from: source)
+                keptLocalData = true
+            }
+        }
+        let encodedFiles = try prepared.encodedFiles + [
+            ("schedule_events", JSONEncoder().encode(importedSchedule)),
+            ("oshi_log", JSONEncoder().encode(importedLog))
+        ]
         // These tuples can't consume `ProfileDataFiles.all` directly (each name
         // is paired with a distinct encode), but a drift from it would fail the
         // restore-manifest check at import time — catch it here in dev instead.
@@ -2272,14 +2361,18 @@ class LocalDB: ObservableObject {
         compositions = prepared.compositions
         hiddenItems = Set(prepared.hiddenItems)
         scheduleEvents = importedSchedule
+        oshiLog = importedLog
         WidgetFeedCacheStore.prune(profileID: activeProfile.id, keepingTermIDs: Set(terms.map(\.id)))
         Task { await EventReminderScheduler.shared.reschedule() }
+        return keptLocalData
     }
 
+    /// See `applyPreparedImport` for the result.
     @MainActor
-    func importBackupData(_ data: Data) throws {
+    @discardableResult
+    func importBackupData(_ data: Data) throws -> Bool {
         flushPendingFeedItemsSave()
-        try applyPreparedImport(Self.prepareBackupImport(data))
+        return try applyPreparedImport(Self.prepareBackupImport(data))
     }
 
     /// Same as `importBackupData` but runs the decode/normalize/re-encode off
@@ -2287,12 +2380,13 @@ class LocalDB: ObservableObject {
     /// a 20 MB restore doesn't freeze the app. The final staged swap and
     /// `@Published` assignment still happen on the main actor.
     @MainActor
-    func importBackupDataOffMain(_ data: Data) async throws {
+    @discardableResult
+    func importBackupDataOffMain(_ data: Data) async throws -> Bool {
         flushPendingFeedItemsSave()
         let prepared = try await Task.detached(priority: .userInitiated) {
             try Self.prepareBackupImport(data)
         }.value
-        try applyPreparedImport(prepared)
+        return try applyPreparedImport(prepared)
     }
 
     /// See exportEncryptedBackupData — PBKDF2 runs detached to keep the
@@ -2513,6 +2607,12 @@ class LocalDB: ObservableObject {
             self.hiddenItems = []
             self.scheduleEvents = ProcessInfo.processInfo.arguments.contains("--uitesting-schedule")
                 ? Self.scheduleUITestFixture(keyword: term.keyword) : []
+            self.oshiLog = OshiLog()
+            if ProcessInfo.processInfo.arguments.contains("--uitesting-oshi-log") {
+                let fixture = Self.oshiLogUITestFixture(keyword: term.keyword)
+                self.oshiLog = fixture.log
+                self.scheduleEvents.append(fixture.event)
+            }
             // Settings persist in the retained profile's defaults, so a toggle a
             // previous UI test flipped would leak into the next launch.
             self.hidesOldDiscussionThreads = false

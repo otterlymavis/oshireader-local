@@ -319,6 +319,53 @@ final class OshiReaderUITests: XCTestCase {
         saveButton?.tap()
     }
 
+    func testOshiLogAddsSpendingAndShowsTicket() throws {
+        app.terminate()
+        app.launchArguments = ["--uitesting", "--uitesting-oshi-log"]
+        app.launch()
+        tapTab(index: 3, labels: ["My Oshi"])
+
+        XCTAssertTrue(app.buttons["oshi.datesButton.UITest Oshi"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        attachScreenshot("oshi")
+        // `isHittable` is true even behind the translucent tab bar.
+        XCTAssertLessThan(app.buttons["oshi.monthSpending.UITest Oshi"].frame.maxY, app.tabBars.firstMatch.frame.minY)
+        app.buttons["Log"].tap()
+        let total = app.staticTexts["oshiLog.total"]
+        XCTAssertTrue(total.waitForExistence(timeout: 3))
+        XCTAssertEqual(total.label, "¥13,000")
+        attachScreenshot("log")
+
+        app.buttons["oshi.addButton"].tap()
+        app.buttons["Log spending"].firstMatch.tap()
+        let amount = app.textFields["expenseEditor.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: 3))
+        amount.tap()
+        amount.typeText("1500")
+        attachScreenshot("expense")
+        app.buttons["expenseEditor.save"].tap()
+        XCTAssertTrue(app.staticTexts["¥14,500"].waitForExistence(timeout: 3))
+
+        app.buttons["Events"].tap()
+        let concert = app.buttons["oshiEvent.manual:ui-concert"]
+        XCTAssertTrue(concert.waitForExistence(timeout: 3))
+        XCTAssertTrue(concert.label.contains("23 days left"), concert.label)
+        attachScreenshot("events")
+        app.buttons["oshiEvent.menu.manual:ui-concert"].tap()
+        attachScreenshot("menu")
+        app.buttons["Edit"].firstMatch.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["scheduleEditor.title"].waitForExistence(timeout: 3))
+        app.swipeUp()
+        attachScreenshot("editor")
+    }
+
+    private func attachScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testSettingsPrivacyPolicyFlow() throws {
         tapTab(index: 4, labels: ["Settings"])
 
