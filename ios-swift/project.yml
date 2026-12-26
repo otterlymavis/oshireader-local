@@ -47,6 +47,9 @@ targets:
       - path: OshiReader/AppGroup.swift
       - path: OshiReader/ExtensionStrings.swift
       - path: OshiReader/WidgetSnapshot.swift
+      - path: OshiReader/ScheduleEvent.swift
+      - path: OshiReader/WidgetFeedLoader.swift
+      - path: OshiReader/RSSParser.swift
     settings:
       base:
         INFOPLIST_FILE: OshiReaderWidget/Info.plist

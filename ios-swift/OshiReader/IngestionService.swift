@@ -586,15 +586,15 @@ final class IngestionService {
             }
             // Natalie rejects the normal RSS browser agent with 405. Its TV RSS
             // URL is gone, so supplement the working music feed with site search.
-            add("natalie")     { await self.fetchDedicatedRSSSource(sourceID: "natalie", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["natalie"] ?? [], mediaOnly: mediaOnly, fallbackSite: "natalie.mu", rssHeaders: ["User-Agent": "curl/8.7.1"], supplementWithFallback: true) }
-            add("barks")       { await self.fetchDedicatedRSSSource(sourceID: "barks", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["barks"] ?? [], mediaOnly: mediaOnly, fallbackSite: "barks.jp") }
-            add("aera")        { await self.fetchDedicatedRSSSource(sourceID: "aera", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["aera"] ?? [], mediaOnly: mediaOnly, fallbackSite: "dot.asahi.com") }
-            add("hochi")       { await self.fetchDedicatedRSSSource(sourceID: "hochi", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["hochi"] ?? [], mediaOnly: mediaOnly, fallbackSite: "hochi.news") }
+            add("natalie")     { await self.fetchDedicatedRSSSource(sourceID: "natalie", keyword: $0, feedURLs: PublicRSSFeeds.urls["natalie"] ?? [], mediaOnly: mediaOnly, fallbackSite: "natalie.mu", rssHeaders: ["User-Agent": "curl/8.7.1"], supplementWithFallback: true) }
+            add("barks")       { await self.fetchDedicatedRSSSource(sourceID: "barks", keyword: $0, feedURLs: PublicRSSFeeds.urls["barks"] ?? [], mediaOnly: mediaOnly, fallbackSite: "barks.jp") }
+            add("aera")        { await self.fetchDedicatedRSSSource(sourceID: "aera", keyword: $0, feedURLs: PublicRSSFeeds.urls["aera"] ?? [], mediaOnly: mediaOnly, fallbackSite: "dot.asahi.com") }
+            add("hochi")       { await self.fetchDedicatedRSSSource(sourceID: "hochi", keyword: $0, feedURLs: PublicRSSFeeds.urls["hochi"] ?? [], mediaOnly: mediaOnly, fallbackSite: "hochi.news") }
             add("realsound")   { await self.fetchRealSound(keyword: $0, mediaOnly: mediaOnly) }
-            add("cinemacafe")  { await self.fetchDedicatedRSSSource(sourceID: "cinemacafe", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["cinemacafe"] ?? [], mediaOnly: mediaOnly, fallbackSite: "cinemacafe.net") }
-            add("billboardjapan") { await self.fetchDedicatedRSSSource(sourceID: "billboardjapan", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["billboardjapan"] ?? [], mediaOnly: mediaOnly, fallbackSite: "billboard-japan.com") }
-            add("soompi") { await self.fetchDedicatedRSSSource(sourceID: "soompi", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["soompi"] ?? [], mediaOnly: mediaOnly, fallbackSite: "soompi.com", locale: .englishUS) }
-            add("kpopofficial") { await self.fetchDedicatedRSSSource(sourceID: "kpopofficial", keyword: $0, feedURLs: Self.dedicatedRSSFeeds["kpopofficial"] ?? [], mediaOnly: mediaOnly, fallbackSite: "kpopofficial.com", locale: .englishUS, supplementStaleWithFallback: true) }
+            add("cinemacafe")  { await self.fetchDedicatedRSSSource(sourceID: "cinemacafe", keyword: $0, feedURLs: PublicRSSFeeds.urls["cinemacafe"] ?? [], mediaOnly: mediaOnly, fallbackSite: "cinemacafe.net") }
+            add("billboardjapan") { await self.fetchDedicatedRSSSource(sourceID: "billboardjapan", keyword: $0, feedURLs: PublicRSSFeeds.urls["billboardjapan"] ?? [], mediaOnly: mediaOnly, fallbackSite: "billboard-japan.com") }
+            add("soompi") { await self.fetchDedicatedRSSSource(sourceID: "soompi", keyword: $0, feedURLs: PublicRSSFeeds.urls["soompi"] ?? [], mediaOnly: mediaOnly, fallbackSite: "soompi.com", locale: .englishUS) }
+            add("kpopofficial") { await self.fetchDedicatedRSSSource(sourceID: "kpopofficial", keyword: $0, feedURLs: PublicRSSFeeds.urls["kpopofficial"] ?? [], mediaOnly: mediaOnly, fallbackSite: "kpopofficial.com", locale: .englishUS, supplementStaleWithFallback: true) }
             add("tver")        { await self.fetchTVer(keyword: $0) }
             add("youtube")     { await self.fetchYouTube(keyword: $0) }
             add("twitter")     { await self.fetchTwitter(keyword: $0, mediaOnly: mediaOnly) }
@@ -673,37 +673,21 @@ final class IngestionService {
         "https://www3.nhk.or.jp/rss/news/cat7.xml",
     ]
 
-    private static let dedicatedRSSFeeds: [String: [String]] = [
-        // Publisher feeds already used by the backend-free target remain
-        // primary; the shared Plus RSS-first routes below use the same URLs.
-        "aera": [
-            "https://dot.asahi.com/list/feed/rss4provider-all",
-        ],
-        "hochi": [
-            "https://hochi.news/rss/index.xml",
-        ],
-        "realsound": [
-            "https://realsound.jp/atom.xml",
-        ],
-        "cinemacafe": [
-            "https://www.cinemacafe.net/rss20/index.rdf",
-        ],
-        "billboardjapan": [
-            "https://www.billboard-japan.com/d_news/doc.xml",
-        ],
-        "soompi": [
-            "https://www.soompi.com/feed",
-        ],
-        "natalie": [
-            "https://natalie.mu/music/feed/news",
-        ],
-        "barks": [
-            "https://barks.jp/feed/",
-        ],
-        "kpopofficial": [
-            "https://kpopofficial.com/feed/",
-        ],
-    ]
+
+    private static let scheduleQueryCues = "(放送 OR 出演 OR 配信 OR 先行 OR 発売 OR ライブ OR チケット)"
+
+    /// Headlines that announce something with a date, for `ScheduleExtractor`.
+    /// Not merged into the feed. nil means the search itself failed.
+    func fetchScheduleItems(for term: WatchTerm) async -> [FeedItem]? {
+        let keyword = term.keyword.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !keyword.isEmpty,
+              let url = Self.googleNewsURL("\"\(keyword)\" \(Self.scheduleQueryCues)", recentDays: 60),
+              let entries = await fetchGoogleNewsEntries(url, locale: .japan) else { return nil }
+        return makeGoogleNewsItems(
+            entries: entries, keyword: keyword, platform: "news", mediaType: "article",
+            author: nil, limit: 100, titlePatterns: [], source: Self.unverifiedDateGoogleNewsSource
+        )
+    }
 
     private func fetchCuratedNews(keyword: String, mediaOnly: Bool) async -> [FeedItem] {
         if mediaOnly { return [] }
@@ -1084,7 +1068,7 @@ final class IngestionService {
         return await fetchDedicatedRSSSource(
             sourceID: "realsound",
             keyword: keyword,
-            feedURLs: Self.dedicatedRSSFeeds["realsound"] ?? [],
+            feedURLs: PublicRSSFeeds.urls["realsound"] ?? [],
             mediaOnly: false,
             fallbackSite: "realsound.jp"
         )

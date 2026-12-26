@@ -265,6 +265,35 @@ final class OshiReaderUITests: XCTestCase {
         wait(for: [expectation(for: backAtTop, evaluatedWith: nil)], timeout: 3)
     }
 
+    func testScheduleShowsTicketsAndAddsEvent() throws {
+        app.terminate()
+        app.launchArguments = ["--uitesting", "--uitesting-schedule"]
+        app.launch()
+
+        let scheduleMode = app.buttons["Schedule"]
+        XCTAssertTrue(scheduleMode.waitForExistence(timeout: 5))
+        scheduleMode.tap()
+        let show = app.buttons["schedule.row.ui-tv"]
+        let presale = app.buttons["schedule.row.ui-lottery"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(presale.exists)
+
+        app.buttons["Tickets"].tap()
+        XCTAssertTrue(show.waitForNonExistence(timeout: 3))
+        XCTAssertTrue(presale.exists)
+        app.buttons["schedule.addButton"].tap()
+
+        let title = app.descendants(matching: .any)["scheduleEditor.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 3))
+        title.tap()
+        title.typeText("My own concert")
+        app.buttons["scheduleEditor.save"].tap()
+
+        app.buttons["All"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["My own concert"].waitForExistence(timeout: 3)
+            || app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "My own concert")).firstMatch.exists)
+    }
+
     func testSearchFlow() throws {
         tapTab(index: 1, labels: ["Search"])
 

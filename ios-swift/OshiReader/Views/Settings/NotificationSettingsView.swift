@@ -52,6 +52,7 @@ struct NotificationSettingsView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var quietHoursSettings = QuietHoursSettings.current()
+    @State private var eventReminderMinutes = EventReminderSettings.current()
     @State private var autoRefreshMinutes = AutoRefreshSettings.current().intervalMinutes
     @State private var deliverySettings = NotificationDeliverySettings.current()
     @State private var currentBackgroundRefreshStatus = UIApplication.shared.backgroundRefreshStatus
@@ -140,6 +141,28 @@ struct NotificationSettingsView: View {
                     .foregroundColor(theme.colors.textMuted)
             }
 
+            Section {
+                Picker(selection: Binding(
+                    get: { eventReminderMinutes },
+                    set: {
+                        eventReminderMinutes = $0
+                        EventReminderSettings.save($0)
+                        Task { await EventReminderScheduler.shared.reschedule() }
+                    }
+                )) {
+                    ForEach(EventReminderSettings.allowedMinutes, id: \.self) { minutes in
+                        Text(eventReminderLabel(minutes)).tag(minutes)
+                    }
+                } label: {
+                    Label(i18n.t("eventReminders"), systemImage: "calendar.badge.clock")
+                }
+                .accessibilityIdentifier("settings.eventReminderPicker")
+
+                Text(i18n.t("eventRemindersFooter"))
+                    .font(.caption)
+                    .foregroundColor(theme.colors.textMuted)
+            }
+
             if #available(iOS 26.0, *) {
                 NotificationTranslationSection(theme: theme, i18n: i18n)
             }
@@ -147,7 +170,7 @@ struct NotificationSettingsView: View {
             Section {
                 Toggle(i18n.t("quietHoursToggle"), isOn: Binding(
                     get: { quietHoursSettings.enabled },
-                    set: { quietHoursSettings.enabled = $0; quietHoursSettings.save() }
+                    set: { quietHoursSettings.enabled = $0; saveQuietHours() }
                 ))
                 .tint(theme.colors.primary)
                 .accessibilityIdentifier("settings.quietHoursToggle")
@@ -155,13 +178,13 @@ struct NotificationSettingsView: View {
                 if quietHoursSettings.enabled {
                     DatePicker(i18n.t("quietHoursStart"), selection: Binding(
                         get: { Self.date(fromMinuteOfDay: quietHoursSettings.startMinuteOfDay) },
-                        set: { quietHoursSettings.startMinuteOfDay = Self.minuteOfDay(from: $0); quietHoursSettings.save() }
+                        set: { quietHoursSettings.startMinuteOfDay = Self.minuteOfDay(from: $0); saveQuietHours() }
                     ), displayedComponents: .hourAndMinute)
                     .accessibilityIdentifier("settings.quietHoursStartPicker")
 
                     DatePicker(i18n.t("quietHoursEnd"), selection: Binding(
                         get: { Self.date(fromMinuteOfDay: quietHoursSettings.endMinuteOfDay) },
-                        set: { quietHoursSettings.endMinuteOfDay = Self.minuteOfDay(from: $0); quietHoursSettings.save() }
+                        set: { quietHoursSettings.endMinuteOfDay = Self.minuteOfDay(from: $0); saveQuietHours() }
                     ), displayedComponents: .hourAndMinute)
                     .accessibilityIdentifier("settings.quietHoursEndPicker")
 
@@ -181,6 +204,7 @@ struct NotificationSettingsView: View {
             quietHoursSettings = QuietHoursSettings.current()
             autoRefreshMinutes = AutoRefreshSettings.current().intervalMinutes
             deliverySettings = NotificationDeliverySettings.current()
+            eventReminderMinutes = EventReminderSettings.current()
             Task { await notifications.refreshAuthorizationStatus() }
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -230,6 +254,19 @@ struct NotificationSettingsView: View {
         minutes == AutoRefreshSettings.off
             ? i18n.t("autoRefreshOff")
             : i18n.tFormat("autoRefreshMinutesFmt", minutes)
+    }
+
+    private func saveQuietHours() {
+        quietHoursSettings.save()
+        // A pending reminder's sound is fixed when it is scheduled.
+        Task { await EventReminderScheduler.shared.reschedule() }
+    }
+
+    private func eventReminderLabel(_ minutes: Int) -> String {
+        if minutes == EventReminderSettings.off { return i18n.t("autoRefreshOff") }
+        return minutes % 60 == 0
+            ? i18n.tFormat("eventReminderHoursFmt", minutes / 60)
+            : i18n.tFormat("eventReminderMinutesFmt", minutes)
     }
 
     private static func date(fromMinuteOfDay minutes: Int) -> Date {

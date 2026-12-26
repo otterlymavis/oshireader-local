@@ -12,14 +12,35 @@ struct AutoRefreshSettings: Equatable {
     var intervalMinutes: Int
 
     static let off = 0
+    /// New profiles refresh while open unless the user chooses another interval.
+    static let defaultIntervalMinutes = 5
     /// Offered in the Settings picker, in order. `off` first.
     static let allowedIntervalMinutes = [off, 5, 15, 30, 60]
 
+    private static let storageKey = "auto_refresh_interval_minutes"
+    static let defaultSeededKey = "auto_refresh.default_seeded"
+
     private static var key: String {
-        LocalProfileStore.defaultsKey("auto_refresh_interval_minutes")
+        LocalProfileStore.defaultsKey(storageKey)
+    }
+
+    /// Runs once per install. Unset used to mean off, so profiles that predate
+    /// the five-minute default are pinned to off instead of starting to
+    /// refresh without being asked.
+    static func seedExistingProfilesIfNeeded(profileIDs: [UUID], isFreshInstall: Bool, defaults: UserDefaults) {
+        guard !defaults.bool(forKey: defaultSeededKey) else { return }
+        defer { defaults.set(true, forKey: defaultSeededKey) }
+        guard !isFreshInstall else { return }
+        for id in profileIDs {
+            let key = LocalProfileStore.defaultsKey(storageKey, profileID: id)
+            if defaults.object(forKey: key) == nil { defaults.set(off, forKey: key) }
+        }
     }
 
     static func current(defaults: UserDefaults = .standard) -> AutoRefreshSettings {
+        guard defaults.object(forKey: key) != nil else {
+            return AutoRefreshSettings(intervalMinutes: defaultIntervalMinutes)
+        }
         let stored = defaults.object(forKey: key) as? Int
         let value = allowedIntervalMinutes.contains(stored ?? -1) ? (stored ?? off) : off
         return AutoRefreshSettings(intervalMinutes: value)

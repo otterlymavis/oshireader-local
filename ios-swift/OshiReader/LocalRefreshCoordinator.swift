@@ -308,6 +308,9 @@ final class LocalRefreshCoordinator: ObservableObject {
             return await activeTask.value
         }
 
+        // A background run imports after its fetch loop instead: nothing may
+        // run ahead of the loop or outside its budget.
+        if request != .background { LocalDB.shared.importWidgetFeedItems() }
         isRefreshing = true
         activeStartedAt = Date()
         if request != .background { beginBackgroundAssertion() }
@@ -637,6 +640,14 @@ final class LocalRefreshCoordinator: ObservableObject {
             RefreshDiagnostics.shared.flushPendingHealthRecords()
         }
 
+        if !Task.isCancelled, isCurrent(generation: generation, profileID: profileID) {
+            let importStartedAt = BackgroundRunTrace.startPhase("widget_import")
+            let imported = db.importWidgetFeedItems { items, _ in notificationBatch.capture(items) }
+            if imported > 0 { db.flushPendingFeedItemsSave() }
+            addedCount += imported
+            BackgroundRunTrace.record("widget_import", since: importStartedAt)
+        }
+
         let notificationItems = notificationBatch.survivingItems(in: db.feedItems)
         if !Task.isCancelled,
            isCurrent(generation: generation, profileID: profileID),
@@ -650,6 +661,14 @@ final class LocalRefreshCoordinator: ObservableObject {
             BackgroundRunTrace.record("notify", since: notifyStartedAt)
         }
         BackgroundRunTrace.count("notification_items", notificationItems.count)
+
+        // Local work only (no request), so a reminder can still be set for an
+        // announcement this run found.
+        if !Task.isCancelled, isCurrent(generation: generation, profileID: profileID) {
+            let scheduleStartedAt = BackgroundRunTrace.startPhase("schedule")
+            await db.updateSchedule()
+            BackgroundRunTrace.record("schedule", since: scheduleStartedAt)
+        }
 
         // The 5ch subject index is disposable cache maintenance, kept outside
         // source ingestion/status accounting. Background 5ch units search

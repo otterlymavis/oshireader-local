@@ -184,6 +184,10 @@ struct ContentView: View {
             Text(pendingShareFailureMessage)
         }
         .onOpenURL { url in
+            if url.scheme == "oshireader", url.host == "schedule" {
+                intentNavigation.pendingSchedule = true
+                return
+            }
             guard url.scheme == "oshireader", url.host == "article",
                   let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
             var userInfo: [String: String] = [:]
@@ -201,6 +205,9 @@ struct ContentView: View {
             if query != nil {
                 selectedTab = .search
             }
+        }
+        .onReceive(intentNavigation.$pendingSchedule) { isPending in
+            if isPending { selectedTab = .feed }
         }
         .sheet(item: $notificationNavigation.selectedItem) { item in
             NavigationStack {

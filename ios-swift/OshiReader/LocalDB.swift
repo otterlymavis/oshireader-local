@@ -88,7 +88,12 @@ enum ProfileDataFiles {
         "oshi_avatars",
         "oshi_compositions",
         "hidden_items",
+        "schedule_events",
     ]
+
+    /// Stores a restore staged by an older build won't list. Without this a
+    /// restore interrupted by an app update would be rejected on relaunch.
+    static let addedAfterFirstRelease: Set<String> = ["schedule_events"]
 }
 
 /// What `LocalDB.processPendingShares()` did with a drained batch, so the UI
@@ -157,8 +162,15 @@ class LocalDB: ObservableObject {
     @Published var oshiAvatars: [String: String] = [:]
     @Published var compositions: [String: [AvatarLayer]] = [:]
     @Published var hiddenItems: Set<String> = []
+    /// Includes rows the user removed (`isHidden`); views read `visibleScheduleEvents`.
+    @Published var scheduleEvents: [ScheduleEvent] = []
     @Published private(set) var contentCacheGeneration: Int = 0
     @Published private(set) var dataRevision: Int = 0
+    /// Schedule edits only. Kept apart from `dataRevision`, which guards
+    /// ingestion: a bell tap must not discard a refresh that is under way.
+    @Published private(set) var scheduleRevision: Int = 0
+    /// Everything iCloud sync has to notice.
+    var syncRevision: Int { dataRevision &+ scheduleRevision }
     
     private let queue = DispatchQueue(label: "com.otterlymavis.oshireader.db", qos: .userInitiated)
     private let pendingWritesLock = NSLock()
@@ -257,6 +269,9 @@ class LocalDB: ObservableObject {
         let subscribedPlatformsSnapshot = subscribedPlatforms
         let hidesOldDiscussionThreadsSnapshot = hidesOldDiscussionThreads
         let termOptions = termsSnapshot.map { WidgetTermOption(id: $0.id, keyword: $0.keyword) }
+        let refreshRequests = widgetFeedRequests()
+        let now = Date()
+        let upcomingEvents = Self.widgetEvents(from: visibleScheduleEvents, now: now)
         queue.async {
             var itemsByTermID: [String: [FeedItem]] = [:]
             for term in termsSnapshot {
@@ -272,12 +287,87 @@ class LocalDB: ObservableObject {
                     ).prefix(Self.widgetItemsPerTerm)
                 )
             }
-            let snapshot = WidgetSnapshot(terms: termOptions, itemsByTermID: itemsByTermID, updatedAt: Date())
+            let snapshot = WidgetSnapshot(terms: termOptions, itemsByTermID: itemsByTermID, updatedAt: Date(), refreshRequests: refreshRequests, events: upcomingEvents)
             WidgetSnapshotStore.write(snapshot)
             DispatchQueue.main.async {
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
+    }
+
+    /// The soonest events overall, plus the soonest of each keyword: a widget
+    /// set to a quiet keyword must not look empty because others are busy.
+    static func widgetEvents(from sorted: [ScheduleEvent], now: Date) -> [ScheduleEvent] {
+        var countByKeyword: [String: Int] = [:]
+        var result: [ScheduleEvent] = []
+        for event in sorted where event.isUpcoming(at: now) {
+            let count = countByKeyword[event.keyword, default: 0]
+            guard result.count < widgetScheduleEvents || count < widgetScheduleEventsPerKeyword else { continue }
+            countByKeyword[event.keyword] = count + 1
+            result.append(event)
+        }
+        return result
+    }
+
+    func widgetFeedRequests() -> [WidgetFeedRequest] {
+        // Each request carries only its own keyword's hidden keys
+        // ("<item id>::<keyword>"): a full copy per keyword grew the snapshot
+        // past what the extension can load, and one hide anywhere
+        // invalidated every keyword's cache.
+        let keywords = Set(terms.map(\.keyword))
+        var hiddenByKeyword: [String: Set<String>] = [:]
+        for key in hiddenItems {
+            var rest = Substring(key)
+            while let separator = rest.range(of: "::") {
+                rest = rest[separator.upperBound...]
+                let keyword = String(rest)
+                if keywords.contains(keyword) { hiddenByKeyword[keyword, default: []].insert(key) }
+            }
+        }
+        return terms.filter(\.is_active).map { term in
+            WidgetFeedRequest(
+                profileID: activeProfile.id,
+                term: term,
+                platforms: Array(IngestionService.effectivePlatforms(
+                    for: term, available: Set(subscribedPlatforms)
+                )).sorted(),
+                hiddenItemKeys: hiddenByKeyword[term.keyword] ?? []
+            )
+        }
+    }
+
+    /// The extension owns its cache; the host remains the sole writer of the
+    /// app feed. Match the complete current request before importing so a
+    /// profile switch, removed term or changed source choice rejects old work.
+    @MainActor
+    @discardableResult
+    func importWidgetFeedItems(
+        directory: URL? = nil,
+        notificationHandler: (([FeedItem], [WatchTerm]) -> Void)? = nil
+    ) -> Int {
+        let items = widgetFeedRequests().flatMap { request in
+            WidgetFeedCacheStore.read(for: request, directory: directory)?.items ?? []
+        }
+        let existingByKey = Dictionary(feedItems.map {
+            ("\($0.id)::\($0.watch_term_keyword)", $0)
+        }, uniquingKeysWith: { first, _ in first })
+        let changedItems = items.filter { item in
+            guard let existing = existingByKey["\(item.id)::\(item.watch_term_keyword)"] else { return true }
+            // A retained widget cache must never replay over newer metadata
+            // obtained by a later full host refresh.
+            return (parseISO8601Date(item.fetched_at) ?? .distantPast) >
+                (parseISO8601Date(existing.fetched_at) ?? .distantPast)
+        }
+        // The cache keeps posts the feed cap has already dropped. Without
+        // `preservesAddedItems: false` they would return as "new" on every
+        // import and push newer posts out of a full feed.
+        let addedCount = changedItems.isEmpty ? 0 : mergeItemsBatchedResult(
+            newItemsBatches: [changedItems],
+            preservesAddedItems: false,
+            notificationHandler: notificationHandler
+        ).addedCount
+        writeWidgetSnapshotNow()
+        return addedCount
     }
     
     // MARK: - File Paths
@@ -301,6 +391,7 @@ class LocalDB: ObservableObject {
         ThemeManager.shared.configure(profileID: profileID)
         AppearanceManager.shared.configure(profileID: profileID)
         I18nManager.shared.configure(profileID: profileID)
+        Task { await EventReminderScheduler.shared.reschedule() }
     }
 
     @MainActor
@@ -324,6 +415,7 @@ class LocalDB: ObservableObject {
             clearNotificationsForProfile(id)
         }
         try profileStore.deleteProfile(id: id)
+        WidgetFeedCacheStore.prune(profileID: id, keepingTermIDs: [])
     }
 
     @MainActor
@@ -340,7 +432,7 @@ class LocalDB: ObservableObject {
     
     // MARK: - Load and Save Helpers
     private func loadAll() {
-        // The 9 reads below are independent files with no shared mutable
+        // The reads below are independent files with no shared mutable
         // state (the JSONDecoder instance they share is never reconfigured
         // per-call, so concurrent `decode` calls on it are safe). Loading
         // them in parallel instead of one after another cuts the time this
@@ -367,6 +459,7 @@ class LocalDB: ObservableObject {
         var loadedOshiAvatars: [String: String] = [:]
         var loadedCompositions: [String: [AvatarLayer]] = [:]
         var hiddenArray: [String] = []
+        var loadedScheduleEvents: [ScheduleEvent] = []
 
         loadConcurrently { loadedTerms = self.loadArrayFromFile(name: "terms") }
         loadConcurrently { loadedFeedItems = self.loadArrayFromFile(name: "feed_items") }
@@ -383,6 +476,7 @@ class LocalDB: ObservableObject {
         }
         loadConcurrently { loadedOshiAvatars = self.loadFromFile(name: "oshi_avatars", defaultValue: [:]) }
         loadConcurrently { loadedCompositions = self.loadFromFile(name: "oshi_compositions", defaultValue: [:]) }
+        loadConcurrently { loadedScheduleEvents = self.loadArrayFromFile(name: "schedule_events") }
         loadConcurrently { hiddenArray = self.loadFromFile(name: "hidden_items", defaultValue: []) }
         group.wait()
 
@@ -422,6 +516,7 @@ class LocalDB: ObservableObject {
                 UserDefaults.standard.removeObject(forKey: profileKey("sources_order"))
             }
         }
+        self.scheduleEvents = loadedScheduleEvents
         self.oshiAvatars = loadedOshiAvatars
         self.compositions = loadedCompositions
         let normalizedHiddenArray = hiddenArray.compactMap {
@@ -437,6 +532,7 @@ class LocalDB: ObservableObject {
         contentCacheGenerationValue = UserDefaults.standard.integer(forKey: profileKey("content_cache_generation"))
         contentCacheGeneration = contentCacheGenerationValue
         dataRevision = UserDefaults.standard.integer(forKey: profileKey("local_data_revision"))
+        scheduleRevision = UserDefaults.standard.integer(forKey: profileKey("schedule_revision"))
         hidesOldDiscussionThreads = UserDefaults.standard.bool(forKey: profileKey(Self.hideOldDiscussionThreadsKey))
         if normalizedLoadedFeedItems {
             saveToFile(name: "feed_items", value: self.feedItems)
@@ -543,6 +639,9 @@ class LocalDB: ObservableObject {
         flushPendingFeedItemsSave()
         flushPendingHiddenItemsSave()
         flushPendingTermsSave()
+        // Publish before suspension rather than relying on the main-queue
+        // debounce, which may not get another turn after backgrounding.
+        writeWidgetSnapshotNow()
         queue.sync {}
     }
 
@@ -636,7 +735,7 @@ class LocalDB: ObservableObject {
         let manifestURL = docsDirectory.appendingPathComponent("restore_manifest.json")
         guard FileManager.default.fileExists(atPath: manifestURL.path) else { return }
         let manifest = try JSONDecoder().decode(LocalRestoreManifest.self, from: Data(contentsOf: manifestURL))
-        guard Set(manifest.files) == Set(ProfileDataFiles.all),
+        guard Set(manifest.files).union(ProfileDataFiles.addedAfterFirstRelease) == Set(ProfileDataFiles.all),
               manifest.stagingDirectory.hasPrefix(".oshireader-restore-"),
               !manifest.stagingDirectory.contains("/") else {
             throw NSError(domain: "OshiReaderBackup", code: 6, userInfo: [NSLocalizedDescriptionKey: "Invalid restore manifest"])
@@ -742,7 +841,11 @@ class LocalDB: ObservableObject {
                     }
                 }
                 if let aliases = aliases { term.aliases = aliases }
+                let changesReminders = term.notify_on_new != self.terms[idx].notify_on_new
                 self.terms[idx] = term
+                if changesReminders {
+                    Task { @MainActor in await EventReminderScheduler.shared.reschedule() }
+                }
                 self.saveTermsSoon()
             }
         }
@@ -761,11 +864,18 @@ class LocalDB: ObservableObject {
                 Task { @MainActor in
                     RecentTermUsageStore.shared.remove(termID: id)
                     await NotificationManager.shared.clearNotification(forTermID: id)
+                    await EventReminderScheduler.shared.reschedule()
                 }
                 self.saveTermsSoon()
                 
                 // Also clean up items containing that watch term keyword
                 self.feedItems.removeAll(where: { $0.watch_term_keyword == keyword })
+                // What the user typed in is theirs, not the keyword's.
+                if self.scheduleEvents.contains(where: { $0.keyword == keyword && !$0.isManual }) {
+                    self.scheduleEvents.removeAll { $0.keyword == keyword && !$0.isManual }
+                    self.saveScheduleEvents()
+                }
+                WidgetFeedCacheStore.prune(profileID: self.activeProfile.id, keepingTermIDs: Set(self.terms.map(\.id)))
                 let hiddenSuffix = "::\(keyword)"
                 let remainingHiddenSuffixes = Set(self.terms.map { "::\($0.keyword)" })
                 self.hiddenItems = self.hiddenItems.filter { hiddenKey in
@@ -834,6 +944,7 @@ class LocalDB: ObservableObject {
     func mergeItemsBatchedResult(
         newItemsBatches: [[FeedItem]],
         sourceRevision: Int? = nil,
+        preservesAddedItems: Bool = true,
         notificationHandler: (([FeedItem], [WatchTerm]) -> Void)? = nil
     ) -> FeedMergeResult {
         guard sourceRevision == nil || sourceRevision == dataRevision else {
@@ -942,7 +1053,7 @@ class LocalDB: ObservableObject {
                 return lhs.0.url < rhs.0.url
             }
             .map(\.0)
-        let preserveAddedItems = !self.feedItems.isEmpty
+        let preserveAddedItems = preservesAddedItems && !self.feedItems.isEmpty
         let preservedKeys = preserveAddedItems ? Set(addedKeys) : []
         let finalItems = Self.cappedFeedItems(
             sorted,
@@ -1775,6 +1886,9 @@ class LocalDB: ObservableObject {
         oshiAvatars = [:]
         compositions = [:]
         hiddenItems = []
+        scheduleEvents = []
+        UserDefaults.standard.removeObject(forKey: profileKey(Self.scheduleDiscoveryKey))
+        WidgetFeedCacheStore.prune(profileID: activeProfile.id, keepingTermIDs: [])
 
         for name in fileNames {
             let url = fileURL(for: name)
@@ -1796,6 +1910,154 @@ class LocalDB: ObservableObject {
         saveToFile(name: "subscribed_platforms", value: subscribedPlatforms)
     }
     
+    // MARK: - Schedule
+
+    static let maximumScheduleEvents = 500
+    private static let widgetScheduleEvents = 80
+    private static let widgetScheduleEventsPerKeyword = 10
+    private static let scheduleDiscoveryKey = "schedule_discovery_at"
+    private static let scheduleDiscoveryInterval: TimeInterval = 3 * 3600
+
+    var visibleScheduleEvents: [ScheduleEvent] {
+        scheduleEvents.filter { !$0.isHidden }.sorted(by: ScheduleEvent.precedes)
+    }
+
+    private func saveScheduleEvents() {
+        saveToFile(name: "schedule_events", value: scheduleEvents)
+    }
+
+    /// Reads new dates out of the feed (plus `extraItems`), off the main
+    /// actor, and re-plans reminders. Entries outlive the post they came
+    /// from: the 600-item feed cap would otherwise drop a concert months out.
+    /// Doesn't advance `dataRevision` — that would invalidate the background
+    /// checkpoint and re-upload to iCloud on every refresh.
+    @MainActor
+    func updateSchedule(extraItems: [FeedItem] = [], now: Date = Date()) async {
+        let profileID = activeProfile.id
+        let aliases = Dictionary(terms.map { ($0.keyword, $0.aliases) }, uniquingKeysWith: { first, _ in first })
+        let hidden = hiddenItems
+        // Forum threads speculate about dates; only take them from publishers.
+        let forums = PlatformRegistry.dateCutoffExemptPlatformIDs
+        let items = feedItems + extraItems
+        let found = await Task.detached(priority: .utility) {
+            items.filter {
+                aliases[$0.watch_term_keyword] != nil
+                    && !hidden.contains(Self.feedItemKey($0))
+                    && !forums.contains(PlatformRegistry.normalizeID($0.platform))
+            }.flatMap { ScheduleExtractor.events(from: $0, aliases: aliases[$0.watch_term_keyword] ?? [], now: now) }
+        }.value
+        guard activeProfile.id == profileID else { return }
+
+        // Terms may have changed while the scan ran.
+        let keywords = Set(terms.map(\.keyword))
+        var merged = scheduleEvents.filter {
+            $0.isManual || max($0.date, $0.endDate ?? .distantPast) > now.addingTimeInterval(-2 * 24 * 3600)
+        }
+        // Capped after merging, so distant rows can't block a nearer one; the
+        // looser bound here only limits the work.
+        for event in found where keywords.contains(event.keyword) && merged.count < Self.maximumScheduleEvents * 2 {
+            merged = ScheduleMerger.adding(event, to: merged)
+        }
+        merged = ScheduleMerger.capped(merged, limit: Self.maximumScheduleEvents, now: now)
+        if merged != scheduleEvents {
+            scheduleEvents = merged
+            saveScheduleEvents()
+        }
+        await EventReminderScheduler.shared.reschedule()
+    }
+
+    /// Asks the news index for dated announcements per keyword, then updates
+    /// the schedule. Runs at most every 3 hours unless `force`d by a pull to
+    /// refresh on the schedule itself.
+    @MainActor
+    func discoverSchedule(force: Bool, now: Date = Date()) async {
+        let key = profileKey(Self.scheduleDiscoveryKey)
+        let last = UserDefaults.standard.object(forKey: key) as? Date ?? .distantPast
+        guard force || now.timeIntervalSince(last) >= Self.scheduleDiscoveryInterval else {
+            await updateSchedule(now: now)
+            return
+        }
+        let profileID = activeProfile.id
+        let available = Set(subscribedPlatforms)
+        let searchable = terms.filter {
+            $0.is_active && $0.collection_mode != WatchTerm.mediaOnlyCollectionMode
+                && IngestionService.effectivePlatforms(for: $0, available: available).contains("news")
+        }
+        let results = await withTaskGroup(of: [FeedItem]?.self) { group in
+            for term in searchable {
+                group.addTask { await IngestionService.shared.fetchScheduleItems(for: term) }
+            }
+            var all: [[FeedItem]?] = []
+            for await items in group { all.append(items) }
+            return all
+        }
+        guard activeProfile.id == profileID else { return }
+        // Offline must not use up the three-hour slot.
+        if results.contains(where: { $0 != nil }) { UserDefaults.standard.set(now, forKey: key) }
+        await updateSchedule(extraItems: results.compactMap { $0 }.flatMap { $0 }, now: now)
+    }
+
+    /// Saves an entry from the editor. Editing one that was found
+    /// automatically hides the original and keeps a copy of the user's, so
+    /// the next scan neither overwrites nor duplicates it.
+    @MainActor
+    func saveScheduleEvent(_ event: ScheduleEvent) {
+        if event.isManual, let index = scheduleEvents.firstIndex(where: { $0.id == event.id }) {
+            scheduleEvents[index] = event
+        } else {
+            if let index = scheduleEvents.firstIndex(where: { $0.id == event.id }) { scheduleEvents[index].isHidden = true }
+            var copy = ScheduleEvent(
+                id: "manual:\(UUID().uuidString)", keyword: event.keyword, title: event.title, kind: event.kind,
+                date: event.date, endDate: event.endDate, opensAt: event.opensAt,
+                isAllDay: event.isAllDay, isDeadline: event.isDeadline, url: event.url,
+                platform: event.platform, thumbnailURL: event.thumbnailURL
+            )
+            copy.isManual = true
+            copy.reminder = event.reminder
+            scheduleEvents.append(copy)
+        }
+        didEditSchedule()
+    }
+
+    @MainActor
+    func removeScheduleEvent(id: String) {
+        guard let index = scheduleEvents.firstIndex(where: { $0.id == id }) else { return }
+        if scheduleEvents[index].isManual {
+            scheduleEvents.remove(at: index)
+        } else {
+            scheduleEvents[index].isHidden = true
+        }
+        didEditSchedule()
+    }
+
+    @MainActor
+    func setScheduleReminder(id: String, isOn: Bool) {
+        guard let index = scheduleEvents.firstIndex(where: { $0.id == id }) else { return }
+        scheduleEvents[index].reminder = isOn
+        didEditSchedule()
+    }
+
+    @MainActor
+    private func didEditSchedule() {
+        scheduleEvents = ScheduleMerger.capped(scheduleEvents, limit: Self.maximumScheduleEvents, now: Date())
+        scheduleRevision &+= 1
+        UserDefaults.standard.set(scheduleRevision, forKey: profileKey("schedule_revision"))
+        saveScheduleEvents()
+        Task { await EventReminderScheduler.shared.reschedule() }
+    }
+
+    private static func scheduleUITestFixture(keyword: String) -> [ScheduleEvent] {
+        let calendar = ScheduleEvent.japanCalendar
+        let today = calendar.startOfDay(for: Date())
+        func day(_ offset: Int, _ hour: Int = 0) -> Date { today.addingTimeInterval(TimeInterval(offset * 24 + hour) * 3600) }
+        let link = "https://example.com/oshireader-ui-test"
+        return [
+            ScheduleEvent(id: "ui-tv", keyword: keyword, title: "UITest Oshi music special", kind: .tv, date: day(1, 19), isAllDay: false, url: link, platform: "news"),
+            ScheduleEvent(id: "ui-lottery", keyword: keyword, title: "UITest Oshi fan club presale", kind: .ticketLottery, date: day(2, 23), opensAt: day(-3, 12), isAllDay: false, isDeadline: true, url: link, platform: "news"),
+            ScheduleEvent(id: "ui-release", keyword: keyword, title: "UITest Oshi new single", kind: .release, date: day(5), isAllDay: true, url: link, platform: "news"),
+        ]
+    }
+
     // MARK: - Wallpaper & Custom Order (UserDefaults)
     func setWallpaper(url: String?) {
         runOnMain {
@@ -1849,7 +2111,8 @@ class LocalDB: ObservableObject {
             sourcesOrder: sourcesOrder,
             oshiAvatars: oshiAvatars,
             compositions: compositions,
-            hiddenItems: Array(hiddenItems)
+            hiddenItems: Array(hiddenItems),
+            scheduleEvents: scheduleEvents
         )
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -1884,6 +2147,8 @@ class LocalDB: ObservableObject {
         let oshiAvatars: [String: String]
         let compositions: [String: [AvatarLayer]]
         let hiddenItems: [String]
+        /// nil when the backup predates the schedule.
+        let scheduleEvents: [ScheduleEvent]?
         let encodedFiles: [(String, Data)]
     }
 
@@ -1951,11 +2216,6 @@ class LocalDB: ObservableObject {
             ("oshi_compositions", encoder.encode(backup.compositions)),
             ("hidden_items", encoder.encode(normalizedHiddenItems))
         ]
-        // These tuples can't consume `ProfileDataFiles.all` directly (each name
-        // is paired with a distinct encode), but a drift from it would fail the
-        // restore-manifest check at import time — catch it here in dev instead.
-        assert(encodedFiles.map(\.0) == ProfileDataFiles.all,
-               "backup-import store list drifted from ProfileDataFiles.all")
 
         return PreparedBackupImport(
             terms: normalizedTerms,
@@ -1969,14 +2229,28 @@ class LocalDB: ObservableObject {
             oshiAvatars: backup.oshi_avatars,
             compositions: backup.compositions,
             hiddenItems: normalizedHiddenItems,
+            scheduleEvents: backup.schedule_events.map {
+                ScheduleMerger.capped($0, limit: maximumScheduleEvents, now: Date())
+            },
             encodedFiles: encodedFiles
         )
     }
 
     @MainActor
     private func applyPreparedImport(_ prepared: PreparedBackupImport) throws {
+        // A backup from a build without the schedule (an older device on the
+        // same iCloud account) says nothing about it, so keep what is here.
+        let importedKeywords = Set(prepared.terms.map(\.keyword))
+        let importedSchedule = prepared.scheduleEvents
+            ?? scheduleEvents.filter { $0.isManual || importedKeywords.contains($0.keyword) }
+        let encodedFiles = try prepared.encodedFiles + [("schedule_events", JSONEncoder().encode(importedSchedule))]
+        // These tuples can't consume `ProfileDataFiles.all` directly (each name
+        // is paired with a distinct encode), but a drift from it would fail the
+        // restore-manifest check at import time — catch it here in dev instead.
+        assert(encodedFiles.map(\.0) == ProfileDataFiles.all,
+               "backup-import store list drifted from ProfileDataFiles.all")
         try saveEncodedFilesSynchronously(
-            prepared.encodedFiles,
+            encodedFiles,
             wallpaper: prepared.wallpaper,
             sourcesOrder: prepared.sourcesOrder
         )
@@ -1997,6 +2271,9 @@ class LocalDB: ObservableObject {
         oshiAvatars = prepared.oshiAvatars
         compositions = prepared.compositions
         hiddenItems = Set(prepared.hiddenItems)
+        scheduleEvents = importedSchedule
+        WidgetFeedCacheStore.prune(profileID: activeProfile.id, keepingTermIDs: Set(terms.map(\.id)))
+        Task { await EventReminderScheduler.shared.reschedule() }
     }
 
     @MainActor
@@ -2234,6 +2511,8 @@ class LocalDB: ObservableObject {
             self.oshiAvatars = [:]
             self.compositions = [term.keyword: [layer]]
             self.hiddenItems = []
+            self.scheduleEvents = ProcessInfo.processInfo.arguments.contains("--uitesting-schedule")
+                ? Self.scheduleUITestFixture(keyword: term.keyword) : []
             // Settings persist in the retained profile's defaults, so a toggle a
             // previous UI test flipped would leak into the next launch.
             self.hidesOldDiscussionThreads = false

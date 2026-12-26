@@ -19,6 +19,15 @@ enum ExtensionStrings {
             "zh-TW": "沒有最近的項目",
             "zh-CN": "没有最近的项目"
         ],
+        "widgetScheduleName": ["en": "Schedule", "ja": "スケジュール", "zh-TW": "行程", "zh-CN": "日程"],
+        "widgetScheduleDescription": [
+            "en": "Upcoming shows, streams and ticket dates.",
+            "ja": "出演・配信・チケットの予定を表示します。",
+            "zh-TW": "顯示即將到來的演出、直播與售票日期。",
+            "zh-CN": "显示即将到来的演出、直播和售票日期。"
+        ],
+        "widgetNoEvents": ["en": "Nothing coming up", "ja": "予定はありません", "zh-TW": "沒有即將到來的行程", "zh-CN": "没有即将到来的日程"],
+        "widgetAll": ["en": "All", "ja": "すべて", "zh-TW": "全部", "zh-CN": "全部"],
         "shareConfirmTitle": [
             "en": "Add this page to OshiReader?",
             "ja": "このページをOshiReaderに追加しますか？",

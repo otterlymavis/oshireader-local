@@ -20,18 +20,37 @@ struct OshiReaderWidgetProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectWatchTermIntent, in context: Context) async -> Timeline<OshiReaderWidgetEntry> {
-        // The host app pushes a fresh snapshot + WidgetCenter.reloadAllTimelines()
-        // on every feed change, so this fallback window only matters if the
-        // app hasn't been opened in a while.
-        let nextRefresh = Date().addingTimeInterval(4 * 60 * 60)
+        // A widget timeline runs in its own extension process. Fetch a small
+        // public-feed batch here even when the containing app is suspended.
+        if !context.isPreview,
+           let termID = configuration.term?.id,
+           let request = WidgetSnapshotStore.read()?.refreshRequests?.first(where: { $0.term.id == termID }) {
+            let cached = WidgetFeedCacheStore.read(for: request)
+            if cached == nil || Date().timeIntervalSince(cached!.refreshedAt) >= 15 * 60 {
+                if let fetched = await WidgetFeedLoader.fetch(request),
+                   !Task.isCancelled,
+                   WidgetSnapshotStore.read()?.refreshRequests?.contains(request) == true {
+                    // Recheck the snapshot after networking so edits made in
+                    // the app during the fetch cannot publish stale results.
+                    WidgetFeedCacheStore.write(WidgetFeedCache(request: request, items: fetched, refreshedAt: Date()))
+                }
+            }
+        }
+        // This is a requested opportunity, not a guaranteed polling interval.
+        let nextRefresh = Date().addingTimeInterval(30 * 60)
         return Timeline(entries: [entry(for: configuration)], policy: .after(nextRefresh))
     }
 
     private func entry(for configuration: SelectWatchTermIntent) -> OshiReaderWidgetEntry {
-        guard let term = configuration.term else {
+        guard let configuredTerm = configuration.term,
+              let snapshot = WidgetSnapshotStore.read(),
+              let term = snapshot.terms.first(where: { $0.id == configuredTerm.id }) else {
             return OshiReaderWidgetEntry(date: Date(), termKeyword: nil, items: [])
         }
-        let items = WidgetSnapshotStore.read()?.itemsByTermID[term.id] ?? []
+        let savedItems = snapshot.itemsByTermID[term.id] ?? []
+        let cachedItems = snapshot.refreshRequests?.first(where: { $0.term.id == term.id })
+            .flatMap { WidgetFeedCacheStore.read(for: $0)?.items } ?? []
+        let items = WidgetFeedCache.mergedItems(savedItems, cachedItems)
         return OshiReaderWidgetEntry(date: Date(), termKeyword: term.keyword, items: items)
     }
 }

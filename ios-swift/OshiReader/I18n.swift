@@ -33,6 +33,132 @@ class I18nManager: ObservableObject {
     }
     
     private let translations: [String: [String: String]] = [
+        "feedMode": [
+            "en": "View",
+            "ja": "表示",
+            "zh-TW": "檢視",
+            "zh-CN": "视图"
+        ],
+        "feedModeNews": [
+            "en": "News",
+            "ja": "ニュース",
+            "zh-TW": "新聞",
+            "zh-CN": "新闻"
+        ],
+        "feedModeSchedule": [
+            "en": "Schedule",
+            "ja": "スケジュール",
+            "zh-TW": "行程",
+            "zh-CN": "日程"
+        ],
+        "scheduleScope": [
+            "en": "Show",
+            "ja": "表示内容",
+            "zh-TW": "顯示",
+            "zh-CN": "显示"
+        ],
+        "scheduleTickets": [
+            "en": "Tickets",
+            "ja": "チケット",
+            "zh-TW": "票務",
+            "zh-CN": "票务"
+        ],
+        "scheduleEmpty": [
+            "en": "Nothing coming up yet",
+            "ja": "予定はまだありません",
+            "zh-TW": "目前沒有行程",
+            "zh-CN": "目前没有日程"
+        ],
+        "scheduleEmptyBody": [
+            "en": "Shows, streams, releases and ticket dates found in your news appear here. Tap + to add your own.",
+            "ja": "ニュースから見つかった出演・配信・発売・チケットの日程がここに表示されます。＋で自分の予定も追加できます。",
+            "zh-TW": "從新聞中找到的演出、直播、發行與售票日期會顯示在這裡。點一下 + 可自行新增。",
+            "zh-CN": "从新闻中找到的演出、直播、发行和售票日期会显示在这里。点按 + 可自行添加。"
+        ],
+        "scheduleFooter": [
+            "en": "Dates are read automatically from posts and can be wrong. Check the original before you go or buy.",
+            "ja": "日程は投稿から自動で読み取っているため、誤りがある場合があります。お出かけや購入の前に元の記事をご確認ください。",
+            "zh-TW": "日期由系統自動從貼文讀取，可能有誤。出發或購票前請先確認原文。",
+            "zh-CN": "日期由系统自动从帖子中读取，可能有误。出发或购票前请先确认原文。"
+        ],
+        "scheduleAdd": [
+            "en": "Add event",
+            "ja": "予定を追加",
+            "zh-TW": "新增行程",
+            "zh-CN": "添加日程"
+        ],
+        "scheduleTitleField": [
+            "en": "Title",
+            "ja": "タイトル",
+            "zh-TW": "標題",
+            "zh-CN": "标题"
+        ],
+        "scheduleKind": [
+            "en": "Type",
+            "ja": "種類",
+            "zh-TW": "類型",
+            "zh-CN": "类型"
+        ],
+        "scheduleAllDay": [
+            "en": "All day",
+            "ja": "終日",
+            "zh-TW": "整天",
+            "zh-CN": "全天"
+        ],
+        "scheduleDate": [
+            "en": "Date",
+            "ja": "日時",
+            "zh-TW": "日期",
+            "zh-CN": "日期"
+        ],
+        "scheduleIsDeadline": [
+            "en": "This is a deadline",
+            "ja": "締切として扱う",
+            "zh-TW": "這是截止時間",
+            "zh-CN": "这是截止时间"
+        ],
+        "scheduleLink": [
+            "en": "Link (optional)",
+            "ja": "リンク（任意）",
+            "zh-TW": "連結（選填）",
+            "zh-CN": "链接（选填）"
+        ],
+        "scheduleReminderOn": [
+            "en": "Remind me",
+            "ja": "リマインドする",
+            "zh-TW": "提醒我",
+            "zh-CN": "提醒我"
+        ],
+        "scheduleReminderOff": [
+            "en": "Turn off reminder",
+            "ja": "リマインドをオフ",
+            "zh-TW": "關閉提醒",
+            "zh-CN": "关闭提醒"
+        ],
+        "eventReminders": [
+            "en": "Event reminders",
+            "ja": "予定のリマインド",
+            "zh-TW": "行程提醒",
+            "zh-CN": "日程提醒"
+        ],
+        "eventReminderMinutesFmt": [
+            "en": "%d min before",
+            "ja": "%d分前",
+            "zh-TW": "%d 分鐘前",
+            "zh-CN": "%d 分钟前"
+        ],
+        "eventReminderHoursFmt": [
+            "en": "%d hr before",
+            "ja": "%d時間前",
+            "zh-TW": "%d 小時前",
+            "zh-CN": "%d 小时前"
+        ],
+        "eventRemindersFooter": [
+            "en": "Applies to events you add and to keywords with alerts on; use the bell on an event to change just that one. Deadlines also remind you a day ahead. During quiet hours, reminders arrive without sound.",
+            "ja": "自分で追加した予定と、通知をオンにしたキーワードの予定が対象です。予定ごとの変更はベルから行えます。締切は前日にもお知らせします。サイレント時間中は音を鳴らさずに届きます。",
+            "zh-TW": "適用於您新增的行程，以及已開啟通知的關鍵字；可用行程上的鈴鐺個別調整。截止時間會在前一天另外提醒。勿擾時段內的提醒不會發出聲音。",
+            "zh-CN": "适用于您添加的日程，以及已开启通知的关键词；可用日程上的铃铛单独调整。截止时间会在前一天另外提醒。免打扰时段内的提醒不会发出声音。"
+        ],
         "dateAdded": [
             "en": "Added",
             "ja": "追加日",

@@ -44,6 +44,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         ) { _ in
             Task { @MainActor in
                 await NotificationManager.shared.handleAppBecameActive()
+                LocalDB.shared.importWidgetFeedItems()
+                await LocalDB.shared.updateSchedule()
                 await NotificationManager.shared.refreshAuthorizationStatus()
             }
         }
@@ -99,6 +101,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     ) {
         Task { @MainActor in
             let userInfo = response.notification.request.content.userInfo
+            if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+               response.notification.request.identifier.hasPrefix(EventReminderScheduler.identifierPrefix),
+               userInfo["url"] == nil {
+                AppIntentNavigationManager.shared.pendingSchedule = true
+            }
             switch response.actionIdentifier {
             case NotificationManager.saveActionIdentifier:
                 NotificationNavigationManager.shared.save(userInfo: userInfo)

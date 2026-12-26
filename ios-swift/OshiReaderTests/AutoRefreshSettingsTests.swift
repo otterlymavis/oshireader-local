@@ -40,6 +40,64 @@ final class AutoRefreshSettingsTests: XCTestCase {
         ))
     }
 
+    func testMissingPreferenceRefreshesEveryFiveMinutes() {
+        let suite = "AutoRefreshSettingsTests.missing.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let settings = AutoRefreshSettings.current(defaults: defaults)
+
+        XCTAssertEqual(settings.intervalMinutes, 5)
+        XCTAssertTrue(settings.isEnabled)
+        XCTAssertFalse(AutoRefreshSettings.isRefreshDue(
+            intervalMinutes: settings.intervalMinutes,
+            lastRefreshAt: now.addingTimeInterval(-299),
+            now: now
+        ))
+        XCTAssertTrue(AutoRefreshSettings.isRefreshDue(
+            intervalMinutes: settings.intervalMinutes,
+            lastRefreshAt: now.addingTimeInterval(-300),
+            now: now
+        ))
+    }
+
+    func testExistingProfilesWithoutAChoiceStayOffAndRunsOnce() {
+        let suite = "AutoRefreshSettingsTests.seed.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let unset = UUID(), chosen = UUID(), later = UUID()
+        func value(_ id: UUID) -> Int? {
+            defaults.object(forKey: LocalProfileStore.defaultsKey("auto_refresh_interval_minutes", profileID: id)) as? Int
+        }
+        defaults.set(15, forKey: LocalProfileStore.defaultsKey("auto_refresh_interval_minutes", profileID: chosen))
+        AutoRefreshSettings.seedExistingProfilesIfNeeded(profileIDs: [unset, chosen], isFreshInstall: false, defaults: defaults)
+        XCTAssertEqual(value(unset), AutoRefreshSettings.off)
+        XCTAssertEqual(value(chosen), 15)
+        AutoRefreshSettings.seedExistingProfilesIfNeeded(profileIDs: [later], isFreshInstall: false, defaults: defaults)
+        XCTAssertNil(value(later))
+    }
+
+    func testFreshInstallKeepsTheFiveMinuteDefault() {
+        let suite = "AutoRefreshSettingsTests.fresh.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let id = UUID()
+        AutoRefreshSettings.seedExistingProfilesIfNeeded(profileIDs: [id], isFreshInstall: true, defaults: defaults)
+        XCTAssertNil(defaults.object(forKey: LocalProfileStore.defaultsKey("auto_refresh_interval_minutes", profileID: id)))
+    }
+
+    func testExplicitOffRemainsOff() {
+        let suite = "AutoRefreshSettingsTests.off.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        AutoRefreshSettings(intervalMinutes: AutoRefreshSettings.off).save(defaults: defaults)
+
+        let settings = AutoRefreshSettings.current(defaults: defaults)
+        XCTAssertEqual(settings.intervalMinutes, AutoRefreshSettings.off)
+        XCTAssertFalse(settings.isEnabled)
+    }
+
     func testCurrentClampsUnknownStoredValueToOff() {
         let defaults = UserDefaults(suiteName: "AutoRefreshSettingsTests.clamp")!
         defaults.removePersistentDomain(forName: "AutoRefreshSettingsTests.clamp")

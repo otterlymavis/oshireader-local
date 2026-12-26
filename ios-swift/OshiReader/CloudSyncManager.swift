@@ -78,8 +78,8 @@ final class CloudSyncManager: ObservableObject {
     }
 
     private func observeLocalChanges() {
-        revisionObservation = LocalDB.shared.$dataRevision
-            .dropFirst()
+        revisionObservation = LocalDB.shared.$dataRevision.dropFirst()
+            .merge(with: LocalDB.shared.$scheduleRevision.dropFirst())
             .sink { [weak self] _ in
                 self?.scheduleDebouncedPush()
             }
@@ -125,10 +125,10 @@ final class CloudSyncManager: ObservableObject {
             if try await pullIfNewer() {
                 // We just adopted the remote's exact state — it already
                 // represents this revision, so there's nothing new to push.
-                markSynced(pushedRevision: LocalDB.shared.dataRevision)
+                markSynced(pushedRevision: LocalDB.shared.syncRevision)
             } else {
                 try await pushIfChanged()
-                markSynced(pushedRevision: LocalDB.shared.dataRevision)
+                markSynced(pushedRevision: LocalDB.shared.syncRevision)
             }
             status = .succeeded(lastSyncedAt ?? Date())
             return true
@@ -184,7 +184,7 @@ final class CloudSyncManager: ObservableObject {
     }
 
     private func pushIfChanged() async throws {
-        let currentRevision = LocalDB.shared.dataRevision
+        let currentRevision = LocalDB.shared.syncRevision
         let lastPushedRevision = UserDefaults.standard.object(forKey: Self.lastPushedRevisionKey) as? Int
         guard lastPushedRevision != currentRevision else { return }
 

@@ -449,6 +449,8 @@ struct LocalBackup: Codable {
     let oshi_avatars: [String: String]
     let compositions: [String: [AvatarLayer]]
     let hidden_items: [String]
+    /// nil in a backup from a build without the schedule.
+    let schedule_events: [ScheduleEvent]?
 
     init(
         exportedAt: String,
@@ -462,7 +464,8 @@ struct LocalBackup: Codable {
         sourcesOrder: [String]?,
         oshiAvatars: [String: String],
         compositions: [String: [AvatarLayer]],
-        hiddenItems: [String]
+        hiddenItems: [String],
+        scheduleEvents: [ScheduleEvent]? = nil
     ) {
         self.version = Self.currentVersion
         self.exported_at = exportedAt
@@ -477,6 +480,7 @@ struct LocalBackup: Codable {
         self.oshi_avatars = oshiAvatars
         self.compositions = compositions
         self.hidden_items = hiddenItems
+        self.schedule_events = scheduleEvents
     }
 
     init(from decoder: Decoder) throws {
@@ -498,10 +502,11 @@ struct LocalBackup: Codable {
         self.oshi_avatars = try container.decodeIfPresent([String: String].self, forKey: .oshi_avatars) ?? [:]
         self.compositions = try container.decodeIfPresent([String: [AvatarLayer]].self, forKey: .compositions) ?? [:]
         self.hidden_items = try container.decodeIfPresent([String].self, forKey: .hidden_items) ?? []
+        self.schedule_events = try container.decodeIfPresent([ScheduleEvent].self, forKey: .schedule_events)
     }
 
     private enum CodingKeys: String, CodingKey {
         case version, exported_at, terms, feed_items, saved_pages, custom_urls, ameblo_blogs
-        case subscribed_platforms, wallpaper, sources_order, oshi_avatars, compositions, hidden_items
+        case subscribed_platforms, wallpaper, sources_order, oshi_avatars, compositions, hidden_items, schedule_events
     }
 }

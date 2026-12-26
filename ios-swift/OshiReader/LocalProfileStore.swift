@@ -18,6 +18,7 @@ struct LocalProfileSettings: Codable, Equatable {
     let autoTranslateReader: Bool?
     let translateFeed: Bool?
     let hideOldDiscussionThreads: Bool?
+    var eventReminderMinutes: Int? = nil
 
     static func load(profileID: UUID, defaults: UserDefaults = .standard) -> LocalProfileSettings {
         LocalProfileSettings(
@@ -28,7 +29,8 @@ struct LocalProfileSettings: Codable, Equatable {
             language: defaults.string(forKey: LocalProfileStore.defaultsKey("selected_lang", profileID: profileID)),
             autoTranslateReader: defaults.object(forKey: LocalProfileStore.defaultsKey("auto_translate_reader", profileID: profileID)) as? Bool,
             translateFeed: defaults.object(forKey: LocalProfileStore.defaultsKey(FeedTranslationState.enabledKey, profileID: profileID)) as? Bool,
-            hideOldDiscussionThreads: defaults.object(forKey: LocalProfileStore.defaultsKey(LocalDB.hideOldDiscussionThreadsKey, profileID: profileID)) as? Bool
+            hideOldDiscussionThreads: defaults.object(forKey: LocalProfileStore.defaultsKey(LocalDB.hideOldDiscussionThreadsKey, profileID: profileID)) as? Bool,
+            eventReminderMinutes: defaults.object(forKey: LocalProfileStore.defaultsKey(EventReminderSettings.storageKey, profileID: profileID)) as? Int
         )
     }
 
@@ -41,7 +43,8 @@ struct LocalProfileSettings: Codable, Equatable {
             ("selected_lang", language),
             ("auto_translate_reader", autoTranslateReader),
             (FeedTranslationState.enabledKey, translateFeed),
-            (LocalDB.hideOldDiscussionThreadsKey, hideOldDiscussionThreads)
+            (LocalDB.hideOldDiscussionThreadsKey, hideOldDiscussionThreads),
+            (EventReminderSettings.storageKey, eventReminderMinutes)
         ]
         for (key, value) in values {
             let storageKey = LocalProfileStore.defaultsKey(key, profileID: profileID)
@@ -171,6 +174,9 @@ final class LocalProfileStore: ObservableObject {
             activeProfileID: activeProfileID,
             isFreshInstall: isFreshInstall,
             defaults: defaults
+        )
+        AutoRefreshSettings.seedExistingProfilesIfNeeded(
+            profileIDs: profiles.map(\.id), isFreshInstall: isFreshInstall, defaults: defaults
         )
     }
 
@@ -368,7 +374,7 @@ final class LocalProfileStore: ObservableObject {
             }
         }
         let keys = [
-            "wallpaper_url", "sources_order", "content_cache_generation", "local_data_revision",
+            "wallpaper_url", "sources_order", "content_cache_generation", "local_data_revision", "schedule_revision",
             "refresh.recent_term_usage", "refresh_diagnostics.source_health_history",
             "refresh_diagnostics.last_started_at", "refresh_diagnostics.last_completed_at",
             "refresh_diagnostics.last_succeeded", "refresh_diagnostics.last_added_count",

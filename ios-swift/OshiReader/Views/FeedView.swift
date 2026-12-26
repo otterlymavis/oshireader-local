@@ -119,6 +119,15 @@ struct FeedView: View {
     @StateObject private var recentTermUsage = RecentTermUsageStore.shared
     @StateObject private var feedTranslation = FeedTranslationState.shared
     
+    enum Mode: String, CaseIterable, Identifiable {
+        case news, schedule
+        var id: String { rawValue }
+    }
+
+    @StateObject private var intentNavigation = AppIntentNavigationManager.shared
+    @State private var mode: Mode = .news
+    @State private var showEventEditor = false
+    @State private var schedulePath: [FeedItem] = []
     @State private var selectedKeyword: String? = nil
     @State private var selectedPlatform: String? = nil
     @State private var mediaFilter: String = "all" // "all" | "media_only"
@@ -257,7 +266,7 @@ struct FeedView: View {
                     }
                 }
             } else {
-                NavigationStack {
+                NavigationStack(path: $schedulePath) {
                     mainContentColumn
                         .navigationDestination(for: FeedItem.self) { item in
                             ReaderView(feedItem: item, siblingItems: cachedVisibleItems)
@@ -283,6 +292,20 @@ struct FeedView: View {
                 refreshToolbarContent
             }
         }
+        .sheet(isPresented: $showEventEditor) {
+            ScheduleEventEditor(
+                event: ScheduleEventEditor.blank(keyword: selectedKeyword ?? db.terms.first?.keyword ?? ""),
+                isNew: true, terms: db.terms, i18n: i18n
+            ) { db.saveScheduleEvent($0) }
+        }
+        .onReceive(intentNavigation.$pendingSchedule) { isPending in
+            guard isPending else { return }
+            schedulePath = []
+            mode = .schedule
+            // Not inside this publish: the store would overwrite it.
+            DispatchQueue.main.async { intentNavigation.pendingSchedule = false }
+        }
+        .onReceive(NotificationManager.shared.$catchUpRevealRequest.dropFirst()) { _ in mode = .news }
         .sheet(isPresented: $showFilterSheet) {
             FilterPanel(selectedKeyword: $selectedKeyword, mediaFilter: $mediaFilter, daysFilter: $daysFilter, db: db, theme: theme, i18n: i18n, timeRanges: timeRanges)
                 .presentationDetents([.medium])
@@ -364,7 +387,13 @@ struct FeedView: View {
             cachedOrderedPlatforms = Self.makeOrderedPlatforms(db: db)
         }
         .onChange(of: db.sourcesOrder) { _, _ in cachedOrderedPlatforms = Self.makeOrderedPlatforms(db: db) }
-        .onChange(of: db.terms) { _, _ in rebuildFeedCache(resetDisplayedCount: true) }
+        .onChange(of: db.terms) { _, terms in
+            // Schedule has no other way to clear a filter on a deleted keyword.
+            if let selectedKeyword, !terms.contains(where: { $0.keyword == selectedKeyword }) {
+                self.selectedKeyword = nil
+            }
+            rebuildFeedCache(resetDisplayedCount: true)
+        }
         .onChange(of: db.hiddenItems) { _, _ in rebuildFeedCache(resetDisplayedCount: true) }
         .onChange(of: db.savedPages) { _, newValue in savedItemIds = Set(newValue.map(\.id)) }
         .onAppear {
@@ -373,16 +402,56 @@ struct FeedView: View {
         .modifier(ForegroundAutoRefresh(
             lastRefreshStartedAt: lastRefreshStartedAt,
             isRefreshing: refreshCoordinator.isRefreshing,
-            performRefresh: { await refreshFeed() }
+            performRefresh: { await refreshFeed(isAutomatic: true) }
         ))
     }
 
     private var feedContentStack: some View {
         VStack(spacing: 0) {
-            filterSummaryBar
-            platformStrip
-            feedMainState
+            modePicker
+            // A single keyword has nothing to switch between.
+            if db.terms.count > 1 {
+                OshiChipBar(terms: db.terms, selection: $selectedKeyword, theme: theme, i18n: i18n)
+            }
+            switch mode {
+            case .news:
+                filterSummaryBar
+                platformStrip
+                feedMainState
+            case .schedule:
+                ScheduleView(
+                    db: db, theme: theme, i18n: i18n,
+                    // Without the chips there is no way to clear it here.
+                    keyword: db.terms.count > 1 ? selectedKeyword : nil,
+                    onOpen: openScheduleItem, onRefresh: { await refreshSchedule() }
+                )
+            }
         }
+    }
+
+    private var modePicker: some View {
+        Picker(i18n.t("feedMode"), selection: $mode) {
+            Text(i18n.t("feedModeNews")).tag(Mode.news)
+            Text(i18n.t("feedModeSchedule")).tag(Mode.schedule)
+        }
+        .pickerStyle(.segmented)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(theme.colors.card)
+        .accessibilityIdentifier("feed.modePicker")
+    }
+
+    private func openScheduleItem(_ item: FeedItem) {
+        if horizontalSizeClass == .regular {
+            openFeedItem(item)
+        } else {
+            schedulePath.append(item)
+        }
+    }
+
+    private func refreshSchedule() async {
+        if ProcessInfo.processInfo.arguments.contains("--uitesting") { return }
+        await db.discoverSchedule(force: true)
     }
 
     @ViewBuilder
@@ -428,11 +497,13 @@ struct FeedView: View {
     }
 
     private var floatingAddButton: some View {
-        Button(action: { showAddUrlSheet.toggle() }) {
+        Button(action: {
+            if mode == .schedule { showEventEditor = true } else { showAddUrlSheet.toggle() }
+        }) {
             AddFeedButtonLabel(background: theme.colors.primary)
         }
-        .accessibilityLabel(i18n.t("addCustomFeed"))
-        .accessibilityIdentifier("feed.addCustomUrlButton")
+        .accessibilityLabel(i18n.t(mode == .schedule ? "scheduleAdd" : "addCustomFeed"))
+        .accessibilityIdentifier(mode == .schedule ? "schedule.addButton" : "feed.addCustomUrlButton")
         .padding(.trailing, 20)
         .padding(.bottom, 24)
     }
@@ -675,7 +746,9 @@ struct FeedView: View {
         updateVisibleFeedCache(displayedCount: nextCount)
     }
     
-    private func refreshFeed() async {
+    /// `isAutomatic`: started by the timer, not the user, so the schedule
+    /// search keeps to its three-hour limit.
+    private func refreshFeed(isAutomatic: Bool = false) async {
         guard !refreshCoordinator.isRefreshing else { return }
         // Any refresh (manual pull, first-launch, or auto) resets the
         // auto-refresh interval so a pull-to-refresh doesn't get followed by an
@@ -702,7 +775,12 @@ struct FeedView: View {
         // refresh, this replaces the old `onAppear` `!db.terms.isEmpty` guard.
         guard !db.terms.isEmpty || !db.customUrls.isEmpty else { return }
 
+        // Alongside, not after: a full refresh can take over a minute, and
+        // this is one request per keyword.
+        let discovery = Task { await db.discoverSchedule(force: mode == .schedule && !isAutomatic) }
         _ = await refreshCoordinator.refresh(.foreground)
+        await discovery.value
+        await db.updateSchedule()
     }
 
     /// On-demand ingest of a single source (used when a platform chip is tapped

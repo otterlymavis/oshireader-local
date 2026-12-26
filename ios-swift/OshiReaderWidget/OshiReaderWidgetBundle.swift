@@ -5,5 +5,6 @@ import WidgetKit
 struct OshiReaderWidgetBundle: WidgetBundle {
     var body: some Widget {
         OshiReaderWidget()
+        OshiScheduleWidget()
     }
 }
