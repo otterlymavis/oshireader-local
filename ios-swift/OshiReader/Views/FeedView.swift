@@ -275,6 +275,9 @@ struct FeedView: View {
                 }
             }
         }
+        // Without a container the identifier replaces the ones of the controls
+        // inside it, including the iPad reader's.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("feed.screen")
     }
     

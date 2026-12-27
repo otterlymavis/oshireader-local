@@ -20,6 +20,11 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: OshiTab = ProcessInfo.processInfo.arguments.contains("--uitesting-start-search") ? .search : .feed
     @State private var pendingShareFailure: CustomUrlAddResult?
+    @State private var sidebarVisibility: NavigationSplitViewVisibility = .automatic
+    /// iPad portrait or a split-screen window: the sidebar and the 380pt list
+    /// together leave the reader a strip too narrow to use.
+    @State private var isNarrowSplit = false
+    private static let minimumWidthForSidebar: CGFloat = 1000
     
     init() {
         // Initial appearance before the theme preference is read from disk.
@@ -33,21 +38,17 @@ struct ContentView: View {
     var body: some View {
         Group {
             if horizontalSizeClass == .regular {
-            NavigationSplitView {
+            NavigationSplitView(columnVisibility: $sidebarVisibility) {
                 List {
                     ForEach(OshiTab.allCases) { tab in
-                        Button(action: {
-                            selectedTab = tab
-                        }) {
+                        Button(action: { selectFromSidebar(tab) }) {
                             sidebarRowContent(for: tab)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(title(for: tab))
                         .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
                         .accessibilityIdentifier("tab.\(tab.rawValue)")
-                        .accessibilityAction {
-                            selectedTab = tab
-                        }
+                        .accessibilityAction { selectFromSidebar(tab) }
                         .listRowInsets(EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6))
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -68,6 +69,10 @@ struct ContentView: View {
                 case .settings:
                     SettingsView()
                 }
+            }
+            .onGeometryChange(for: Bool.self) { $0.size.width < Self.minimumWidthForSidebar } action: { isNarrow in
+                isNarrowSplit = isNarrow
+                sidebarVisibility = isNarrow ? .detailOnly : .all
             }
             .tint(theme.colors.primary)
             .preferredColorScheme(theme.mode == .dark ? .dark : .light)
@@ -248,6 +253,11 @@ struct ContentView: View {
         tbAppearance.backgroundColor = UIColor(colors.card)
         UITabBar.appearance().scrollEdgeAppearance = tbAppearance
         UITabBar.appearance().standardAppearance = tbAppearance
+    }
+
+    private func selectFromSidebar(_ tab: OshiTab) {
+        selectedTab = tab
+        if isNarrowSplit { sidebarVisibility = .detailOnly }
     }
 
     private func sidebarRowContent(for tab: OshiTab) -> some View {

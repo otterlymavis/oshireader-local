@@ -234,6 +234,38 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertTrue(saved.waitForNonExistence(timeout: 3))
     }
 
+    func testIPadReaderFitsBesideTheList() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad layout only")
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let headline = app.staticTexts["UITest Oshi headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        let sidebarRow = app.buttons["tab.saved"].firstMatch
+        XCTAssertFalse(sidebarRow.exists && sidebarRow.isHittable, "Portrait should start with the sidebar hidden")
+        headline.tap()
+
+        let modeButton = app.buttons["reader.modeToggleButton"].firstMatch
+        XCTAssertTrue(modeButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(modeButton.isHittable)
+        XCTAssertTrue(app.frame.contains(modeButton.frame))
+        keepScreenshot("ipad-portrait")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(sidebarRow.waitForExistence(timeout: 5), "Landscape has room for the sidebar")
+        XCTAssertTrue(modeButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(modeButton.isHittable)
+        XCTAssertTrue(app.frame.contains(modeButton.frame))
+        keepScreenshot("ipad-landscape")
+    }
+
+    private func keepScreenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     func testReaderPrevNextNavigationWalksTheFeedList() throws {
         app.terminate()
         app.launchArguments = ["--uitesting", "--uitesting-all-platform-sort-feed"]
@@ -557,9 +589,12 @@ final class OshiReaderUITests: XCTestCase {
             return
         }
 
-        // iPad shows the tabs as rows in a sidebar.
+        // iPad shows the tabs as rows in a sidebar, hidden while it is narrow.
         if UIDevice.current.userInterfaceIdiom == .pad {
-            let row = app.staticTexts.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+            let row = app.buttons["tab.\(["feed", "search", "saved", "oshi", "settings"][index])"].firstMatch
+            if !row.waitForExistence(timeout: 2) || !row.isHittable {
+                app.buttons["Show Sidebar"].firstMatch.tap()
+            }
             XCTAssertTrue(row.waitForExistence(timeout: 3), "Missing sidebar row for \(labels)")
             row.tap()
             return

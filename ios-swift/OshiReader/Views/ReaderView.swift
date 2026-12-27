@@ -424,7 +424,11 @@ struct ReaderView: View {
             if horizontalSizeClass == .compact {
                 compactReaderControlBar
             } else {
-                regularReaderControlBar
+                // An iPad window can be as narrow as a phone.
+                ViewThatFits(in: .horizontal) {
+                    regularReaderControlBar
+                    compactReaderControlBar
+                }
             }
         }
         .background(theme.colors.card)
