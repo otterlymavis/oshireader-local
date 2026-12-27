@@ -314,8 +314,10 @@ final class OshiReaderUITests: XCTestCase {
         let newestTitle = app.staticTexts["UITest Oshi YouTube item"]
         XCTAssertTrue(newestTitle.waitForExistence(timeout: 5))
 
-        app.swipeUp()
-        app.swipeUp()
+        // Swipe on the list itself: on iPad the screen's centre is the reader.
+        let lower = app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.75))
+        let upper = app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.25))
+        for _ in 1...2 { lower.press(forDuration: 0.05, thenDragTo: upper) }
         XCTAssertFalse(newestTitle.exists && newestTitle.isHittable, "Feed should have scrolled away from the top")
 
         // Tap the blank middle of the bar, between the count and "View feed".
@@ -390,7 +392,10 @@ final class OshiReaderUITests: XCTestCase {
         app.swipeUp()
         attachScreenshot("oshi")
         // `isHittable` is true even behind the translucent tab bar.
-        XCTAssertLessThan(app.buttons["oshi.monthSpending.UITest Oshi"].frame.maxY, app.tabBars.firstMatch.frame.minY)
+        // iPad has no tab bar, so the row only has to end on screen.
+        let tabBar = app.tabBars.firstMatch
+        let visibleBottom = tabBar.exists ? tabBar.frame.minY : app.frame.maxY
+        XCTAssertLessThan(app.buttons["oshi.monthSpending.UITest Oshi"].frame.maxY, visibleBottom)
         app.buttons["Log"].tap()
         let total = app.staticTexts["oshiLog.total"]
         XCTAssertTrue(total.waitForExistence(timeout: 3))
