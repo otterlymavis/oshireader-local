@@ -82,6 +82,56 @@ func iso8601String(from date: Date) -> String {
     _ISO8601Cache.withoutFractional.string(from: date)
 }
 
+/// How an article URL becomes a `FeedItem` id. The app and the widget must
+/// produce the same id for one article, and saved posts, hidden posts and
+/// backups store it, so the results must never change.
+enum FeedItemIdentity {
+    private static let trackingKeys: Set<String> = [
+        "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+        "fbclid", "gclid", "dclid", "mc_cid", "mc_eid", "igshid"
+    ]
+
+    /// Removes common analytics parameters only for deduplication. The
+    /// original URL remains untouched in FeedItem so reader navigation keeps
+    /// the source-provided link.
+    static func canonicalURL(_ raw: String) -> String {
+        guard var components = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
+              components.scheme != nil,
+              components.host != nil else {
+            return raw
+        }
+        components.queryItems = components.queryItems?.filter {
+            !trackingKeys.contains($0.name.lowercased())
+        }
+        if components.queryItems?.isEmpty == true {
+            components.queryItems = nil
+        }
+        components.fragment = nil
+        components.scheme = components.scheme?.lowercased()
+        components.host = components.host?.lowercased()
+        if components.path.count > 1 {
+            components.path = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+                .isEmpty ? "/" : components.path.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
+        }
+        return components.string ?? raw
+    }
+
+    static func stableID(_ url: String) -> String {
+        stableID(fromCanonical: canonicalURL(url))
+    }
+
+    /// For callers that already computed the canonical URL (e.g. for dedup)
+    /// and can skip re-parsing it.
+    static func stableID(fromCanonical canonical: String) -> String {
+        String(fnv1a(canonical))
+    }
+
+    /// FNV-1a: `hashValue` differs between launches and processes.
+    static func fnv1a(_ value: String) -> UInt64 {
+        value.utf8.reduce(14695981039346656037) { ($0 ^ UInt64($1)) &* 1099511628211 }
+    }
+}
+
 /// Relative-time formatters keyed by app language code. Built on first use
 /// and guarded by a lock, since callers aren't confined to one thread.
 private let _relativeDateTimeFormatterLock = NSLock()
@@ -90,12 +140,18 @@ private var _relativeDateTimeFormatters: [String: RelativeDateTimeFormatter] = [
 /// App language code → formatter locale. A code not listed here (a language
 /// added to `I18nManager` later) is used as a locale identifier directly, so
 /// it still follows the app language instead of the device's.
-private let _relativeTimeLocaleIdentifiers = [
-    "en": "en_US",
-    "ja": "ja_JP",
-    "zh-TW": "zh_Hant_TW",
-    "zh-CN": "zh_Hans_CN"
-]
+enum AppLocale {
+    private static let identifiers = [
+        "en": "en_US",
+        "ja": "ja_JP",
+        "zh-TW": "zh_Hant_TW",
+        "zh-CN": "zh_Hans_CN"
+    ]
+
+    static func locale(for language: String) -> Locale {
+        Locale(identifier: identifiers[language] ?? language)
+    }
+}
 
 func relativeTimeString(
     from date: Date,
@@ -104,7 +160,7 @@ func relativeTimeString(
 ) -> String {
     // No language means the device's current locale, read now rather than
     // once at launch so a system language change is picked up.
-    let locale = language.map { Locale(identifier: _relativeTimeLocaleIdentifiers[$0] ?? $0) } ?? .current
+    let locale = language.map(AppLocale.locale(for:)) ?? .current
     _relativeDateTimeFormatterLock.lock()
     defer { _relativeDateTimeFormatterLock.unlock() }
     let formatter: RelativeDateTimeFormatter

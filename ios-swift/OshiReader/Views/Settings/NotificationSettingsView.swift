@@ -63,7 +63,7 @@ struct NotificationSettingsView: View {
                 HStack {
                     Label(i18n.t("notificationsSection"), systemImage: "bell.badge")
                     Spacer()
-                    Text(notificationStatusText)
+                    Text(notifications.statusText)
                         .foregroundColor(notifications.canScheduleNotifications ? theme.colors.primary : theme.colors.textMuted)
                 }
                 .accessibilityIdentifier("settings.notificationStatus")
@@ -211,23 +211,6 @@ struct NotificationSettingsView: View {
             guard newPhase == .active else { return }
             currentBackgroundRefreshStatus = UIApplication.shared.backgroundRefreshStatus
             Task { await notifications.refreshAuthorizationStatus() }
-        }
-    }
-
-    private var notificationStatusText: String {
-        switch notifications.authorizationStatus {
-        case .authorized:
-            return i18n.t("notificationStatusEnabled")
-        case .provisional:
-            return i18n.t("notificationStatusQuiet")
-        case .denied:
-            return i18n.t("notificationStatusDisabled")
-        case .ephemeral:
-            return i18n.t("notificationStatusTemporary")
-        case .notDetermined:
-            return i18n.t("notificationStatusNotRequested")
-        @unknown default:
-            return i18n.t("notificationStatusUnknown")
         }
     }
 

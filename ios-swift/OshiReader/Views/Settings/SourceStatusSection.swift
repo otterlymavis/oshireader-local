@@ -84,19 +84,10 @@ struct SourceStatusSummarySection: View {
             return i18n.t("backgroundRefreshNeverRun")
         }
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: localeIdentifier)
+        formatter.locale = AppLocale.locale(for: i18n.lang)
         formatter.unitsStyle = .short
         let relative = formatter.localizedString(for: completedAt, relativeTo: Date())
         return i18n.t("backgroundRefreshLastRun").replacingOccurrences(of: "{time}", with: relative)
-    }
-
-    private var localeIdentifier: String {
-        switch i18n.lang {
-        case "zh-TW": return "zh_Hant_TW"
-        case "zh-CN": return "zh_Hans_CN"
-        case "ja": return "ja_JP"
-        default: return "en_US"
-        }
     }
 }
 
@@ -154,7 +145,7 @@ private struct SourceStatusRow: View {
             i18n.t("sourceLastFailure").replacingOccurrences(of: "{failure}", with: $0.displayName)
         } ?? ""
         let formatter = RelativeDateTimeFormatter()
-        formatter.locale = Locale(identifier: localeIdentifier)
+        formatter.locale = AppLocale.locale(for: i18n.lang)
         formatter.unitsStyle = .short
         let checked = formatter.localizedString(for: summary.lastCheckedAt, relativeTo: Date())
         return i18n.t("sourceHistorySummary")
@@ -187,15 +178,6 @@ private struct SourceStatusRow: View {
                 .replacingOccurrences(of: "{queries}", with: "\(status.queryCount)")
         case .cooldown:
             return i18n.t("sourceCooldown")
-        }
-    }
-
-    private var localeIdentifier: String {
-        switch i18n.lang {
-        case "zh-TW": return "zh_Hant_TW"
-        case "zh-CN": return "zh_Hans_CN"
-        case "ja": return "ja_JP"
-        default: return "en_US"
         }
     }
 }

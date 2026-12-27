@@ -111,6 +111,22 @@ final class WidgetFeedLoaderTests: XCTestCase {
         XCTAssertEqual(hiddenResult, [])
     }
 
+    /// Exact values: saved posts, hidden posts and backups store these ids, so a
+    /// change here would make every known post look new.
+    func testPostIDsKeepTheirStoredValues() async {
+        let data = feed([("Aiko concert", "HTTPS://Example.com/concert/?id=7&utm_source=x#top", "2026-12-19T11:00:00Z")])
+        let input = request()
+        let responseLoader = loader(data)
+        let currentDate = now
+        let widget = await WidgetFeedLoader.fetch(input, now: now, loader: responseLoader)
+        let host = await IngestionService(requestExecutor: responseLoader, now: { currentDate })
+            .ingest(term: input.term, platforms: ["barks"])
+
+        XCTAssertEqual(widget?.map(\.id), ["barks:4950450235115894742"])
+        XCTAssertEqual(host.map(\.id), ["barks:4950450235115894742"])
+        XCTAssertEqual(FeedItemIdentity.fnv1a("Aiko"), 3330768762578821193)
+    }
+
     func testDistinguishesSuccessfulEmptyFeedFromTransportAndInvalidPayloadFailures() async {
         let empty = await WidgetFeedLoader.fetch(request(), now: now, loader: loader(feed([])))
         let httpFailure = await WidgetFeedLoader.fetch(request(), now: now, loader: loader(feed([]), status: 503))

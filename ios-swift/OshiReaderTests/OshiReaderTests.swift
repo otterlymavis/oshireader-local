@@ -633,19 +633,19 @@ final class OshiReaderTests: XCTestCase {
 
     func testCanonicalURLForDedupRemovesTrackingParametersOnly() {
         XCTAssertEqual(
-            IngestionService.canonicalURLForDedup(
+            FeedItemIdentity.canonicalURL(
                 "HTTPS://Example.COM/article/123/?utm_source=news&ref=homepage&gclid=abc#comments"
             ),
             "https://example.com/article/123?ref=homepage"
         )
         XCTAssertEqual(
-            IngestionService.canonicalURLForDedup(
+            FeedItemIdentity.canonicalURL(
                 "https://example.com/video?id=123&utm_campaign=spring"
             ),
             "https://example.com/video?id=123"
         )
         XCTAssertEqual(
-            IngestionService.canonicalURLForDedup("not a URL"),
+            FeedItemIdentity.canonicalURL("not a URL"),
             "not a URL"
         )
     }

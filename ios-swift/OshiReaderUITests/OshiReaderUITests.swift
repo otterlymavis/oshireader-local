@@ -205,6 +205,35 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertFalse(nextButton?.isEnabled ?? true)
     }
 
+    /// Runs on both widths: the feed and saved rows open differently on iPad but
+    /// share their swipe and long-press actions.
+    func testFeedAndSavedRowActions() throws {
+        tapTab(index: 0, labels: ["Feed"])
+        let headline = app.staticTexts["UITest Oshi headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+
+        headline.press(forDuration: 1.2)
+        let menuShare = app.buttons["Share"].firstMatch
+        XCTAssertTrue(menuShare.waitForExistence(timeout: 3), "Long press should open the row menu")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97)).tap()
+        XCTAssertTrue(menuShare.waitForNonExistence(timeout: 3))
+
+        headline.swipeLeft()
+        let feedDelete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(feedDelete.waitForExistence(timeout: 3))
+        feedDelete.tap()
+        XCTAssertTrue(headline.waitForNonExistence(timeout: 3))
+
+        tapTab(index: 2, labels: ["Saved"])
+        let saved = app.staticTexts["UITest saved article"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 3))
+        saved.swipeLeft()
+        // A long swipe deletes at once; a shorter one reveals the button.
+        let savedDelete = app.buttons["Delete"].firstMatch
+        if savedDelete.waitForExistence(timeout: 2) { savedDelete.tap() }
+        XCTAssertTrue(saved.waitForNonExistence(timeout: 3))
+    }
+
     func testReaderPrevNextNavigationWalksTheFeedList() throws {
         app.terminate()
         app.launchArguments = ["--uitesting", "--uitesting-all-platform-sort-feed"]
@@ -525,6 +554,14 @@ final class OshiReaderUITests: XCTestCase {
     private func tapTab(index: Int, labels: [String]) {
         guard index >= 0 && index < 5 else {
             XCTFail("Could not find tab at index \(index) with labels \(labels)")
+            return
+        }
+
+        // iPad shows the tabs as rows in a sidebar.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let row = app.staticTexts.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 3), "Missing sidebar row for \(labels)")
+            row.tap()
             return
         }
 

@@ -102,46 +102,7 @@ struct SavedView: View {
             } else {
                 List {
                     ForEach(db.savedPages) { page in
-                        if horizontalSizeClass == .regular {
-                            Button(action: {
-                                selectedPage = page
-                            }) {
-                                SavedPageCard(page: page, theme: theme)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(theme.colors.primary, lineWidth: selectedPage?.id == page.id ? 2 : 0)
-                                    )
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    db.removeSaved(id: page.id)
-                                    if selectedPage?.id == page.id {
-                                        selectedPage = nil
-                                    }
-                                } label: {
-                                    Label(i18n.t("delete"), systemImage: "trash")
-                                }
-                            }
-                        } else {
-                            NavigationLink(value: page) {
-                                SavedPageCard(page: page, theme: theme)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    db.removeSaved(id: page.id)
-                                } label: {
-                                    Label(i18n.t("delete"), systemImage: "trash")
-                                }
-                            }
-                        }
+                        savedRow(for: page)
                     }
                 }
                 .listStyle(.plain)
@@ -150,6 +111,40 @@ struct SavedView: View {
         .accessibilityIdentifier("saved.screen")
         .navigationTitle(i18n.t("tabSaved"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    @ViewBuilder
+    private func savedRow(for page: SavedPage) -> some View {
+        let isRegularWidth = horizontalSizeClass == .regular
+        Group {
+            if isRegularWidth {
+                Button(action: { selectedPage = page }) {
+                    SavedPageCard(page: page, theme: theme)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(theme.colors.primary, lineWidth: selectedPage?.id == page.id ? 2 : 0)
+                        )
+                }
+            } else {
+                NavigationLink(value: page) {
+                    SavedPageCard(page: page, theme: theme)
+                }
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+        .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+            Button(role: .destructive) {
+                db.removeSaved(id: page.id)
+                if isRegularWidth, selectedPage?.id == page.id {
+                    selectedPage = nil
+                }
+            } label: {
+                Label(i18n.t("delete"), systemImage: "trash")
+            }
+        }
     }
 }
 

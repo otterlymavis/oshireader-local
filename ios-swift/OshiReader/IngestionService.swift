@@ -437,36 +437,6 @@ final class IngestionService {
     static let sourceRequestLimiter = RequestLimiter(limit: 4)
     static let maximumAliasesPerTerm = 5
 
-    /// Removes common analytics parameters only for deduplication. The
-    /// original URL remains untouched in FeedItem so reader navigation keeps
-    /// the source-provided link.
-    static func canonicalURLForDedup(_ raw: String) -> String {
-        guard var components = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
-              components.scheme != nil,
-              components.host != nil else {
-            return raw
-        }
-
-        let trackingKeys = Set([
-            "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
-            "fbclid", "gclid", "dclid", "mc_cid", "mc_eid", "igshid"
-        ])
-        components.queryItems = components.queryItems?.filter {
-            !trackingKeys.contains($0.name.lowercased())
-        }
-        if components.queryItems?.isEmpty == true {
-            components.queryItems = nil
-        }
-        components.fragment = nil
-        components.scheme = components.scheme?.lowercased()
-        components.host = components.host?.lowercased()
-        if components.path.count > 1 {
-            components.path = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                .isEmpty ? "/" : components.path.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
-        }
-        return components.string ?? raw
-    }
-
     // MARK: - Orchestration
 
     static func searchKeywords(for term: WatchTerm, maximumAliases: Int? = nil) -> [String] {
@@ -714,7 +684,7 @@ final class IngestionService {
                               let publishedAt = self.validPublishedDate(entry.pubDate) else { return nil }
                         guard self.matchesKeyword(title: entry.title, desc: entry.description, kw: keyword) else { return nil }
                         return FeedItem(
-                            id: "news:\(self.stableId(entry.link))",
+                            id: "news:\(FeedItemIdentity.stableID(entry.link))",
                             platform: "news",
                             url: entry.link,
                             title: self.cleanedOptionalTitle(entry.title),
@@ -799,10 +769,10 @@ final class IngestionService {
                               ) else {
                             return nil
                         }
-                        let canonical = Self.canonicalURLForDedup(entry.link)
+                        let canonical = FeedItemIdentity.canonicalURL(entry.link)
                         guard seen.insert(canonical).inserted else { return nil }
                         return FeedItem(
-                            id: "\(sourceID):\(self.stableId(fromCanonical: canonical))",
+                            id: "\(sourceID):\(FeedItemIdentity.stableID(fromCanonical: canonical))",
                             platform: sourceID,
                             url: entry.link,
                             title: self.cleanedOptionalTitle(entry.title),
@@ -905,10 +875,10 @@ final class IngestionService {
                         guard !entry.link.isEmpty,
                               let publishedAt = self.validPublishedDate(entry.pubDate),
                               self.matchesKeyword(title: entry.title, desc: entry.description, kw: keyword) else { return nil }
-                        let canonical = Self.canonicalURLForDedup(entry.link)
+                        let canonical = FeedItemIdentity.canonicalURL(entry.link)
                         guard seen.insert(canonical).inserted else { return nil }
                         return FeedItem(
-                            id: "ameblo:\(self.stableId(fromCanonical: canonical))",
+                            id: "ameblo:\(FeedItemIdentity.stableID(fromCanonical: canonical))",
                             platform: "ameblo",
                             url: entry.link,
                             title: self.cleanedOptionalTitle(entry.title),
@@ -1115,7 +1085,7 @@ final class IngestionService {
             let thumbnail = regexGroups(block, #"(?is)<img[^>]*src=[\"']([^\"']+)[\"']"#)?.first
                 .flatMap { URL(string: $0, relativeTo: URL(string: "https://realsound.jp/"))?.absoluteURL.absoluteString }
             items.append(FeedItem(
-                id: "realsound:\(stableId(itemURL))",
+                id: "realsound:\(FeedItemIdentity.stableID(itemURL))",
                 platform: "realsound",
                 url: itemURL,
                 title: title,
@@ -1543,7 +1513,7 @@ final class IngestionService {
                 .flatMap { cleanDisplayText($0) }
             let absoluteURL = articleURL.absoluteString
             items.append(FeedItem(
-                id: "mdpr:\(stableId(absoluteURL))",
+                id: "mdpr:\(FeedItemIdentity.stableID(absoluteURL))",
                 platform: "mdpr",
                 url: absoluteURL,
                 title: title,
@@ -1629,7 +1599,7 @@ final class IngestionService {
             guard seen.insert(absoluteURL).inserted else { continue }
             let thumbnail = regexGroups(block, #"data-src="([^"]+)""#)?.first
             items.append(FeedItem(
-                id: "girlschannel:\(stableId(absoluteURL))",
+                id: "girlschannel:\(FeedItemIdentity.stableID(absoluteURL))",
                 platform: "girlschannel",
                 url: absoluteURL,
                 title: title,
@@ -1843,7 +1813,7 @@ final class IngestionService {
             if title.isEmpty { continue }
             guard matchesKeyword(title: title, desc: "", kw: keyword) else { continue }
             items.append(FeedItem(
-                id: "\(platform):\(stableId(entry.link))",
+                id: "\(platform):\(FeedItemIdentity.stableID(entry.link))",
                 platform: platform,
                 url: entry.link,
                 title: title,
@@ -3169,23 +3139,6 @@ final class IngestionService {
     private func dedupedSortedCapped(_ items: [FeedItem], limit: Int = 25) -> [FeedItem] {
         var seen = Set<String>()
         return sortedByPublishedDate(items.filter { seen.insert($0.id).inserted }).prefix(limit).map { $0 }
-    }
-
-    /// Stable FNV-1a hash so the same article URL yields the same FeedItem id
-    /// across refreshes (lets LocalDB dedup it).
-    private func stableId(_ input: String) -> String {
-        stableId(fromCanonical: Self.canonicalURLForDedup(input))
-    }
-
-    /// Same hash as `stableId(_:)`, but for callers that already computed the
-    /// canonical URL (e.g. for dedup) and can skip re-parsing it.
-    private func stableId(fromCanonical canonical: String) -> String {
-        var v: UInt64 = 14695981039346656037
-        for b in canonical.utf8 {
-            v ^= UInt64(b)
-            v = v &* 1099511628211
-        }
-        return String(v)
     }
 
     private func isoString(_ date: Date) -> String {

@@ -26,6 +26,17 @@ final class CustomURLsTests: XCTestCase {
         try super.tearDownWithError()
     }
 
+    /// Both address clean-ups share one implementation; only the scheme differs.
+    func testAddressCleanUpForMatchingAndCustomURLs() {
+        let raw = "http://WWW.Example.com:80/blog//?b=2&utm_source=x&a=1&ref=home#top"
+        XCTAssertEqual(LocalDB.normalizedURLKey(raw), "https://example.com/blog?a=1&b=2")
+        XCTAssertEqual(LocalDB.normalizedURLKey("https://example.com:8443/a/"), "https://example.com:8443/a")
+        XCTAssertEqual(LocalDB.normalizedURLKey("http://example.com:443/a"), "https://example.com:443/a")
+
+        db.addCustomUrl(url: raw, title: "")
+        XCTAssertEqual(db.customUrls.map(\.url), ["http://example.com/blog?a=1&b=2"])
+    }
+
     func testCustomUrls() throws {
         XCTAssertEqual(db.customUrls.count, 0)
         

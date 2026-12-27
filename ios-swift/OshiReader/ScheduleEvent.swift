@@ -228,7 +228,7 @@ struct ScheduleEvent: Codable, Hashable, Identifiable {
         return FeedItem(
             // From the URL, not `id`: that holds the keyword, which can make
             // the reader's percent-encoded cache file name too long.
-            id: "schedule:\(OshiAccent.hash(url))", platform: platform ?? "web", url: url, title: title,
+            id: "schedule:\(FeedItemIdentity.fnv1a(url))", platform: platform ?? "web", url: url, title: title,
             content_text: nil, author: nil, thumbnail_url: thumbnailURL,
             media_type: "article", published_at: stamp,
             watch_term_keyword: keyword, fetched_at: stamp
@@ -245,7 +245,6 @@ struct ScheduleEvent: Codable, Hashable, Identifiable {
 enum ScheduleFormat {
     private static let lock = NSLock()
     private static var formatters: [String: DateFormatter] = [:]
-    private static let locales = ["en": "en_US", "ja": "ja_JP", "zh-TW": "zh_Hant_TW", "zh-CN": "zh_Hans_CN"]
 
     private static func string(_ date: Date, language: String, format: String? = nil, template: String? = nil) -> String {
         lock.lock()
@@ -258,7 +257,7 @@ enum ScheduleFormat {
         } else {
             formatter = DateFormatter()
             formatter.calendar = Calendar(identifier: .gregorian)
-            formatter.locale = Locale(identifier: locales[language] ?? language)
+            formatter.locale = AppLocale.locale(for: language)
             formatter.timeZone = zone
             if let format { formatter.dateFormat = format }
             if let template { formatter.setLocalizedDateFormatFromTemplate(template) }
@@ -318,11 +317,6 @@ enum OshiAccent {
     ]
 
     static func color(for keyword: String) -> Color {
-        palette[Int(hash(keyword) % UInt64(palette.count))]
-    }
-
-    /// FNV-1a: `hashValue` differs between launches and processes.
-    static func hash(_ value: String) -> UInt64 {
-        value.utf8.reduce(14695981039346656037) { ($0 ^ UInt64($1)) &* 1099511628211 }
+        palette[Int(FeedItemIdentity.fnv1a(keyword) % UInt64(palette.count))]
     }
 }

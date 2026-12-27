@@ -157,7 +157,7 @@ enum WidgetFeedLoader {
             }
             guard publishedDate <= now.addingTimeInterval(5 * 60),
                   publishedDate >= now.addingTimeInterval(-180 * 24 * 60 * 60) else { return nil }
-            let id = "\(source.platform):\(stableID(entry.link))"
+            let id = "\(source.platform):\(FeedItemIdentity.stableID(entry.link))"
             let keyword = request.term.keyword.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !request.hiddenItemKeys.contains("\(id)::\(keyword)") else { return nil }
             return FeedItem(
@@ -168,37 +168,6 @@ enum WidgetFeedLoader {
                 watch_term_keyword: keyword, fetched_at: iso8601String(from: now), source: source.source
             )
         }
-    }
-
-    // Keep URL identity identical to IngestionService, so host import merges
-    // widget discoveries with the same item from a later full refresh.
-    private static func stableID(_ value: String) -> String {
-        let canonical = canonicalURL(value)
-        var hash: UInt64 = 14695981039346656037
-        for byte in canonical.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 1099511628211
-        }
-        return String(hash)
-    }
-
-    private static func canonicalURL(_ raw: String) -> String {
-        guard var components = URLComponents(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
-              components.scheme != nil, components.host != nil else { return raw }
-        let trackingKeys: Set<String> = [
-            "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
-            "fbclid", "gclid", "dclid", "mc_cid", "mc_eid", "igshid"
-        ]
-        components.queryItems = components.queryItems?.filter { !trackingKeys.contains($0.name.lowercased()) }
-        if components.queryItems?.isEmpty == true { components.queryItems = nil }
-        components.fragment = nil
-        components.scheme = components.scheme?.lowercased()
-        components.host = components.host?.lowercased()
-        if components.path.count > 1 {
-            components.path = components.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-                .isEmpty ? "/" : components.path.replacingOccurrences(of: "/+$", with: "", options: .regularExpression)
-        }
-        return components.string ?? raw
     }
 
     private static func loadData(_ request: URLRequest) async throws -> (Data, URLResponse) {

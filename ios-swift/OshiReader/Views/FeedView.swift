@@ -859,68 +859,46 @@ struct FeedView: View {
 
     @ViewBuilder
     private func feedListRow(for item: FeedItem) -> some View {
-        if horizontalSizeClass == .regular {
-            Button(action: { openFeedItem(item) }) {
-                FeedCard(item: item, isSaved: savedItemIds.contains(item.id), theme: theme)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(theme.colors.primary, lineWidth: selectedItem?.id == item.id ? 2 : 0)
-                    )
-            }
-            .buttonStyle(PlainButtonStyle())
-            .accessibilityIdentifier("feed.card")
-            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                stopFollowingButton(for: item)
-                hidePostButton(for: item)
-                Button(role: .destructive) {
-                    deleteFeedItem(item, clearSelection: true)
-                } label: {
-                    Label(i18n.t("delete"), systemImage: "trash")
+        let isRegularWidth = horizontalSizeClass == .regular
+        Group {
+            if isRegularWidth {
+                Button(action: { openFeedItem(item) }) {
+                    FeedCard(item: item, isSaved: savedItemIds.contains(item.id), theme: theme)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(theme.colors.primary, lineWidth: selectedItem?.id == item.id ? 2 : 0)
+                        )
+                }
+            } else {
+                NavigationLink(value: item) {
+                    FeedCard(item: item, isSaved: savedItemIds.contains(item.id), theme: theme)
                 }
             }
-            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                saveToggleButton(for: item)
-                shareButton(for: item)
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityIdentifier("feed.card")
+        .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            stopFollowingButton(for: item)
+            hidePostButton(for: item)
+            Button(role: .destructive) {
+                deleteFeedItem(item, clearSelection: isRegularWidth)
+            } label: {
+                Label(i18n.t("delete"), systemImage: "trash")
             }
-            .contextMenu {
-                saveToggleButton(for: item)
-                shareButton(for: item)
-                translationToggleButton(for: item)
-                stopFollowingButton(for: item)
-                hidePostButton(for: item)
-            }
-        } else {
-            NavigationLink(value: item) {
-                FeedCard(item: item, isSaved: savedItemIds.contains(item.id), theme: theme)
-            }
-            .buttonStyle(PlainButtonStyle())
-            .accessibilityIdentifier("feed.card")
-            .listRowInsets(EdgeInsets(top: 4, leading: 14, bottom: 4, trailing: 14))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                stopFollowingButton(for: item)
-                hidePostButton(for: item)
-                Button(role: .destructive) {
-                    deleteFeedItem(item, clearSelection: false)
-                } label: {
-                    Label(i18n.t("delete"), systemImage: "trash")
-                }
-            }
-            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                saveToggleButton(for: item)
-                shareButton(for: item)
-            }
-            .contextMenu {
-                saveToggleButton(for: item)
-                shareButton(for: item)
-                translationToggleButton(for: item)
-                stopFollowingButton(for: item)
-                hidePostButton(for: item)
-            }
+        }
+        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            saveToggleButton(for: item)
+            shareButton(for: item)
+        }
+        .contextMenu {
+            saveToggleButton(for: item)
+            shareButton(for: item)
+            translationToggleButton(for: item)
+            stopFollowingButton(for: item)
+            hidePostButton(for: item)
         }
     }
 

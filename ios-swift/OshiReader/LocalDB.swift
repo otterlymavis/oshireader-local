@@ -1412,7 +1412,7 @@ class LocalDB: ObservableObject {
     static func normalizedURLKey(_ rawURL: String) -> String {
         let trimmed = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return "" }
-        guard var components = URLComponents(string: trimmed),
+        guard let components = URLComponents(string: trimmed),
               let scheme = components.scheme?.lowercased(),
               scheme == "http" || scheme == "https" else {
             return trimmed.lowercased()
@@ -1436,28 +1436,8 @@ class LocalDB: ObservableObject {
             }
         }
 
-        components.scheme = "https"
-        components.host = normalizedHost(host)
-        components.fragment = nil
-        if (scheme == "https" && components.port == 443) || (scheme == "http" && components.port == 80) {
-            components.port = nil
-        }
-
-        var path = components.percentEncodedPath
-        while path.count > 1 && path.hasSuffix("/") {
-            path.removeLast()
-        }
-        components.percentEncodedPath = path
-
-        let queryItems = (components.queryItems ?? [])
-            .filter { !isIgnoredURLQueryItem($0.name) }
-            .sorted {
-                if $0.name != $1.name { return $0.name < $1.name }
-                return ($0.value ?? "") < ($1.value ?? "")
-            }
-        components.queryItems = queryItems.isEmpty ? nil : queryItems
-
-        return components.url?.absoluteString ?? trimmed
+        let cleaned = cleanedAddress(components, scheme: scheme, host: host, outputScheme: "https")
+        return cleaned.url?.absoluteString ?? trimmed
     }
 
     static func normalizedTitleKey(_ title: String?) -> String {
@@ -1480,6 +1460,40 @@ class LocalDB: ObservableObject {
 
         text = strippingTrailingPublisherParenthetical(text)
         return normalizedTitleKey(text)
+    }
+
+    /// The clean-up shared by post matching and custom URLs: drops the
+    /// `www.` / `m.` prefix, the fragment, a default port, trailing slashes and
+    /// tracking parameters, and sorts what is left of the query. `scheme` and
+    /// `host` are the address's own, already lowercased.
+    private static func cleanedAddress(
+        _ address: URLComponents,
+        scheme: String,
+        host: String,
+        outputScheme: String
+    ) -> URLComponents {
+        var components = address
+        components.scheme = outputScheme
+        components.host = normalizedHost(host)
+        components.fragment = nil
+        if (scheme == "https" && components.port == 443) || (scheme == "http" && components.port == 80) {
+            components.port = nil
+        }
+
+        var path = components.percentEncodedPath
+        while path.count > 1 && path.hasSuffix("/") {
+            path.removeLast()
+        }
+        components.percentEncodedPath = path
+
+        let queryItems = (components.queryItems ?? [])
+            .filter { !isIgnoredURLQueryItem($0.name) }
+            .sorted {
+                if $0.name != $1.name { return $0.name < $1.name }
+                return ($0.value ?? "") < ($1.value ?? "")
+            }
+        components.queryItems = queryItems.isEmpty ? nil : queryItems
+        return components
     }
 
     private static func normalizedHost(_ host: String) -> String {
@@ -1608,31 +1622,14 @@ class LocalDB: ObservableObject {
                                               options: .regularExpression) != nil
         guard !hasScheme || hasHTTPSScheme || looksLikeHostPort else { return nil }
         let candidate = hasHTTPSScheme ? trimmed : "https://\(trimmed)"
-        guard var components = URLComponents(string: candidate),
+        guard let components = URLComponents(string: candidate),
               let scheme = components.scheme?.lowercased(),
               scheme == "http" || scheme == "https",
               let host = components.host?.lowercased(),
               !host.isEmpty,
               host.contains(".") || host == "localhost" || host.allSatisfy(\.isNumber) else { return nil }
-        components.scheme = scheme
-        components.host = Self.normalizedHost(host)
-        components.fragment = nil
-        if (scheme == "https" && components.port == 443) || (scheme == "http" && components.port == 80) {
-            components.port = nil
-        }
-        var path = components.percentEncodedPath
-        while path.count > 1 && path.hasSuffix("/") {
-            path.removeLast()
-        }
-        components.percentEncodedPath = path
-        let queryItems = (components.queryItems ?? [])
-            .filter { !Self.isIgnoredURLQueryItem($0.name) }
-            .sorted {
-                if $0.name != $1.name { return $0.name < $1.name }
-                return ($0.value ?? "") < ($1.value ?? "")
-            }
-        components.queryItems = queryItems.isEmpty ? nil : queryItems
-        guard let normalized = components.url?.absoluteString else { return nil }
+        let cleaned = cleanedAddress(components, scheme: scheme, host: host, outputScheme: scheme)
+        guard let normalized = cleaned.url?.absoluteString else { return nil }
         let id = "custom:\(normalized.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? normalized)"
         let trimmedTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines)
         return CustomUrl(id: id, url: normalized, title: trimmedTitle?.isEmpty == false ? trimmedTitle : nil, added_at: addedAt)
