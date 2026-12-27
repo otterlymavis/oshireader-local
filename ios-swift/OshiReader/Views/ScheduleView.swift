@@ -79,7 +79,7 @@ struct ScheduleView: View {
         // Re-evaluated each minute so finished entries dim and midnight
         // moves the headings without a data change.
         TimelineView(.everyMinute) { context in
-            let days = days(now: context.date)
+            let days = self.days(now: context.date)
             List {
                 Picker(i18n.t("scheduleScope"), selection: $scope) {
                     Text(i18n.t("all")).tag(Scope.all)

@@ -61,7 +61,7 @@ enum WidgetFeedLoader {
                         parser.shouldProcessNamespaces = true
                         parser.delegate = delegate
                         guard parser.parse(), delegate.recognizedFeedRoot else { return nil }
-                        return items(from: delegate.items, source: source, request: request, now: now)
+                        return Self.items(from: delegate.items, source: source, request: request, now: now)
                     } catch {
                         return nil
                     }

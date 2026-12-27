@@ -799,9 +799,9 @@ final class FeedMergingTests: XCTestCase {
             ($0.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval
         }
         XCTAssertEqual(delayedIntervals.count, 3)
-        XCTAssertEqual(delayedIntervals[0], 15, accuracy: 0.05)
-        XCTAssertEqual(delayedIntervals[1], 30, accuracy: 0.05)
-        XCTAssertEqual(delayedIntervals[2], 45, accuracy: 0.05)
+        XCTAssertEqual(delayedIntervals[0], 15, accuracy: 1)
+        XCTAssertEqual(delayedIntervals[1], 30, accuracy: 1)
+        XCTAssertEqual(delayedIntervals[2], 45, accuracy: 1)
     }
 
     @MainActor
@@ -836,10 +836,12 @@ final class FeedMergingTests: XCTestCase {
         XCTAssertEqual(Set(center.requests.map(\.content.threadIdentifier)), Set(center.requests.map(\.identifier)))
         XCTAssertEqual(center.requests.prefix(1).filter { $0.trigger == nil }.count, 1)
         // First 1 immediate, the other 26 spaced 15s apart -> last at t+390.
+        // The interval is measured from when each request is built, so allow for
+        // a slow machine; a wrong slot would still be 15s off.
         XCTAssertEqual(
             try XCTUnwrap(center.requests.last?.trigger as? UNTimeIntervalNotificationTrigger).timeInterval,
             390,
-            accuracy: 0.1
+            accuracy: 1
         )
     }
 
