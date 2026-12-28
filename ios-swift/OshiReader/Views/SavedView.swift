@@ -25,7 +25,8 @@ struct SavedView: View {
     @StateObject private var i18n = I18nManager.shared
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var selectedPage: SavedPage? = nil
+    @Binding var article: OpenArticle<SavedPage>
+    private var selectedPage: SavedPage? { article.item }
     /// Avoids remapping `db.savedPages` to `FeedItem` on every row/body
     /// re-evaluation — that map is O(n), so doing it per row was O(n²).
     @State private var cachedSavedFeedItems: [FeedItem] = LocalDB.shared.savedPages.map { $0.toFeedItem() }
@@ -50,7 +51,7 @@ struct SavedView: View {
                                 feedItem: page.toFeedItem(),
                                 siblingItems: cachedSavedFeedItems,
                                 onNavigate: { item in
-                                    selectedPage = db.savedPages.first(where: { $0.id == item.id })
+                                    article.open(db.savedPages.first(where: { $0.id == item.id }))
                                 }
                             )
                         } else {
@@ -68,10 +69,16 @@ struct SavedView: View {
                     }
                 }
             } else {
-                NavigationStack {
+                NavigationStack(path: Binding(get: { article.path }, set: { article.setPath($0) })) {
                     mainContentColumn
                         .navigationDestination(for: SavedPage.self) { page in
-                            ReaderView(feedItem: page.toFeedItem(), siblingItems: cachedSavedFeedItems)
+                            ReaderView(
+                                feedItem: page.toFeedItem(),
+                                siblingItems: cachedSavedFeedItems,
+                                onNavigate: { item in
+                                    article.readerMoved(to: db.savedPages.first(where: { $0.id == item.id }))
+                                }
+                            )
                         }
                 }
             }
@@ -118,7 +125,7 @@ struct SavedView: View {
         let isRegularWidth = horizontalSizeClass == .regular
         Group {
             if isRegularWidth {
-                Button(action: { selectedPage = page }) {
+                Button(action: { article.open(page) }) {
                     SavedPageCard(page: page, theme: theme)
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
@@ -139,7 +146,7 @@ struct SavedView: View {
             Button(role: .destructive) {
                 db.removeSaved(id: page.id)
                 if isRegularWidth, selectedPage?.id == page.id {
-                    selectedPage = nil
+                    article.open(nil)
                 }
             } label: {
                 Label(i18n.t("delete"), systemImage: "trash")

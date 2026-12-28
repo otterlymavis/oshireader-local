@@ -127,7 +127,6 @@ struct FeedView: View {
     @StateObject private var intentNavigation = AppIntentNavigationManager.shared
     @State private var mode: Mode = .news
     @State private var showEventEditor = false
-    @State private var schedulePath: [FeedItem] = []
     @State private var selectedKeyword: String? = nil
     @State private var selectedPlatform: String? = nil
     @State private var mediaFilter: String = "all" // "all" | "media_only"
@@ -149,13 +148,15 @@ struct FeedView: View {
     @State private var customUrlTitle = ""
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var selectedItem: FeedItem? = nil
+    @Binding var article: OpenArticle<FeedItem>
+    private var selectedItem: FeedItem? { article.item }
 
     /// Start of the most recent (auto or manual) refresh this session — the
     /// anchor `ForegroundAutoRefresh` measures the user's interval from.
     @State private var lastRefreshStartedAt: Date? = nil
 
-    init() {
+    init(article: Binding<OpenArticle<FeedItem>>) {
+        _article = article
         let db = LocalDB.shared
         let initialFilteredItems = Self.makeFilteredItems(
             db: db,
@@ -251,7 +252,7 @@ struct FeedView: View {
                     
                     NavigationStack {
                         if let item = selectedItem {
-                            ReaderView(feedItem: item, siblingItems: cachedVisibleItems, onNavigate: { selectedItem = $0 })
+                            ReaderView(feedItem: item, siblingItems: cachedVisibleItems, onNavigate: { article.open($0) })
                         } else {
                             VStack(spacing: 16) {
                                 Text("📖")
@@ -266,10 +267,10 @@ struct FeedView: View {
                     }
                 }
             } else {
-                NavigationStack(path: $schedulePath) {
+                NavigationStack(path: Binding(get: { article.path }, set: { article.setPath($0) })) {
                     mainContentColumn
                         .navigationDestination(for: FeedItem.self) { item in
-                            ReaderView(feedItem: item, siblingItems: cachedVisibleItems)
+                            ReaderView(feedItem: item, siblingItems: cachedVisibleItems, onNavigate: { article.readerMoved(to: $0) })
                                 .onAppear { markRecentUse(for: item) }
                         }
                 }
@@ -303,7 +304,7 @@ struct FeedView: View {
         }
         .onReceive(intentNavigation.$pendingSchedule) { isPending in
             guard isPending else { return }
-            schedulePath = []
+            if horizontalSizeClass != .regular { article.open(nil) }
             mode = .schedule
             // Not inside this publish: the store would overwrite it.
             DispatchQueue.main.async { intentNavigation.pendingSchedule = false }
@@ -448,7 +449,7 @@ struct FeedView: View {
         if horizontalSizeClass == .regular {
             openFeedItem(item)
         } else {
-            schedulePath.append(item)
+            article.open(item)
         }
     }
 
@@ -799,7 +800,7 @@ struct FeedView: View {
 
     private func openFeedItem(_ item: FeedItem) {
         markRecentUse(for: item)
-        selectedItem = item
+        article.open(item)
     }
 
     private func platformButtonBackground(isSelected: Bool, metadata: PlatformMetadata) -> Color {
@@ -966,7 +967,7 @@ struct FeedView: View {
     private func deleteFeedItem(_ item: FeedItem, clearSelection: Bool) {
         db.deleteFeedItem(id: item.id, watchTermKeyword: item.watch_term_keyword)
         if clearSelection, selectedItem?.id == item.id {
-            selectedItem = nil
+            article.open(nil)
         }
     }
 
@@ -983,7 +984,7 @@ struct FeedView: View {
             selectedKeyword = nil
         }
         if selectedItem?.watch_term_keyword == term.keyword {
-            selectedItem = nil
+            article.open(nil)
         }
         db.deleteTerm(id: term.id)
     }

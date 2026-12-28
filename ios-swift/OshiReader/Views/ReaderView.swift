@@ -9,6 +9,37 @@ enum ReaderWebLoadState {
     case loaded
     case failed
 }
+/// The article open in one tab. `ContentView` owns it because the phone and
+/// iPad layouts are separate view trees: resizing an iPad window swaps them,
+/// and state kept inside a tab would be lost with the old one.
+struct OpenArticle<Item: Hashable>: Equatable {
+    /// What the reader shows, including after its previous/next buttons.
+    private(set) var item: Item?
+    /// The phone layout's navigation path. Previous/next leave it alone, since
+    /// replacing the pushed element would push a second reader.
+    private(set) var path: [Item] = []
+
+    mutating func open(_ newItem: Item?) {
+        item = newItem
+        path = newItem.map { [$0] } ?? []
+    }
+
+    mutating func setPath(_ newPath: [Item]) {
+        guard newPath != path else { return }
+        path = newPath
+        item = newPath.last
+    }
+
+    /// The phone reader moved to a neighbouring article by itself.
+    mutating func readerMoved(to newItem: Item?) {
+        if let newItem { item = newItem }
+    }
+
+    /// Makes the phone layout start from the article on screen.
+    mutating func syncPath() {
+        path = item.map { [$0] } ?? []
+    }
+}
 
 struct ReaderView: View {
     let feedItem: FeedItem

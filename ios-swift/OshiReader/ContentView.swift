@@ -23,7 +23,11 @@ struct ContentView: View {
     @State private var sidebarVisibility: NavigationSplitViewVisibility = .automatic
     /// iPad portrait or a split-screen window: the sidebar and the 380pt list
     /// together leave the reader a strip too narrow to use.
-    @State private var isNarrowSplit = false
+    private var isNarrowSplit: Bool { splitWidth < Self.minimumWidthForSidebar }
+    @State private var splitWidth: CGFloat = .infinity
+    @State private var feedArticle = OpenArticle<FeedItem>()
+    @State private var searchArticle = OpenArticle<FeedItem>()
+    @State private var savedArticle = OpenArticle<SavedPage>()
     private static let minimumWidthForSidebar: CGFloat = 1000
     
     init() {
@@ -57,42 +61,50 @@ struct ContentView: View {
                 .navigationTitle(i18n.t("appTitle"))
                 .listStyle(.sidebar)
             } detail: {
-                switch selectedTab {
-                case .feed:
-                    FeedView()
-                case .search:
-                    SearchView()
-                case .saved:
-                    SavedView()
-                case .oshi:
-                    OshiView()
-                case .settings:
-                    SettingsView()
+                Group {
+                    switch selectedTab {
+                    case .feed:
+                        FeedView(article: $feedArticle)
+                    case .search:
+                        SearchView(article: $searchArticle)
+                    case .saved:
+                        SavedView(article: $savedArticle)
+                    case .oshi:
+                        OshiView()
+                    case .settings:
+                        SettingsView()
+                    }
                 }
+                // In a narrow window an opened sidebar covers the list
+                // instead of squeezing the reader.
+                .frame(width: isNarrowSplit ? splitWidth : nil)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { splitWidth = $0 }
+            // Decided only once the width is known: asking for the sidebar first
+            // and hiding it in the same layout pass leaves it open at launch.
             .onGeometryChange(for: Bool.self) { $0.size.width < Self.minimumWidthForSidebar } action: { isNarrow in
-                isNarrowSplit = isNarrow
                 sidebarVisibility = isNarrow ? .detailOnly : .all
             }
             .tint(theme.colors.primary)
             .preferredColorScheme(theme.mode == .dark ? .dark : .light)
             } else {
             TabView(selection: $selectedTab) {
-                FeedView()
+                FeedView(article: $feedArticle)
                     .tabItem {
                         Label(i18n.t("tabFeed"), systemImage: "house")
                             .accessibilityIdentifier("tab.feed")
                     }
                     .tag(OshiTab.feed)
                 
-                SearchView()
+                SearchView(article: $searchArticle)
                     .tabItem {
                         Label(i18n.t("tabSearch"), systemImage: "magnifyingglass")
                             .accessibilityIdentifier("tab.search")
                     }
                     .tag(OshiTab.search)
 
-                SavedView()
+                SavedView(article: $savedArticle)
                     .tabItem {
                         Label(i18n.t("tabSaved"), systemImage: "bookmark")
                             .accessibilityIdentifier("tab.saved")
@@ -166,6 +178,17 @@ struct ContentView: View {
             if ProcessInfo.processInfo.arguments.contains("--uitesting-catch-up") {
                 notifications.seedCatchUpForUITesting(count: 3)
             }
+        }
+        .onChange(of: horizontalSizeClass) { _, _ in
+            feedArticle.syncPath()
+            searchArticle.syncPath()
+            savedArticle.syncPath()
+        }
+        .onChange(of: db.activeProfile.id) { _, _ in
+            // These articles belong to the profile that was just left.
+            feedArticle.open(nil)
+            searchArticle.open(nil)
+            savedArticle.open(nil)
         }
         .onChange(of: theme.mode) { _, newMode in
             updateTabBarAppearance(for: newMode)

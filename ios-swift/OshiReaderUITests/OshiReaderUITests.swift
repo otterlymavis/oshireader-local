@@ -236,12 +236,19 @@ final class OshiReaderUITests: XCTestCase {
 
     func testIPadReaderFitsBesideTheList() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad layout only")
-        XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
-
         let headline = app.staticTexts["UITest Oshi headline"]
-        XCTAssertTrue(headline.waitForExistence(timeout: 5))
         let sidebarRow = app.buttons["tab.saved"].firstMatch
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(sidebarRow.waitForExistence(timeout: 5), "Landscape has room for the sidebar")
+        XCUIDevice.shared.orientation = .portrait
+        let sidebarHidden = NSPredicate { _, _ in !(sidebarRow.exists && sidebarRow.isHittable) }
+        wait(for: [expectation(for: sidebarHidden, evaluatedWith: nil)], timeout: 5)
+
+        // Launching in portrait is a separate path from rotating into it.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
         XCTAssertFalse(sidebarRow.exists && sidebarRow.isHittable, "Portrait should start with the sidebar hidden")
         headline.tap()
 
@@ -250,6 +257,20 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertTrue(modeButton.isHittable)
         XCTAssertTrue(app.frame.contains(modeButton.frame))
         keepScreenshot("ipad-portrait")
+
+        let readerFrame = modeButton.frame
+        app.buttons["Show Sidebar"].firstMatch.tap()
+        XCTAssertTrue(sidebarRow.waitForExistence(timeout: 3))
+        sleep(1)
+        keepScreenshot("ipad-portrait-sidebar")
+        XCTAssertEqual(modeButton.frame, readerFrame, "The sidebar should cover the list, not squeeze the reader")
+        XCTAssertTrue(modeButton.isHittable)
+
+        // Leaving the tab and coming back keeps the article open.
+        sidebarRow.tap()
+        XCTAssertTrue(app.staticTexts["UITest saved article"].waitForExistence(timeout: 3))
+        tapTab(index: 0, labels: ["Feed"])
+        XCTAssertTrue(modeButton.waitForExistence(timeout: 5))
 
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(sidebarRow.waitForExistence(timeout: 5), "Landscape has room for the sidebar")

@@ -44,7 +44,8 @@ struct SearchView: View {
     @State private var keyword = ""
     @State private var selectedGroup = ProcessInfo.processInfo.arguments.contains("--uitesting-search-social") ? "Social" : "News"
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @State private var selectedItem: FeedItem? = nil
+    @Binding var article: OpenArticle<FeedItem>
+    private var selectedItem: FeedItem? { article.item }
     @FocusState private var fieldFocused: Bool
     // `staticSearchLinks` never changes at runtime, so this only needs to be
     // rebuilt when `db.customUrls` changes — not on every keystroke re-render.
@@ -117,7 +118,7 @@ struct SearchView: View {
                             ReaderView(
                                 feedItem: item,
                                 siblingItems: cachedSiblingItems,
-                                onNavigate: { selectedItem = $0 }
+                                onNavigate: { article.open($0) }
                             )
                         } else {
                             emptyReaderPrompt
@@ -125,10 +126,14 @@ struct SearchView: View {
                     }
                 }
             } else {
-                NavigationStack {
+                NavigationStack(path: Binding(get: { article.path }, set: { article.setPath($0) })) {
                     mainContentColumn
                         .navigationDestination(for: FeedItem.self) { item in
-                            ReaderView(feedItem: item, siblingItems: cachedSiblingItems)
+                            ReaderView(
+                                feedItem: item,
+                                siblingItems: cachedSiblingItems,
+                                onNavigate: { article.readerMoved(to: $0) }
+                            )
                         }
                 }
             }
@@ -201,7 +206,7 @@ struct SearchView: View {
                 if !keyword.isEmpty {
                     Button {
                         keyword = ""
-                        selectedItem = nil
+                        article.open(nil)
                         fieldFocused = false
                     } label: {
                         Image(systemName: "xmark.circle.fill")
@@ -400,7 +405,7 @@ struct SearchView: View {
     }
 
     private func open(_ link: SearchLink) {
-        selectedItem = feedItem(for: link)
+        article.open(feedItem(for: link))
     }
 
     private func linkRequiresKeyword(_ link: SearchLink) -> Bool {

@@ -560,4 +560,24 @@ extension FeedQueryingTests {
         }
     }
 
+
+    func testOpenArticleSurvivesSwitchingBetweenPhoneAndPadLayouts() {
+        var article = OpenArticle<String>()
+        article.setPath(["first"])
+        XCTAssertEqual(article.item, "first")
+
+        // Next in the phone reader: shown article moves, pushed screen stays.
+        article.readerMoved(to: "second")
+        XCTAssertEqual(article.item, "second")
+        XCTAssertEqual(article.path, ["first"])
+        // SwiftUI writes the unchanged path back; that must not undo the move.
+        article.setPath(["first"])
+        XCTAssertEqual(article.item, "second")
+
+        article.syncPath()
+        XCTAssertEqual(article.path, ["second"])
+
+        article.setPath([])
+        XCTAssertNil(article.item)
+    }
 }
