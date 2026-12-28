@@ -26,6 +26,19 @@ final class I18nTranslationsTests: XCTestCase {
         try super.tearDownWithError()
     }
 
+    func testHintsNameTheScheduleTab() {
+        let i18n = I18nManager.shared
+        let previous = i18n.lang
+        defer { i18n.setLanguage(previous) }
+        for language in ["en", "ja", "zh-TW", "zh-CN"] {
+            i18n.setLanguage(language)
+            for key in ["oshiEventsFooter", "oshiTicketFooterBellOff"] {
+                XCTAssertTrue(i18n.t(key).contains(i18n.t("tabSchedule")), "\(key) \(language)")
+                XCTAssertFalse(i18n.t(key).contains(i18n.t("tabFeed")), "\(key) \(language)")
+            }
+        }
+    }
+
     func testTranslations() throws {
         let i18n = I18nManager.shared
         

@@ -7,6 +7,38 @@ enum OshiTab: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
 }
 
+/// The tab on screen, and whether Settings is open over it: the iPhone's tab
+/// bar holds five tabs, so Settings is a sheet there and a tab only on iPad.
+struct TabSelection: Equatable {
+    var selected: OshiTab {
+        didSet {
+            guard selected != oldValue else { return }
+            if selected == .settings { tabBeforeSettings = oldValue }
+            if oldValue == .settings || oldValue == .oshi { splitViewID += 1 }
+        }
+    }
+    var isShowingSettings = false
+    /// Changes on leaving a tab that pushes pages of its own. The iPad split
+    /// view keeps such a page on screen after its tab is gone, and only
+    /// rebuilding the split view removes it.
+    private(set) var splitViewID = 0
+    /// Where closing the sheet returns to after an iPad window is narrowed.
+    private var tabBeforeSettings: OshiTab = .feed
+
+    init(selected: OshiTab) { self.selected = selected }
+
+    /// Resizing an iPad window moves Settings between the two forms.
+    mutating func layoutChanged(isRegular: Bool) {
+        if isRegular, isShowingSettings {
+            isShowingSettings = false
+            selected = .settings
+        } else if !isRegular, selected == .settings {
+            selected = tabBeforeSettings
+            isShowingSettings = true
+        }
+    }
+}
+
 struct ContentView: View {
     @StateObject private var db = LocalDB.shared
     @StateObject private var theme = ThemeManager.shared
@@ -20,15 +52,13 @@ struct ContentView: View {
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
-    @State private var selectedTab: OshiTab = ProcessInfo.processInfo.arguments.contains("--uitesting-start-search") ? .search : .feed
+    @State private var tabs = TabSelection(selected: ProcessInfo.processInfo.arguments.contains("--uitesting-start-search") ? .search : .feed)
     @State private var pendingShareFailure: CustomUrlAddResult?
     @State private var sidebarVisibility: NavigationSplitViewVisibility = .automatic
     /// iPad portrait or a split-screen window: the sidebar and the 380pt list
     /// together leave the reader a strip too narrow to use.
     private var isNarrowSplit: Bool { splitWidth < Self.minimumWidthForSidebar }
     @State private var splitWidth: CGFloat = .infinity
-    /// The iPhone's tab bar holds five tabs, so Settings is a sheet there.
-    @State private var isShowingSettings = false
     @State private var feedArticle = OpenArticle<FeedItem>()
     @State private var scheduleArticle = OpenArticle<FeedItem>()
     @State private var searchArticle = OpenArticle<FeedItem>()
@@ -47,13 +77,7 @@ struct ContentView: View {
     }
     
     var body: some View {
-        Group {
-            if horizontalSizeClass == .regular {
-                padLayout
-            } else {
-                phoneLayout
-            }
-        }
+        layout
         .font(appearance.appFont)
         .ifLet(appearance.dynamicTypeSizeOverride) { view, size in
             view.environment(\.dynamicTypeSize, size)
@@ -62,7 +86,7 @@ struct ContentView: View {
             if notifications.catchUpItemCount > 0 {
                 HStack(spacing: 12) {
                     Button {
-                        selectedTab = .feed
+                        tabs.selected = .feed
                         notifications.revealCatchUp()
                     } label: {
                         HStack(spacing: 8) {
@@ -107,27 +131,6 @@ struct ContentView: View {
             isRefreshing: refreshCoordinator.isRefreshing,
             performRefresh: { await refresher.refresh() }
         ))
-        .onChange(of: horizontalSizeClass) { _, sizeClass in
-            if sizeClass == .regular, isShowingSettings {
-                isShowingSettings = false
-                selectedTab = .settings
-            } else if sizeClass != .regular, selectedTab == .settings {
-                selectedTab = .feed
-                isShowingSettings = true
-            }
-            feedArticle.syncPath()
-            scheduleArticle.syncPath()
-            searchArticle.syncPath()
-            savedArticle.syncPath()
-        }
-        .onChange(of: db.activeProfile.id) { _, _ in
-            // These belong to the profile that was just left.
-            feedArticle.open(nil)
-            scheduleArticle.open(nil)
-            searchArticle.open(nil)
-            savedArticle.open(nil)
-            searchKeyword = ""
-        }
         .onChange(of: theme.mode) { _, newMode in
             updateTabBarAppearance(for: newMode)
         }
@@ -138,7 +141,7 @@ struct ContentView: View {
                 Task { await CloudSyncManager.shared.syncNow() }
             }
         }
-        .modifier(ShareFailureAlert(failure: $pendingShareFailure, isActive: !isShowingSettings))
+        .modifier(ShareFailureAlert(failure: $pendingShareFailure, isActive: !tabs.isShowingSettings))
         .onOpenURL { url in
             if url.scheme == "oshireader", url.host == "schedule" {
                 intentNavigation.pendingSchedule = true
@@ -154,21 +157,21 @@ struct ContentView: View {
         }
         .onReceive(notificationNavigation.$selectedItem) { item in
             if item != nil {
-                isShowingSettings = false
-                selectedTab = .feed
+                tabs.isShowingSettings = false
+                tabs.selected = .feed
             }
         }
         .onReceive(intentNavigation.$pendingSearchQuery) { query in
             if query != nil {
-                isShowingSettings = false
-                selectedTab = .search
+                tabs.isShowingSettings = false
+                tabs.selected = .search
             }
         }
         .onReceive(intentNavigation.$pendingSchedule) { isPending in
             guard isPending else { return }
-            isShowingSettings = false
+            tabs.isShowingSettings = false
             if horizontalSizeClass != .regular { scheduleArticle.open(nil) }
-            selectedTab = .schedule
+            tabs.selected = .schedule
             // Not inside this publish: the store would overwrite it.
             DispatchQueue.main.async { intentNavigation.pendingSchedule = false }
         }
@@ -177,6 +180,42 @@ struct ContentView: View {
                 ReaderView(feedItem: item)
             }
             .preferredColorScheme(theme.mode == .dark ? .dark : .light)
+        }
+    }
+
+    /// Apart from `body`, which is slow to type-check in one piece.
+    private var layout: some View {
+        Group {
+            if horizontalSizeClass == .regular {
+                padLayout
+            } else {
+                phoneLayout
+            }
+        }
+        .onChange(of: horizontalSizeClass) { _, sizeClass in
+            tabs.layoutChanged(isRegular: sizeClass == .regular)
+            feedArticle.syncPath()
+            scheduleArticle.syncPath()
+            searchArticle.syncPath()
+            savedArticle.syncPath()
+        }
+        .onChange(of: tabs.selected) { _, _ in closeUnsavedPage() }
+        .onChange(of: db.savedPages) { _, _ in closeUnsavedPage() }
+        .onChange(of: db.terms) { oldTerms, newTerms in
+            // Search is left alone: its results don't depend on following.
+            let removed = Set(oldTerms.map(\.keyword)).subtracting(newTerms.map(\.keyword))
+            guard !removed.isEmpty else { return }
+            // iCloud can delete a keyword too; don't close a post being read.
+            if tabs.selected != .feed { feedArticle.close { removed.contains($0.watch_term_keyword) } }
+            if tabs.selected != .schedule { scheduleArticle.close { removed.contains($0.watch_term_keyword) } }
+        }
+        .onChange(of: db.activeProfile.id) { _, _ in
+            // These belong to the profile that was just left.
+            feedArticle.open(nil)
+            scheduleArticle.open(nil)
+            searchArticle.open(nil)
+            savedArticle.open(nil)
+            searchKeyword = ""
         }
     }
 
@@ -189,7 +228,7 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(title(for: tab))
-                    .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
+                    .accessibilityAddTraits(tabs.selected == tab ? .isSelected : [])
                     .accessibilityIdentifier("tab.\(tab.rawValue)")
                     .accessibilityAction { selectFromSidebar(tab) }
                     .listRowInsets(EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6))
@@ -201,7 +240,7 @@ struct ContentView: View {
             .listStyle(.sidebar)
         } detail: {
             Group {
-                switch selectedTab {
+                switch tabs.selected {
                 case .feed:
                     FeedView(article: $feedArticle)
                 case .schedule:
@@ -227,12 +266,13 @@ struct ContentView: View {
         .onGeometryChange(for: Bool.self) { $0.size.width < Self.minimumWidthForSidebar } action: { isNarrow in
             sidebarVisibility = isNarrow ? .detailOnly : .all
         }
+        .id(tabs.splitViewID)
         .tint(theme.colors.primary)
         .preferredColorScheme(theme.mode == .dark ? .dark : .light)
     }
 
     private var phoneLayout: some View {
-        TabView(selection: $selectedTab) {
+        TabView(selection: $tabs.selected) {
             FeedView(article: $feedArticle)
                 .tabItem {
                     Label(i18n.t("tabFeed"), systemImage: "house")
@@ -272,12 +312,12 @@ struct ContentView: View {
         // Ensure standard backgrounds
         .background(theme.colors.bg.ignoresSafeArea())
         .preferredColorScheme(theme.mode == .dark ? .dark : .light)
-        .environment(\.showSettings) { isShowingSettings = true }
-        .sheet(isPresented: $isShowingSettings, onDismiss: fillEmptySearch) {
-            SettingsView(onClose: { isShowingSettings = false })
+        .environment(\.showSettings) { tabs.isShowingSettings = true }
+        .sheet(isPresented: $tabs.isShowingSettings, onDismiss: fillEmptySearch) {
+            SettingsView(onClose: { tabs.isShowingSettings = false })
                 .tint(theme.colors.primary)
                 .preferredColorScheme(theme.mode == .dark ? .dark : .light)
-                .modifier(ShareFailureAlert(failure: $pendingShareFailure, isActive: isShowingSettings))
+                .modifier(ShareFailureAlert(failure: $pendingShareFailure, isActive: tabs.isShowingSettings))
         }
     }
 
@@ -285,6 +325,13 @@ struct ContentView: View {
     /// Settings sheet over it is no reappearance.
     private func fillEmptySearch() {
         if searchKeyword.isEmpty { searchKeyword = db.terms.first(where: \.is_active)?.keyword ?? "" }
+    }
+
+    /// Waits until the tab is left, so a tap on the reader's bookmark button
+    /// can be undone.
+    private func closeUnsavedPage() {
+        guard tabs.selected != .saved else { return }
+        savedArticle.close { page in !db.savedPages.contains { $0.id == page.id } }
     }
 
     /// Surfaces the first failure from a Share Extension drain — mirrors
@@ -313,12 +360,12 @@ struct ContentView: View {
     }
 
     private func selectFromSidebar(_ tab: OshiTab) {
-        selectedTab = tab
+        tabs.selected = tab
         if isNarrowSplit { sidebarVisibility = .detailOnly }
     }
 
     private func sidebarRowContent(for tab: OshiTab) -> some View {
-        let isSelected = selectedTab == tab
+        let isSelected = tabs.selected == tab
 
         return HStack {
             Image(systemName: icon(for: tab))

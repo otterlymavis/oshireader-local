@@ -580,4 +580,59 @@ extension FeedQueryingTests {
         article.setPath([])
         XCTAssertNil(article.item)
     }
+
+    func testNarrowingAWindowWithSettingsOpenReturnsToTheEarlierTab() {
+        // Chosen in the iPad sidebar, then the window is narrowed.
+        var tabs = TabSelection(selected: .feed)
+        tabs.selected = .saved
+        tabs.selected = .settings
+        tabs.selected = .settings
+        tabs.layoutChanged(isRegular: false)
+        XCTAssertEqual(tabs.selected, .saved)
+        XCTAssertTrue(tabs.isShowingSettings)
+
+        // Opened as a sheet, widened, then narrowed again.
+        tabs.selected = .search
+        tabs.layoutChanged(isRegular: true)
+        XCTAssertEqual(tabs.selected, .settings)
+        XCTAssertFalse(tabs.isShowingSettings)
+        tabs.layoutChanged(isRegular: false)
+        XCTAssertEqual(tabs.selected, .search)
+        XCTAssertTrue(tabs.isShowingSettings)
+
+        // Without Settings a resize changes nothing.
+        tabs.isShowingSettings = false
+        let before = tabs
+        tabs.layoutChanged(isRegular: true)
+        tabs.layoutChanged(isRegular: false)
+        XCTAssertEqual(tabs, before)
+    }
+
+    func testLeavingATabWithPushedPagesRebuildsTheSplitView() {
+        var tabs = TabSelection(selected: .feed)
+        tabs.selected = .saved
+        tabs.selected = .settings
+        XCTAssertEqual(tabs.splitViewID, 0)
+        tabs.selected = .settings
+        XCTAssertEqual(tabs.splitViewID, 0)
+        tabs.selected = .oshi
+        XCTAssertEqual(tabs.splitViewID, 1)
+        tabs.selected = .feed
+        XCTAssertEqual(tabs.splitViewID, 2)
+    }
+
+    func testOpenArticleClosesOnlyWhenItIsGone() {
+        var article = OpenArticle<String>()
+        article.close { _ in true }
+        XCTAssertNil(article.item)
+
+        // The one on screen counts, not the one first opened.
+        article.open("first")
+        article.readerMoved(to: "second")
+        article.close { $0 == "first" }
+        XCTAssertEqual(article.item, "second")
+        article.close { $0 == "second" }
+        XCTAssertNil(article.item)
+        XCTAssertEqual(article.path, [])
+    }
 }

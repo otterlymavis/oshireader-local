@@ -146,6 +146,9 @@ struct NotificationSettingsView: View {
                     get: { eventReminderMinutes },
                     set: {
                         eventReminderMinutes = $0
+                        // The Schedule list may be under this sheet, and its
+                        // bells depend on a setting it doesn't observe.
+                        LocalDB.shared.objectWillChange.send()
                         EventReminderSettings.save($0)
                         Task { await EventReminderScheduler.shared.reschedule() }
                     }

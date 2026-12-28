@@ -342,6 +342,7 @@ private struct ScheduleRow: View {
             Spacer(minLength: 0)
             if remindsMe {
                 Image(systemName: "bell.fill").font(.caption2).foregroundColor(theme.colors.primary)
+                    .accessibilityLabel(I18nManager.shared.t("eventReminders"))
             }
             if let thumbnail = event.thumbnailURL.flatMap(URL.init(string:)) {
                 FeedThumbnailView(url: thumbnail, size: 44)

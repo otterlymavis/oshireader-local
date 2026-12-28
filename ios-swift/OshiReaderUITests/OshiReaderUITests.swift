@@ -315,6 +315,53 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertFalse(close.exists)
     }
 
+    func testDeletingAKeywordInSettingsClosesItsArticleOnIPad() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad layout only")
+        openTab("feed")
+        let headline = app.staticTexts["UITest Oshi headline"]
+        XCTAssertTrue(headline.waitForExistence(timeout: 5))
+        headline.tap()
+        let modeButton = app.buttons["reader.modeToggleButton"].firstMatch
+        XCTAssertTrue(modeButton.waitForExistence(timeout: 5))
+
+        openTab("settings")
+        let row = waitForElement(identifier: "settings.keywordRow.UITest Oshi", timeout: 3, swipes: 6)
+        XCTAssertTrue(row.waitForExistence(timeout: 2))
+        row.swipeLeft()
+        let delete = app.buttons["Delete"].firstMatch
+        if delete.waitForExistence(timeout: 2) { delete.tap() }
+        XCTAssertTrue(row.waitForNonExistence(timeout: 3))
+
+        openTab("feed")
+        XCTAssertTrue(app.buttons["feed.addCustomUrlButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(modeButton.waitForExistence(timeout: 2), "The deleted keyword's article should be closed")
+    }
+
+    func testSidebarLeavesAPushedSettingsPageOnIPad() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad layout only")
+        openTab("settings")
+        XCTAssertTrue(openSettingsSubpage(link: "settings.notificationsLink", screenIdentifier: "settings.notificationsScreen"))
+        openTab("schedule")
+        XCTAssertTrue(app.buttons["schedule.addButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["settings.notificationsScreen"].exists)
+    }
+
+    func testUnsavedPageStaysOpenUntilTheTabChanges() throws {
+        openTab("saved")
+        let saved = app.staticTexts["UITest saved article"].firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 3))
+        saved.tap()
+        let bookmark = app.buttons["reader.bookmarkButton"].firstMatch
+        XCTAssertTrue(bookmark.waitForExistence(timeout: 5))
+        bookmark.tap()
+        sleep(1)
+        XCTAssertTrue(bookmark.exists, "Unsaving should not close the page being read")
+
+        openTab("feed")
+        openTab("saved")
+        XCTAssertFalse(bookmark.waitForExistence(timeout: 2), "The page is no longer saved")
+    }
+
     private func keepScreenshot(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
@@ -410,6 +457,37 @@ final class OshiReaderUITests: XCTestCase {
         app.buttons["All"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["My own concert"].waitForExistence(timeout: 3)
             || app.buttons.containing(NSPredicate(format: "label CONTAINS %@", "My own concert")).firstMatch.exists)
+    }
+
+    /// Settings covers the list on iPhone, so closing it is no reappearance.
+    func testReminderSettingUpdatesTheScheduleBells() throws {
+        app.terminate()
+        app.launchArguments = ["--uitesting", "--uitesting-schedule"]
+        app.launch()
+
+        openTab("schedule")
+        let show = app.buttons["schedule.row.ui-tv"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        let labelWithBell = show.label
+
+        openTab("settings")
+        XCTAssertTrue(openSettingsSubpage(link: "settings.notificationsLink", screenIdentifier: "settings.notificationsScreen"))
+        let picker = waitForElement(identifier: "settings.eventReminderPicker", timeout: 2, swipes: 6)
+        picker.tap()
+        let off = app.buttons["Off"].firstMatch
+        XCTAssertTrue(off.waitForExistence(timeout: 3))
+        off.tap()
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            openTab("schedule")
+        } else {
+            navigateBack()
+            app.buttons["settings.closeButton"].tap()
+        }
+
+        XCTAssertTrue(show.waitForExistence(timeout: 3))
+        // Well under the minute after which the list redraws by itself.
+        let bellGone = NSPredicate { _, _ in show.label != labelWithBell }
+        wait(for: [expectation(for: bellGone, evaluatedWith: nil)], timeout: 5)
     }
 
     func testSearchFlow() throws {

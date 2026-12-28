@@ -35,6 +35,11 @@ struct OpenArticle<Item: Hashable>: Equatable {
         if let newItem { item = newItem }
     }
 
+    /// Closes the article when what it was opened from is gone.
+    mutating func close(where isGone: (Item) -> Bool) {
+        if let item, isGone(item) { open(nil) }
+    }
+
     /// Makes the phone layout start from the article on screen.
     mutating func syncPath() {
         path = item.map { [$0] } ?? []

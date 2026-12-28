@@ -226,10 +226,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "添加演唱会或见面会，即可倒数并跟踪抽选和付款。新闻中找到的演唱会也会显示在这里。"
         ],
         "oshiEventsFooter": [
-            "en": "TV, streams and releases are in Feed → Schedule.",
-            "ja": "テレビ・配信・リリースは「フィード」→「スケジュール」にあります。",
-            "zh-TW": "電視、直播與發行請見「動態」→「行程」。",
-            "zh-CN": "电视、直播和发行请见“动态”→“日程”。"
+            "en": "TV, streams and releases are in the Schedule tab.",
+            "ja": "テレビ・配信・リリースは「スケジュール」タブにあります。",
+            "zh-TW": "電視、直播與發行請見「行程」分頁。",
+            "zh-CN": "电视、直播和发行请见“日程”标签页。"
         ],
         "oshiVenue": [
             "en": "Venue",
@@ -274,10 +274,10 @@ class I18nManager: ObservableObject {
             "zh-CN": "会在前一天晚上和当天早上提醒你。"
         ],
         "oshiTicketFooterBellOff": [
-            "en": "This event's bell is off, so you won't be reminded. Turn it on in Feed → Schedule.",
-            "ja": "この予定のベルがオフのため、お知らせしません。「フィード」→「スケジュール」でオンにできます。",
-            "zh-TW": "此行程的鈴鐺已關閉，不會提醒你。可在「動態」→「行程」中開啟。",
-            "zh-CN": "此日程的铃铛已关闭，不会提醒你。可在“动态”→“日程”中打开。"
+            "en": "This event's bell is off, so you won't be reminded. Turn it on in the Schedule tab.",
+            "ja": "この予定のベルがオフのため、お知らせしません。「スケジュール」タブでオンにできます。",
+            "zh-TW": "此行程的鈴鐺已關閉，不會提醒你。可在「行程」分頁中開啟。",
+            "zh-CN": "此日程的铃铛已关闭，不会提醒你。可在“日程”标签页中打开。"
         ],
         "oshiBirthdayFooter": [
             "en": "You'll be reminded at 9:00 on the day.",

@@ -2511,7 +2511,11 @@ class LocalDB: ObservableObject {
         UserDefaults.standard.set("en", forKey: profileKey("selected_lang"))
 
         let now = iso8601String(from: Date())
-        let term = WatchTerm(id: "ui-term-oshitest", keyword: "UITest Oshi", collection_mode: "all_info", is_active: true, created_at: now)
+        let term = WatchTerm(
+            id: "ui-term-oshitest", keyword: "UITest Oshi", collection_mode: "all_info", is_active: true,
+            // Entries found for a keyword show a bell only while its alerts are on.
+            notify_on_new: ProcessInfo.processInfo.arguments.contains("--uitesting-schedule"), created_at: now
+        )
         let feedItem = FeedItem(
             id: "ui-feed-reader",
             platform: "news",
@@ -2614,6 +2618,7 @@ class LocalDB: ObservableObject {
             // previous UI test flipped would leak into the next launch.
             self.hidesOldDiscussionThreads = false
             UserDefaults.standard.removeObject(forKey: self.profileKey(Self.hideOldDiscussionThreadsKey))
+            UserDefaults.standard.removeObject(forKey: self.profileKey(EventReminderSettings.storageKey))
             // Do NOT persist fixture data — only seed in-memory so nothing stains the
             // container after the test process exits.
             UserDefaults.standard.removeObject(forKey: self.profileKey("wallpaper_url"))
