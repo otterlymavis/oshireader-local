@@ -266,9 +266,19 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertEqual(modeButton.frame, readerFrame, "The sidebar should cover the list, not squeeze the reader")
         XCTAssertTrue(modeButton.isHittable)
 
-        // Leaving the tab and coming back keeps the article open.
-        sidebarRow.tap()
+        // Leaving a tab and coming back keeps the typed search and the article.
+        tapTab(index: 1, labels: ["Search"])
+        let searchField = app.textFields["search.keywordField"].firstMatch
+        XCTAssertTrue(searchField.waitForExistence(timeout: 3))
+        searchField.tap()
+        searchField.typeText("zz")
+        let typed = searchField.value as? String
+        XCTAssertTrue(typed?.contains("zz") ?? false)
+        tapTab(index: 2, labels: ["Saved"])
         XCTAssertTrue(app.staticTexts["UITest saved article"].waitForExistence(timeout: 3))
+        tapTab(index: 1, labels: ["Search"])
+        XCTAssertTrue(searchField.waitForExistence(timeout: 3))
+        XCTAssertEqual(searchField.value as? String, typed)
         tapTab(index: 0, labels: ["Feed"])
         XCTAssertTrue(modeButton.waitForExistence(timeout: 5))
 

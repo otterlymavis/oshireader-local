@@ -1010,7 +1010,12 @@ struct WebViewHelper: UIViewRepresentable, Equatable {
             // (unzoomed) scale — match that baseline rather than carrying
             // over whatever zoom level the previous article was left at.
             context.coordinator.lastAppliedZoomScale = 1.0
-            onLoadStateChange(.loading)
+            // Not inside this view update; a later request reports for itself.
+            let coordinator = context.coordinator
+            DispatchQueue.main.async {
+                guard coordinator.currentRequestURL == requestURL else { return }
+                onLoadStateChange(.loading)
+            }
             if ProcessInfo.processInfo.arguments.contains("--uitesting-reader-images") {
                 uiView.loadHTMLString(Self.uiTestImageFixtureHTML, baseURL: url)
             } else {

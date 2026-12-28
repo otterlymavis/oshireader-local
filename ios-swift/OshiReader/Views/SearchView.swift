@@ -41,8 +41,8 @@ struct SearchView: View {
     @StateObject private var i18n = I18nManager.shared
     @StateObject private var intentNavigation = AppIntentNavigationManager.shared
 
-    @State private var keyword = ""
-    @State private var selectedGroup = ProcessInfo.processInfo.arguments.contains("--uitesting-search-social") ? "Social" : "News"
+    @Binding var keyword: String
+    @Binding var selectedGroup: String
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Binding var article: OpenArticle<FeedItem>
     private var selectedItem: FeedItem? { article.item }
@@ -144,13 +144,12 @@ struct SearchView: View {
             } else if keyword.isEmpty, let first = activeTerms.first?.keyword {
                 keyword = first
             }
+            leaveEmptyCustomGroup()
             rebuildSiblingItems()
         }
         .onChange(of: db.customUrls) { _, newValue in
             cachedGroupedLinks = Self.makeGroupedLinks(customUrls: newValue)
-            if selectedGroup == "Custom", customSearchLinks.isEmpty {
-                selectedGroup = "News"
-            }
+            leaveEmptyCustomGroup()
             rebuildSiblingItems()
         }
         .onChange(of: selectedGroup) { _, _ in rebuildSiblingItems() }
@@ -159,6 +158,12 @@ struct SearchView: View {
             if let pendingQuery {
                 applyPendingSearchQuery(pendingQuery)
             }
+        }
+    }
+
+    private func leaveEmptyCustomGroup() {
+        if selectedGroup == "Custom", customSearchLinks.isEmpty {
+            selectedGroup = "News"
         }
     }
 

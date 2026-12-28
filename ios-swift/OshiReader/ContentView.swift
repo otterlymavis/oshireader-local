@@ -27,6 +27,8 @@ struct ContentView: View {
     @State private var splitWidth: CGFloat = .infinity
     @State private var feedArticle = OpenArticle<FeedItem>()
     @State private var searchArticle = OpenArticle<FeedItem>()
+    @State private var searchKeyword = ""
+    @State private var searchGroup = ProcessInfo.processInfo.arguments.contains("--uitesting-search-social") ? "Social" : "News"
     @State private var savedArticle = OpenArticle<SavedPage>()
     private static let minimumWidthForSidebar: CGFloat = 1000
     
@@ -42,93 +44,9 @@ struct ContentView: View {
     var body: some View {
         Group {
             if horizontalSizeClass == .regular {
-            NavigationSplitView(columnVisibility: $sidebarVisibility) {
-                List {
-                    ForEach(OshiTab.allCases) { tab in
-                        Button(action: { selectFromSidebar(tab) }) {
-                            sidebarRowContent(for: tab)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(title(for: tab))
-                        .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
-                        .accessibilityIdentifier("tab.\(tab.rawValue)")
-                        .accessibilityAction { selectFromSidebar(tab) }
-                        .listRowInsets(EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6))
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                    }
-                }
-                .navigationTitle(i18n.t("appTitle"))
-                .listStyle(.sidebar)
-            } detail: {
-                Group {
-                    switch selectedTab {
-                    case .feed:
-                        FeedView(article: $feedArticle)
-                    case .search:
-                        SearchView(article: $searchArticle)
-                    case .saved:
-                        SavedView(article: $savedArticle)
-                    case .oshi:
-                        OshiView()
-                    case .settings:
-                        SettingsView()
-                    }
-                }
-                // In a narrow window an opened sidebar covers the list
-                // instead of squeezing the reader.
-                .frame(width: isNarrowSplit ? splitWidth : nil)
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { splitWidth = $0 }
-            // Decided only once the width is known: asking for the sidebar first
-            // and hiding it in the same layout pass leaves it open at launch.
-            .onGeometryChange(for: Bool.self) { $0.size.width < Self.minimumWidthForSidebar } action: { isNarrow in
-                sidebarVisibility = isNarrow ? .detailOnly : .all
-            }
-            .tint(theme.colors.primary)
-            .preferredColorScheme(theme.mode == .dark ? .dark : .light)
+                padLayout
             } else {
-            TabView(selection: $selectedTab) {
-                FeedView(article: $feedArticle)
-                    .tabItem {
-                        Label(i18n.t("tabFeed"), systemImage: "house")
-                            .accessibilityIdentifier("tab.feed")
-                    }
-                    .tag(OshiTab.feed)
-                
-                SearchView(article: $searchArticle)
-                    .tabItem {
-                        Label(i18n.t("tabSearch"), systemImage: "magnifyingglass")
-                            .accessibilityIdentifier("tab.search")
-                    }
-                    .tag(OshiTab.search)
-
-                SavedView(article: $savedArticle)
-                    .tabItem {
-                        Label(i18n.t("tabSaved"), systemImage: "bookmark")
-                            .accessibilityIdentifier("tab.saved")
-                    }
-                    .tag(OshiTab.saved)
-                
-                OshiView()
-                    .tabItem {
-                        Label(i18n.t("tabOshi"), systemImage: "star")
-                            .accessibilityIdentifier("tab.oshi")
-                    }
-                    .tag(OshiTab.oshi)
-                
-                SettingsView()
-                    .tabItem {
-                        Label(i18n.t("tabSettings"), systemImage: "gearshape")
-                            .accessibilityIdentifier("tab.settings")
-                    }
-                    .tag(OshiTab.settings)
-            }
-            .tint(theme.colors.primary)
-            // Ensure standard backgrounds
-            .background(theme.colors.bg.ignoresSafeArea())
-            .preferredColorScheme(theme.mode == .dark ? .dark : .light)
+                phoneLayout
             }
         }
         .font(appearance.appFont)
@@ -185,10 +103,11 @@ struct ContentView: View {
             savedArticle.syncPath()
         }
         .onChange(of: db.activeProfile.id) { _, _ in
-            // These articles belong to the profile that was just left.
+            // These belong to the profile that was just left.
             feedArticle.open(nil)
             searchArticle.open(nil)
             savedArticle.open(nil)
+            searchKeyword = ""
         }
         .onChange(of: theme.mode) { _, newMode in
             updateTabBarAppearance(for: newMode)
@@ -243,6 +162,98 @@ struct ContentView: View {
             }
             .preferredColorScheme(theme.mode == .dark ? .dark : .light)
         }
+    }
+
+    private var padLayout: some View {
+        NavigationSplitView(columnVisibility: $sidebarVisibility) {
+            List {
+                ForEach(OshiTab.allCases) { tab in
+                    Button(action: { selectFromSidebar(tab) }) {
+                        sidebarRowContent(for: tab)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(title(for: tab))
+                    .accessibilityAddTraits(selectedTab == tab ? .isSelected : [])
+                    .accessibilityIdentifier("tab.\(tab.rawValue)")
+                    .accessibilityAction { selectFromSidebar(tab) }
+                    .listRowInsets(EdgeInsets(top: 2, leading: 6, bottom: 2, trailing: 6))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+            }
+            .navigationTitle(i18n.t("appTitle"))
+            .listStyle(.sidebar)
+        } detail: {
+            Group {
+                switch selectedTab {
+                case .feed:
+                    FeedView(article: $feedArticle)
+                case .search:
+                    SearchView(keyword: $searchKeyword, selectedGroup: $searchGroup, article: $searchArticle)
+                case .saved:
+                    SavedView(article: $savedArticle)
+                case .oshi:
+                    OshiView()
+                case .settings:
+                    SettingsView()
+                }
+            }
+            // In a narrow window an opened sidebar covers the list
+            // instead of squeezing the reader.
+            .frame(width: isNarrowSplit ? splitWidth : nil)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { splitWidth = $0 }
+        // Decided only once the width is known: asking for the sidebar first
+        // and hiding it in the same layout pass leaves it open at launch.
+        .onGeometryChange(for: Bool.self) { $0.size.width < Self.minimumWidthForSidebar } action: { isNarrow in
+            sidebarVisibility = isNarrow ? .detailOnly : .all
+        }
+        .tint(theme.colors.primary)
+        .preferredColorScheme(theme.mode == .dark ? .dark : .light)
+    }
+
+    private var phoneLayout: some View {
+        TabView(selection: $selectedTab) {
+            FeedView(article: $feedArticle)
+                .tabItem {
+                    Label(i18n.t("tabFeed"), systemImage: "house")
+                        .accessibilityIdentifier("tab.feed")
+                }
+                .tag(OshiTab.feed)
+
+            SearchView(keyword: $searchKeyword, selectedGroup: $searchGroup, article: $searchArticle)
+                .tabItem {
+                    Label(i18n.t("tabSearch"), systemImage: "magnifyingglass")
+                        .accessibilityIdentifier("tab.search")
+                }
+                .tag(OshiTab.search)
+
+            SavedView(article: $savedArticle)
+                .tabItem {
+                    Label(i18n.t("tabSaved"), systemImage: "bookmark")
+                        .accessibilityIdentifier("tab.saved")
+                }
+                .tag(OshiTab.saved)
+
+            OshiView()
+                .tabItem {
+                    Label(i18n.t("tabOshi"), systemImage: "star")
+                        .accessibilityIdentifier("tab.oshi")
+                }
+                .tag(OshiTab.oshi)
+
+            SettingsView()
+                .tabItem {
+                    Label(i18n.t("tabSettings"), systemImage: "gearshape")
+                        .accessibilityIdentifier("tab.settings")
+                }
+                .tag(OshiTab.settings)
+        }
+        .tint(theme.colors.primary)
+        // Ensure standard backgrounds
+        .background(theme.colors.bg.ignoresSafeArea())
+        .preferredColorScheme(theme.mode == .dark ? .dark : .light)
     }
 
     /// Surfaces the first failure from a Share Extension drain — mirrors
