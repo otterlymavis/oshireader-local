@@ -189,6 +189,7 @@ struct SearchView: View {
         .background(theme.colors.bg)
         .navigationTitle(i18n.t("tabSearch"))
         .navigationBarTitleDisplayMode(.inline)
+        .settingsToolbarButton()
     }
 
     private var searchBox: some View {

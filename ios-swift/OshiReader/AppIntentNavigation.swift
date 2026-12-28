@@ -8,7 +8,7 @@ final class AppIntentNavigationManager: ObservableObject {
     static let shared = AppIntentNavigationManager()
 
     @Published var pendingSearchQuery: String?
-    /// Set by a widget or reminder tap; `FeedView` switches to the schedule and clears it.
+    /// Set by a widget or reminder tap; `ContentView` switches to the Schedule tab and clears it.
     @Published var pendingSchedule = false
 
     private init() {}

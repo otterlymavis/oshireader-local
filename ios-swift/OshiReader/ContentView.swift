@@ -3,7 +3,7 @@ import UIKit
 import UserNotifications
 
 enum OshiTab: String, CaseIterable, Identifiable, Hashable {
-    case feed, search, saved, oshi, settings
+    case feed, schedule, search, saved, oshi, settings
     var id: String { rawValue }
 }
 
@@ -15,6 +15,8 @@ struct ContentView: View {
     @StateObject private var notificationNavigation = NotificationNavigationManager.shared
     @StateObject private var notifications = NotificationManager.shared
     @StateObject private var intentNavigation = AppIntentNavigationManager.shared
+    @StateObject private var refreshCoordinator = LocalRefreshCoordinator.shared
+    @StateObject private var refresher = ForegroundRefresher.shared
     
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.scenePhase) private var scenePhase
@@ -25,7 +27,10 @@ struct ContentView: View {
     /// together leave the reader a strip too narrow to use.
     private var isNarrowSplit: Bool { splitWidth < Self.minimumWidthForSidebar }
     @State private var splitWidth: CGFloat = .infinity
+    /// The iPhone's tab bar holds five tabs, so Settings is a sheet there.
+    @State private var isShowingSettings = false
     @State private var feedArticle = OpenArticle<FeedItem>()
+    @State private var scheduleArticle = OpenArticle<FeedItem>()
     @State private var searchArticle = OpenArticle<FeedItem>()
     @State private var searchKeyword = ""
     @State private var searchGroup = ProcessInfo.processInfo.arguments.contains("--uitesting-search-social") ? "Social" : "News"
@@ -97,14 +102,28 @@ struct ContentView: View {
                 notifications.seedCatchUpForUITesting(count: 3)
             }
         }
-        .onChange(of: horizontalSizeClass) { _, _ in
+        .modifier(ForegroundAutoRefresh(
+            lastRefreshStartedAt: refresher.lastStartedAt,
+            isRefreshing: refreshCoordinator.isRefreshing,
+            performRefresh: { await refresher.refresh() }
+        ))
+        .onChange(of: horizontalSizeClass) { _, sizeClass in
+            if sizeClass == .regular, isShowingSettings {
+                isShowingSettings = false
+                selectedTab = .settings
+            } else if sizeClass != .regular, selectedTab == .settings {
+                selectedTab = .feed
+                isShowingSettings = true
+            }
             feedArticle.syncPath()
+            scheduleArticle.syncPath()
             searchArticle.syncPath()
             savedArticle.syncPath()
         }
         .onChange(of: db.activeProfile.id) { _, _ in
             // These belong to the profile that was just left.
             feedArticle.open(nil)
+            scheduleArticle.open(nil)
             searchArticle.open(nil)
             savedArticle.open(nil)
             searchKeyword = ""
@@ -119,17 +138,7 @@ struct ContentView: View {
                 Task { await CloudSyncManager.shared.syncNow() }
             }
         }
-        .alert(
-            i18n.t("shareAddFailedTitle"),
-            isPresented: Binding(
-                get: { pendingShareFailure != nil },
-                set: { if !$0 { pendingShareFailure = nil } }
-            )
-        ) {
-            Button(i18n.t("ok"), role: .cancel) {}
-        } message: {
-            Text(pendingShareFailureMessage)
-        }
+        .modifier(ShareFailureAlert(failure: $pendingShareFailure, isActive: !isShowingSettings))
         .onOpenURL { url in
             if url.scheme == "oshireader", url.host == "schedule" {
                 intentNavigation.pendingSchedule = true
@@ -145,16 +154,23 @@ struct ContentView: View {
         }
         .onReceive(notificationNavigation.$selectedItem) { item in
             if item != nil {
+                isShowingSettings = false
                 selectedTab = .feed
             }
         }
         .onReceive(intentNavigation.$pendingSearchQuery) { query in
             if query != nil {
+                isShowingSettings = false
                 selectedTab = .search
             }
         }
         .onReceive(intentNavigation.$pendingSchedule) { isPending in
-            if isPending { selectedTab = .feed }
+            guard isPending else { return }
+            isShowingSettings = false
+            if horizontalSizeClass != .regular { scheduleArticle.open(nil) }
+            selectedTab = .schedule
+            // Not inside this publish: the store would overwrite it.
+            DispatchQueue.main.async { intentNavigation.pendingSchedule = false }
         }
         .sheet(item: $notificationNavigation.selectedItem) { item in
             NavigationStack {
@@ -188,6 +204,8 @@ struct ContentView: View {
                 switch selectedTab {
                 case .feed:
                     FeedView(article: $feedArticle)
+                case .schedule:
+                    ScheduleTabView(article: $scheduleArticle)
                 case .search:
                     SearchView(keyword: $searchKeyword, selectedGroup: $searchGroup, article: $searchArticle)
                 case .saved:
@@ -222,6 +240,13 @@ struct ContentView: View {
                 }
                 .tag(OshiTab.feed)
 
+            ScheduleTabView(article: $scheduleArticle)
+                .tabItem {
+                    Label(i18n.t("tabSchedule"), systemImage: "calendar")
+                        .accessibilityIdentifier("tab.schedule")
+                }
+                .tag(OshiTab.schedule)
+
             SearchView(keyword: $searchKeyword, selectedGroup: $searchGroup, article: $searchArticle)
                 .tabItem {
                     Label(i18n.t("tabSearch"), systemImage: "magnifyingglass")
@@ -242,18 +267,24 @@ struct ContentView: View {
                         .accessibilityIdentifier("tab.oshi")
                 }
                 .tag(OshiTab.oshi)
-
-            SettingsView()
-                .tabItem {
-                    Label(i18n.t("tabSettings"), systemImage: "gearshape")
-                        .accessibilityIdentifier("tab.settings")
-                }
-                .tag(OshiTab.settings)
         }
         .tint(theme.colors.primary)
         // Ensure standard backgrounds
         .background(theme.colors.bg.ignoresSafeArea())
         .preferredColorScheme(theme.mode == .dark ? .dark : .light)
+        .environment(\.showSettings) { isShowingSettings = true }
+        .sheet(isPresented: $isShowingSettings, onDismiss: fillEmptySearch) {
+            SettingsView(onClose: { isShowingSettings = false })
+                .tint(theme.colors.primary)
+                .preferredColorScheme(theme.mode == .dark ? .dark : .light)
+                .modifier(ShareFailureAlert(failure: $pendingShareFailure, isActive: isShowingSettings))
+        }
+    }
+
+    /// Search fills in the first keyword when it appears, but closing the
+    /// Settings sheet over it is no reappearance.
+    private func fillEmptySearch() {
+        if searchKeyword.isEmpty { searchKeyword = db.terms.first(where: \.is_active)?.keyword ?? "" }
     }
 
     /// Surfaces the first failure from a Share Extension drain — mirrors
@@ -268,14 +299,6 @@ struct ContentView: View {
         // drain just raised before the user ever sees it.
         guard let failure = summary.failures.first else { return }
         pendingShareFailure = failure
-    }
-
-    private var pendingShareFailureMessage: String {
-        switch pendingShareFailure {
-        case .limitReached: return i18n.t("customUrlLimitReached")
-        case .duplicate: return i18n.t("customUrlDuplicate")
-        case .invalidURL, .added, nil: return i18n.t("invalidUrl")
-        }
     }
 
     /// Applies a theme-aware `UITabBarAppearance` so the tab bar background
@@ -318,6 +341,7 @@ struct ContentView: View {
     private func title(for tab: OshiTab) -> String {
         switch tab {
         case .feed: return i18n.t("tabFeed")
+        case .schedule: return i18n.t("tabSchedule")
         case .saved: return i18n.t("tabSaved")
         case .oshi: return i18n.t("tabOshi")
         case .search: return i18n.t("tabSearch")
@@ -328,10 +352,41 @@ struct ContentView: View {
     private func icon(for tab: OshiTab) -> String {
         switch tab {
         case .feed: return "house"
+        case .schedule: return "calendar"
         case .saved: return "bookmark"
         case .oshi: return "star"
         case .search: return "magnifyingglass"
         case .settings: return "gearshape"
+        }
+    }
+}
+
+/// Attached to both the app and the Settings sheet, since an alert only shows
+/// on whichever is in front.
+private struct ShareFailureAlert: ViewModifier {
+    @Binding var failure: CustomUrlAddResult?
+    let isActive: Bool
+    @StateObject private var i18n = I18nManager.shared
+
+    func body(content: Content) -> some View {
+        content.alert(
+            i18n.t("shareAddFailedTitle"),
+            isPresented: Binding(
+                get: { isActive && failure != nil },
+                set: { if !$0, isActive { failure = nil } }
+            )
+        ) {
+            Button(i18n.t("ok"), role: .cancel) {}
+        } message: {
+            Text(message)
+        }
+    }
+
+    private var message: String {
+        switch failure {
+        case .limitReached: return i18n.t("customUrlLimitReached")
+        case .duplicate: return i18n.t("customUrlDuplicate")
+        case .invalidURL, .added, nil: return i18n.t("invalidUrl")
         }
     }
 }

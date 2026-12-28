@@ -118,6 +118,7 @@ struct SavedView: View {
         .accessibilityIdentifier("saved.screen")
         .navigationTitle(i18n.t("tabSaved"))
         .navigationBarTitleDisplayMode(.inline)
+        .settingsToolbarButton()
     }
 
     @ViewBuilder

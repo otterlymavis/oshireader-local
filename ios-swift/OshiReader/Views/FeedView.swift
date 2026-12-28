@@ -110,23 +110,35 @@ struct FeedThumbnailView: View {
     }
 }
 
+/// Refresh button that turns into a spinner while any refresh runs.
+struct RefreshToolbarButton: View {
+    let identifier: String
+    let refresh: () async -> Void
+    @StateObject private var coordinator = LocalRefreshCoordinator.shared
+    @StateObject private var theme = ThemeManager.shared
+    @StateObject private var i18n = I18nManager.shared
+
+    var body: some View {
+        if coordinator.isRefreshing {
+            ProgressView().tint(theme.colors.primary)
+        } else {
+            Button { Task { await refresh() } } label: {
+                Image(systemName: "arrow.clockwise").foregroundColor(theme.colors.primary)
+            }
+            .accessibilityLabel(i18n.t("refresh"))
+            .accessibilityIdentifier(identifier)
+        }
+    }
+}
+
 struct FeedView: View {
     @StateObject private var db = LocalDB.shared
     @StateObject private var theme = ThemeManager.shared
     @StateObject private var i18n = I18nManager.shared
-    @StateObject private var refreshDiagnostics = RefreshDiagnostics.shared
     @StateObject private var refreshCoordinator = LocalRefreshCoordinator.shared
     @StateObject private var recentTermUsage = RecentTermUsageStore.shared
     @StateObject private var feedTranslation = FeedTranslationState.shared
     
-    enum Mode: String, CaseIterable, Identifiable {
-        case news, schedule
-        var id: String { rawValue }
-    }
-
-    @StateObject private var intentNavigation = AppIntentNavigationManager.shared
-    @State private var mode: Mode = .news
-    @State private var showEventEditor = false
     @State private var selectedKeyword: String? = nil
     @State private var selectedPlatform: String? = nil
     @State private var mediaFilter: String = "all" // "all" | "media_only"
@@ -150,10 +162,6 @@ struct FeedView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Binding var article: OpenArticle<FeedItem>
     private var selectedItem: FeedItem? { article.item }
-
-    /// Start of the most recent (auto or manual) refresh this session — the
-    /// anchor `ForegroundAutoRefresh` measures the user's interval from.
-    @State private var lastRefreshStartedAt: Date? = nil
 
     init(article: Binding<OpenArticle<FeedItem>>) {
         _article = article
@@ -293,23 +301,10 @@ struct FeedView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                refreshToolbarContent
+                RefreshToolbarButton(identifier: "feed.refreshButton") { await ForegroundRefresher.shared.refresh() }
             }
         }
-        .sheet(isPresented: $showEventEditor) {
-            ScheduleEventEditor(
-                event: ScheduleEventEditor.blank(keyword: selectedKeyword ?? db.terms.first?.keyword ?? ""),
-                isNew: true, terms: db.terms, i18n: i18n
-            ) { db.saveScheduleEvent($0) }
-        }
-        .onReceive(intentNavigation.$pendingSchedule) { isPending in
-            guard isPending else { return }
-            if horizontalSizeClass != .regular { article.open(nil) }
-            mode = .schedule
-            // Not inside this publish: the store would overwrite it.
-            DispatchQueue.main.async { intentNavigation.pendingSchedule = false }
-        }
-        .onReceive(NotificationManager.shared.$catchUpRevealRequest.dropFirst()) { _ in mode = .news }
+        .settingsToolbarButton()
         .sheet(isPresented: $showFilterSheet) {
             FilterPanel(selectedKeyword: $selectedKeyword, mediaFilter: $mediaFilter, daysFilter: $daysFilter, db: db, theme: theme, i18n: i18n, timeRanges: timeRanges)
                 .presentationDetents([.medium])
@@ -392,70 +387,31 @@ struct FeedView: View {
         }
         .onChange(of: db.sourcesOrder) { _, _ in cachedOrderedPlatforms = Self.makeOrderedPlatforms(db: db) }
         .onChange(of: db.terms) { _, terms in
-            // Schedule has no other way to clear a filter on a deleted keyword.
+            // The keyword chips are the only way to clear this filter.
             if let selectedKeyword, !terms.contains(where: { $0.keyword == selectedKeyword }) {
                 self.selectedKeyword = nil
             }
             rebuildFeedCache(resetDisplayedCount: true)
         }
+        // Settings covers the feed on iPhone, so closing it is no reappearance.
+        .onChange(of: db.hidesOldDiscussionThreads) { _, _ in rebuildFeedCache(resetDisplayedCount: true) }
         .onChange(of: db.hiddenItems) { _, _ in rebuildFeedCache(resetDisplayedCount: true) }
         .onChange(of: db.savedPages) { _, newValue in savedItemIds = Set(newValue.map(\.id)) }
         .onAppear {
             rebuildFeedCache()
         }
-        .modifier(ForegroundAutoRefresh(
-            lastRefreshStartedAt: lastRefreshStartedAt,
-            isRefreshing: refreshCoordinator.isRefreshing,
-            performRefresh: { await refreshFeed(isAutomatic: true) }
-        ))
     }
 
     private var feedContentStack: some View {
         VStack(spacing: 0) {
-            modePicker
             // A single keyword has nothing to switch between.
             if db.terms.count > 1 {
                 OshiChipBar(terms: db.terms, selection: $selectedKeyword, theme: theme, i18n: i18n)
             }
-            switch mode {
-            case .news:
-                filterSummaryBar
-                platformStrip
-                feedMainState
-            case .schedule:
-                ScheduleView(
-                    db: db, theme: theme, i18n: i18n,
-                    // Without the chips there is no way to clear it here.
-                    keyword: db.terms.count > 1 ? selectedKeyword : nil,
-                    onOpen: openScheduleItem, onRefresh: { await refreshSchedule() }
-                )
-            }
+            filterSummaryBar
+            platformStrip
+            feedMainState
         }
-    }
-
-    private var modePicker: some View {
-        Picker(i18n.t("feedMode"), selection: $mode) {
-            Text(i18n.t("feedModeNews")).tag(Mode.news)
-            Text(i18n.t("feedModeSchedule")).tag(Mode.schedule)
-        }
-        .pickerStyle(.segmented)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(theme.colors.card)
-        .accessibilityIdentifier("feed.modePicker")
-    }
-
-    private func openScheduleItem(_ item: FeedItem) {
-        if horizontalSizeClass == .regular {
-            openFeedItem(item)
-        } else {
-            article.open(item)
-        }
-    }
-
-    private func refreshSchedule() async {
-        if ProcessInfo.processInfo.arguments.contains("--uitesting") { return }
-        await db.discoverSchedule(force: true)
     }
 
     @ViewBuilder
@@ -501,13 +457,11 @@ struct FeedView: View {
     }
 
     private var floatingAddButton: some View {
-        Button(action: {
-            if mode == .schedule { showEventEditor = true } else { showAddUrlSheet.toggle() }
-        }) {
+        Button(action: { showAddUrlSheet.toggle() }) {
             AddFeedButtonLabel(background: theme.colors.primary)
         }
-        .accessibilityLabel(i18n.t(mode == .schedule ? "scheduleAdd" : "addCustomFeed"))
-        .accessibilityIdentifier(mode == .schedule ? "schedule.addButton" : "feed.addCustomUrlButton")
+        .accessibilityLabel(i18n.t("addCustomFeed"))
+        .accessibilityIdentifier("feed.addCustomUrlButton")
         .padding(.trailing, 20)
         .padding(.bottom, 24)
     }
@@ -551,25 +505,6 @@ struct FeedView: View {
             )
         }
         .accessibilityIdentifier("feed.filterButton")
-    }
-
-    @ViewBuilder
-    private var refreshToolbarContent: some View {
-        if refreshCoordinator.isRefreshing {
-            ProgressView()
-                .tint(theme.colors.primary)
-        } else {
-            Button(action: {
-                Task {
-                    await refreshFeed()
-                }
-            }) {
-                Image(systemName: "arrow.clockwise")
-                    .foregroundColor(theme.colors.primary)
-            }
-            .accessibilityLabel(i18n.t("refresh"))
-            .accessibilityIdentifier("feed.refreshButton")
-        }
     }
 
     @ViewBuilder
@@ -672,7 +607,7 @@ struct FeedView: View {
         }
         .listStyle(.plain)
         .refreshable {
-            await refreshFeed()
+            await ForegroundRefresher.shared.refresh()
         }
     }
     
@@ -718,7 +653,7 @@ struct FeedView: View {
     private func handleDaysFilterChange(from oldDays: Int, to newDays: Int) {
         rebuildFeedCache(resetDisplayedCount: true)
         if newDays == 0 || (oldDays > 0 && newDays > oldDays) {
-            Task { await refreshFeed() }
+            Task { await ForegroundRefresher.shared.refresh() }
         }
     }
 
@@ -750,43 +685,6 @@ struct FeedView: View {
         updateVisibleFeedCache(displayedCount: nextCount)
     }
     
-    /// `isAutomatic`: started by the timer, not the user, so the schedule
-    /// search keeps to its three-hour limit.
-    private func refreshFeed(isAutomatic: Bool = false) async {
-        guard !refreshCoordinator.isRefreshing else { return }
-        // Any refresh (manual pull, first-launch, or auto) resets the
-        // auto-refresh interval so a pull-to-refresh doesn't get followed by an
-        // auto one a moment later.
-        lastRefreshStartedAt = Date()
-
-        // Skip live network during UI tests (fixtures are seeded in LocalDB).
-        if ProcessInfo.processInfo.arguments.contains("--uitesting") {
-            if ProcessInfo.processInfo.arguments.contains("--uitesting-source-status") {
-                refreshDiagnostics.resetSourceStatuses()
-                refreshDiagnostics.recordSourceStatuses([
-                    SourceRefreshStatus(id: "news", outcome: .received, itemCount: 1, queryCount: 1),
-                    SourceRefreshStatus(id: "barks", outcome: .noResults, itemCount: 0, queryCount: 1),
-                ])
-                refreshDiagnostics.recordCompletedSourceStatuses(refreshDiagnostics.sourceStatuses)
-            }
-            refreshDiagnostics.finish(succeeded: true, partial: false)
-            return
-        }
-
-        // Nothing to fetch — no watch terms and no custom URLs. Skip the pass
-        // (and its spinner) instead of entering the coordinator for a no-op.
-        // Now that `ForegroundAutoRefresh` drives every launch/foreground
-        // refresh, this replaces the old `onAppear` `!db.terms.isEmpty` guard.
-        guard !db.terms.isEmpty || !db.customUrls.isEmpty else { return }
-
-        // Alongside, not after: a full refresh can take over a minute, and
-        // this is one request per keyword.
-        let discovery = Task { await db.discoverSchedule(force: mode == .schedule && !isAutomatic) }
-        _ = await refreshCoordinator.refresh(.foreground)
-        await discovery.value
-        await db.updateSchedule()
-    }
-
     /// On-demand ingest of a single source (used when a platform chip is tapped
     /// and we have no cached items for it yet).
     private func ingestPlatform(_ platformId: String) async {
@@ -1059,7 +957,7 @@ private struct ReorderSourcesButtonLabel: View {
     }
 }
 
-private struct AddFeedButtonLabel: View {
+struct AddFeedButtonLabel: View {
     let background: Color
 
     var body: some View {

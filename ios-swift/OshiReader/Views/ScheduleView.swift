@@ -40,6 +40,112 @@ struct OshiChipBar: View {
     }
 }
 
+/// The Schedule tab: the list, with the post it was read from beside it on iPad.
+struct ScheduleTabView: View {
+    @StateObject private var db = LocalDB.shared
+    @StateObject private var theme = ThemeManager.shared
+    @StateObject private var i18n = I18nManager.shared
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Binding var article: OpenArticle<FeedItem>
+    @State private var selectedKeyword: String?
+    @State private var showEventEditor = false
+
+    var body: some View {
+        ZStack {
+            theme.colors.bg.ignoresSafeArea()
+            if let wallpaper = db.wallpaper { WallpaperBackground(spec: wallpaper) }
+
+            if horizontalSizeClass == .regular {
+                HStack(spacing: 0) {
+                    NavigationStack { listColumn }.frame(width: 380)
+                    Divider().background(theme.colors.divider)
+                    NavigationStack {
+                        if let item = article.item {
+                            ReaderView(feedItem: item)
+                        } else {
+                            emptyReaderPrompt
+                        }
+                    }
+                }
+            } else {
+                NavigationStack(path: Binding(get: { article.path }, set: { article.setPath($0) })) {
+                    listColumn
+                        .navigationDestination(for: FeedItem.self) { ReaderView(feedItem: $0) }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("schedule.screen")
+    }
+
+    private var listColumn: some View {
+        ZStack(alignment: .bottomTrailing) {
+            VStack(spacing: 0) {
+                // A single keyword has nothing to switch between.
+                if db.terms.count > 1 {
+                    OshiChipBar(terms: db.terms, selection: $selectedKeyword, theme: theme, i18n: i18n)
+                }
+                ScheduleView(
+                    db: db, theme: theme, i18n: i18n,
+                    // Without the chips there is no way to clear it here.
+                    keyword: db.terms.count > 1 ? selectedKeyword : nil,
+                    onOpen: open, onRefresh: { await searchSchedule() }
+                )
+            }
+            Button { showEventEditor = true } label: { AddFeedButtonLabel(background: theme.colors.primary) }
+                .accessibilityLabel(i18n.t("scheduleAdd"))
+                .accessibilityIdentifier("schedule.addButton")
+                .padding(.trailing, 20)
+                .padding(.bottom, 24)
+        }
+        .navigationTitle(i18n.t("tabSchedule"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                RefreshToolbarButton(identifier: "schedule.refreshButton") {
+                    await ForegroundRefresher.shared.refresh(searchesSchedule: true)
+                }
+            }
+        }
+        .settingsToolbarButton()
+        .sheet(isPresented: $showEventEditor) {
+            ScheduleEventEditor(
+                event: ScheduleEventEditor.blank(keyword: selectedKeyword ?? db.terms.first?.keyword ?? ""),
+                isNew: true, terms: db.terms, i18n: i18n
+            ) { db.saveScheduleEvent($0) }
+        }
+        .onChange(of: db.terms) { _, terms in
+            if let selectedKeyword, !terms.contains(where: { $0.keyword == selectedKeyword }) {
+                self.selectedKeyword = nil
+            }
+        }
+    }
+
+    private var emptyReaderPrompt: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "calendar")
+                .font(.system(size: 58, weight: .light))
+                .foregroundColor(theme.colors.textMuted)
+                .accessibilityHidden(true)
+            Text(i18n.t("scheduleSelectEntry"))
+                .font(.headline)
+                .foregroundColor(theme.colors.textSub)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.colors.bg)
+    }
+
+    private func open(_ item: FeedItem) {
+        RecentTermUsageStore.shared.markUsed(keyword: item.watch_term_keyword, terms: db.terms)
+        article.open(item)
+    }
+
+    private func searchSchedule() async {
+        if ProcessInfo.processInfo.arguments.contains("--uitesting") { return }
+        await db.discoverSchedule(force: true)
+    }
+}
+
 /// Upcoming entries grouped by day.
 struct ScheduleView: View {
     enum Scope: String, CaseIterable, Identifiable {

@@ -110,6 +110,7 @@ struct OshiView: View {
                 }
             }
             .navigationTitle(i18n.t("oshiListTitle"))
+            .settingsToolbarButton()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

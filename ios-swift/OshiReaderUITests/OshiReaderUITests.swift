@@ -19,7 +19,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testAddKeywordFlow() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
 
         let addKeywordButton = waitForHittableButton(identifier: "settings.addKeywordButton", timeout: 5)
         XCTAssertNotNil(addKeywordButton)
@@ -38,7 +38,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testAddKeywordWithSelectedSourceFlow() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
 
         let addKeywordButton = waitForHittableButton(identifier: "settings.addKeywordButton", timeout: 5)
         XCTAssertNotNil(addKeywordButton)
@@ -71,7 +71,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testExistingKeywordSourceSelectionAllowsMultipleSelectionsWithoutReopening() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
 
         // Source selection now lives on the per-term detail screen, reached by
         // tapping the Watch Term row.
@@ -89,7 +89,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testRefreshFeedAndFilterSheet() throws {
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
 
         XCTAssertTrue(app.buttons["feed.refreshButton"].waitForExistence(timeout: 3))
         app.buttons["feed.refreshButton"].tap()
@@ -108,17 +108,17 @@ final class OshiReaderUITests: XCTestCase {
         app.swipeDown(velocity: .fast)
         XCTAssertTrue(mediaOnlyButton.waitForNonExistence(timeout: 3))
 
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         XCTAssertTrue(waitForElement(identifier: "settings.refreshStatus", timeout: 3, swipes: 12).exists)
     }
 
     func testSourceStatusSummaryShowsHealthSummary() throws {
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
 
         XCTAssertTrue(app.buttons["feed.refreshButton"].waitForExistence(timeout: 3))
         app.buttons["feed.refreshButton"].tap()
 
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         // Source Status is the last section of the Settings form, so this needs
         // a scroll budget that clears every section above it.
         let sourceSummary = waitForElement(
@@ -143,7 +143,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testOpenReaderFromFeedAndSave() throws {
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
 
         let headline = app.staticTexts["UITest Oshi headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 3))
@@ -163,7 +163,7 @@ final class OshiReaderUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["--uitesting", "--uitesting-source-status", "--uitesting-reader-images"]
         app.launch()
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
 
         let headline = app.staticTexts["UITest Oshi headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 3))
@@ -190,7 +190,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testSavedReaderFlow() throws {
-        tapTab(index: 2, labels: ["Saved"])
+        openTab("saved")
 
         let savedTitle = app.staticTexts["UITest saved article"]
         XCTAssertTrue(savedTitle.waitForExistence(timeout: 3))
@@ -208,7 +208,7 @@ final class OshiReaderUITests: XCTestCase {
     /// Runs on both widths: the feed and saved rows open differently on iPad but
     /// share their swipe and long-press actions.
     func testFeedAndSavedRowActions() throws {
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
         let headline = app.staticTexts["UITest Oshi headline"]
         XCTAssertTrue(headline.waitForExistence(timeout: 5))
 
@@ -224,7 +224,7 @@ final class OshiReaderUITests: XCTestCase {
         feedDelete.tap()
         XCTAssertTrue(headline.waitForNonExistence(timeout: 3))
 
-        tapTab(index: 2, labels: ["Saved"])
+        openTab("saved")
         let saved = app.staticTexts["UITest saved article"]
         XCTAssertTrue(saved.waitForExistence(timeout: 3))
         saved.swipeLeft()
@@ -267,19 +267,19 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertTrue(modeButton.isHittable)
 
         // Leaving a tab and coming back keeps the typed search and the article.
-        tapTab(index: 1, labels: ["Search"])
+        openTab("search")
         let searchField = app.textFields["search.keywordField"].firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 3))
         searchField.tap()
         searchField.typeText("zz")
         let typed = searchField.value as? String
         XCTAssertTrue(typed?.contains("zz") ?? false)
-        tapTab(index: 2, labels: ["Saved"])
+        openTab("saved")
         XCTAssertTrue(app.staticTexts["UITest saved article"].waitForExistence(timeout: 3))
-        tapTab(index: 1, labels: ["Search"])
+        openTab("search")
         XCTAssertTrue(searchField.waitForExistence(timeout: 3))
         XCTAssertEqual(searchField.value as? String, typed)
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
         XCTAssertTrue(modeButton.waitForExistence(timeout: 5))
 
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -288,6 +288,31 @@ final class OshiReaderUITests: XCTestCase {
         XCTAssertTrue(modeButton.isHittable)
         XCTAssertTrue(app.frame.contains(modeButton.frame))
         keepScreenshot("ipad-landscape")
+    }
+
+    /// iPhone only: Settings covers the tabs there, so whatever opens the app
+    /// from outside has to get past it.
+    func testSettingsSheetClosesForButtonsAndLinks() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "Settings is in the sidebar on iPad")
+        XCTAssertEqual(app.tabBars.buttons.count, 5, "A sixth tab would be hidden behind More")
+        let close = app.buttons["settings.closeButton"]
+        for tab in ["schedule", "search", "saved", "oshi", "feed"] {
+            openTab(tab)
+            openTab("settings")
+            if tab == "feed" { keepScreenshot("settings-sheet") }
+            close.tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 3))
+        }
+
+        openTab("settings")
+        app.open(URL(string: "oshireader://schedule")!)
+        XCTAssertTrue(app.buttons["schedule.addButton"].waitForExistence(timeout: 5))
+        XCTAssertFalse(close.exists)
+
+        openTab("settings")
+        app.open(URL(string: "oshireader://article?item_id=linked&item_platform=news&item_url=https%3A%2F%2Fexample.com%2F&item_title=Linked")!)
+        XCTAssertTrue(app.buttons["reader.modeToggleButton"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(close.exists)
     }
 
     private func keepScreenshot(_ name: String) {
@@ -301,7 +326,7 @@ final class OshiReaderUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["--uitesting", "--uitesting-all-platform-sort-feed"]
         app.launch()
-        tapTab(index: 0, labels: ["Feed"])
+        openTab("feed")
 
         let cards = app.buttons.matching(identifier: "feed.card")
         XCTAssertTrue(cards.element(boundBy: 1).waitForExistence(timeout: 5), "Expected multiple seeded feed items")
@@ -364,13 +389,12 @@ final class OshiReaderUITests: XCTestCase {
         app.launchArguments = ["--uitesting", "--uitesting-schedule"]
         app.launch()
 
-        let scheduleMode = app.buttons["Schedule"]
-        XCTAssertTrue(scheduleMode.waitForExistence(timeout: 5))
-        scheduleMode.tap()
+        openTab("schedule")
         let show = app.buttons["schedule.row.ui-tv"]
         let presale = app.buttons["schedule.row.ui-lottery"]
         XCTAssertTrue(show.waitForExistence(timeout: 5))
         XCTAssertTrue(presale.exists)
+        keepScreenshot("schedule-tab")
 
         app.buttons["Tickets"].tap()
         XCTAssertTrue(show.waitForNonExistence(timeout: 3))
@@ -389,7 +413,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testSearchFlow() throws {
-        tapTab(index: 1, labels: ["Search"])
+        openTab("search")
 
         let searchField = firstExistingTextField(labels: ["search.keywordField", "Search articles...", "Keyword"]) ?? app.textFields.firstMatch
         XCTAssertTrue(searchField.waitForExistence(timeout: 3))
@@ -401,7 +425,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testAvatarEditorFlow() throws {
-        tapTab(index: 3, labels: ["My Oshi"])
+        openTab("oshi")
 
         let editButton = app.buttons["oshi.editButton.UITest Oshi"]
         XCTAssertTrue(editButton.waitForExistence(timeout: 3))
@@ -417,7 +441,7 @@ final class OshiReaderUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["--uitesting", "--uitesting-oshi-log"]
         app.launch()
-        tapTab(index: 3, labels: ["My Oshi"])
+        openTab("oshi")
 
         XCTAssertTrue(app.buttons["oshi.datesButton.UITest Oshi"].waitForExistence(timeout: 5))
         app.swipeUp()
@@ -464,7 +488,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testSettingsPrivacyPolicyFlow() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
 
         XCTAssertTrue(openSettingsSubpage(link: "settings.appearanceLink", screenIdentifier: "settings.appearanceScreen"))
 
@@ -493,7 +517,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testSettingsNotificationControls() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
 
         XCTAssertTrue(openSettingsSubpage(link: "settings.notificationsLink", screenIdentifier: "settings.notificationsScreen"))
 
@@ -503,7 +527,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testReaderSettingsHideOldDiscussionThreadsToggle() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
 
         XCTAssertTrue(openSettingsSubpage(link: "settings.readerLink", screenIdentifier: "settings.readerScreen"))
 
@@ -518,7 +542,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testEncryptedBackupPromptCanBeCancelled() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))
         let exportButton = waitForElement(identifier: "settings.exportEncryptedBackupButton", timeout: 3, swipes: 12)
         XCTAssertTrue(exportButton.exists)
@@ -533,7 +557,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testEncryptedBackupPromptRejectsMismatchedPasswords() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))
         let exportButton = waitForElement(identifier: "settings.exportEncryptedBackupButton", timeout: 3, swipes: 12)
         XCTAssertTrue(exportButton.exists)
@@ -553,7 +577,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testEncryptedBackupExportAcceptsMatchingPasswords() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))
         let exportButton = waitForElement(identifier: "settings.exportEncryptedBackupButton", timeout: 3, swipes: 12)
         XCTAssertTrue(exportButton.exists)
@@ -576,7 +600,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testProfileCreateAndManagementControls() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))
 
         let add = waitForElement(identifier: "settings.addProfileButton", timeout: 3, swipes: 12)
@@ -599,7 +623,7 @@ final class OshiReaderUITests: XCTestCase {
     }
 
     func testFinalProfileDeletionIsProtectedAndProfileExportOpensPicker() throws {
-        tapTab(index: 4, labels: ["Settings"])
+        openTab("settings")
         XCTAssertTrue(openSettingsSubpage(link: "settings.dataProfilesLink", screenIdentifier: "settings.dataProfilesScreen"))
 
         let deleteAction = waitForButton(
@@ -619,25 +643,30 @@ final class OshiReaderUITests: XCTestCase {
         app.terminate()
     }
 
-    private func tapTab(index: Int, labels: [String]) {
-        guard index >= 0 && index < 5 else {
-            XCTFail("Could not find tab at index \(index) with labels \(labels)")
-            return
-        }
-
+    /// Opens a tab by its `OshiTab` name. On iPhone, Settings is a sheet
+    /// behind the gear button instead of a tab.
+    private func openTab(_ name: String) {
         // iPad shows the tabs as rows in a sidebar, hidden while it is narrow.
         if UIDevice.current.userInterfaceIdiom == .pad {
-            let row = app.buttons["tab.\(["feed", "search", "saved", "oshi", "settings"][index])"].firstMatch
+            let row = app.buttons["tab.\(name)"].firstMatch
             if !row.waitForExistence(timeout: 2) || !row.isHittable {
                 app.buttons["Show Sidebar"].firstMatch.tap()
             }
-            XCTAssertTrue(row.waitForExistence(timeout: 3), "Missing sidebar row for \(labels)")
+            XCTAssertTrue(row.waitForExistence(timeout: 3), "Missing sidebar row for \(name)")
             row.tap()
             return
         }
 
+        if name == "settings" {
+            let gear = app.buttons["settings.openButton"].firstMatch
+            XCTAssertTrue(gear.waitForExistence(timeout: 3), "Missing the Settings button")
+            gear.tap()
+            XCTAssertTrue(app.buttons["settings.closeButton"].waitForExistence(timeout: 3))
+            return
+        }
+        let index = ["feed", "schedule", "search", "saved", "oshi"].firstIndex(of: name)!
         let tab = app.tabBars.buttons.element(boundBy: index)
-        XCTAssertTrue(tab.waitForExistence(timeout: 3), "Missing tab button for \(labels)")
+        XCTAssertTrue(tab.waitForExistence(timeout: 3), "Missing tab button for \(name)")
         tab.tap()
     }
 

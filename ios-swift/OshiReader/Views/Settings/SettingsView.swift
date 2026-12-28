@@ -1,6 +1,42 @@
 import SwiftUI
 
+/// Opens Settings from the top of a tab. Unset on iPad, whose sidebar lists it.
+private struct ShowSettingsKey: EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var showSettings: (() -> Void)? {
+        get { self[ShowSettingsKey.self] }
+        set { self[ShowSettingsKey.self] = newValue }
+    }
+}
+
+private struct SettingsToolbarButton: ViewModifier {
+    @Environment(\.showSettings) private var showSettings
+    @StateObject private var i18n = I18nManager.shared
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if let showSettings {
+                    Button(action: showSettings) { Image(systemName: "gearshape") }
+                        .accessibilityLabel(i18n.t("tabSettings"))
+                        .accessibilityIdentifier("settings.openButton")
+                }
+            }
+        }
+    }
+}
+
+extension View {
+    func settingsToolbarButton() -> some View { modifier(SettingsToolbarButton()) }
+}
+
 struct SettingsView: View {
+    /// Set when Settings is a sheet, which needs its own way out.
+    var onClose: (() -> Void)? = nil
+
     @StateObject private var db = LocalDB.shared
     @StateObject private var theme = ThemeManager.shared
     @StateObject private var i18n = I18nManager.shared
@@ -134,6 +170,14 @@ struct SettingsView: View {
             .accessibilityIdentifier("settings.screen")
             .navigationTitle(i18n.t("settingsTitle"))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if let onClose {
+                        Button(i18n.t("close"), action: onClose)
+                            .accessibilityIdentifier("settings.closeButton")
+                    }
+                }
+            }
             .background(theme.colors.bg)
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {

@@ -357,23 +357,17 @@ class I18nManager: ObservableObject {
             "zh-TW": "其他",
             "zh-CN": "其他"
         ],
-        "feedMode": [
-            "en": "View",
-            "ja": "表示",
-            "zh-TW": "檢視",
-            "zh-CN": "视图"
-        ],
-        "feedModeNews": [
-            "en": "News",
-            "ja": "ニュース",
-            "zh-TW": "新聞",
-            "zh-CN": "新闻"
-        ],
-        "feedModeSchedule": [
+        "tabSchedule": [
             "en": "Schedule",
             "ja": "スケジュール",
             "zh-TW": "行程",
             "zh-CN": "日程"
+        ],
+        "scheduleSelectEntry": [
+            "en": "Select an entry from your schedule",
+            "ja": "スケジュールから予定を選択してください",
+            "zh-TW": "請從行程中選擇項目",
+            "zh-CN": "请从日程中选择项目"
         ],
         "scheduleScope": [
             "en": "Show",
@@ -695,7 +689,7 @@ class I18nManager: ObservableObject {
         ],
         "feedEmptyBody": [
             "en": "Register watch keywords in Settings to track your Oshi.",
-            "ja": "「設定」タブからキーワードを登録するとここに情報が表示されます",
+            "ja": "「設定」からキーワードを登録するとここに情報が表示されます",
             "zh-TW": "在「設定」中新增關鍵字，開始追蹤你的推。",
             "zh-CN": "在“设置”中添加关键词，开始追踪你的推。"
         ],

@@ -1,6 +1,58 @@
 import SwiftUI
 import Combine
 
+/// Runs the full foreground refresh for the Feed and Schedule tabs and the
+/// automatic one. Shared because any tab can be the first to open: a schedule
+/// widget can launch the app without the feed ever being built.
+@MainActor
+final class ForegroundRefresher: ObservableObject {
+    static let shared = ForegroundRefresher()
+
+    /// Start of the most recent (auto or manual) refresh this session: the
+    /// anchor `ForegroundAutoRefresh` measures the user's interval from.
+    @Published private(set) var lastStartedAt: Date?
+
+    private init() {}
+
+    /// `searchesSchedule`: the user asked for the schedule, so its search
+    /// ignores the three-hour limit.
+    func refresh(searchesSchedule: Bool = false) async {
+        let coordinator = LocalRefreshCoordinator.shared
+        guard !coordinator.isRefreshing else { return }
+        // Any refresh (manual pull, first-launch, or auto) resets the
+        // auto-refresh interval so a pull-to-refresh doesn't get followed by an
+        // auto one a moment later.
+        lastStartedAt = Date()
+
+        // Skip live network during UI tests (fixtures are seeded in LocalDB).
+        if ProcessInfo.processInfo.arguments.contains("--uitesting") {
+            let diagnostics = RefreshDiagnostics.shared
+            if ProcessInfo.processInfo.arguments.contains("--uitesting-source-status") {
+                diagnostics.resetSourceStatuses()
+                diagnostics.recordSourceStatuses([
+                    SourceRefreshStatus(id: "news", outcome: .received, itemCount: 1, queryCount: 1),
+                    SourceRefreshStatus(id: "barks", outcome: .noResults, itemCount: 0, queryCount: 1),
+                ])
+                diagnostics.recordCompletedSourceStatuses(diagnostics.sourceStatuses)
+            }
+            diagnostics.finish(succeeded: true, partial: false)
+            return
+        }
+
+        // Nothing to fetch: no watch terms and no custom URLs. Skip the pass
+        // (and its spinner) instead of entering the coordinator for a no-op.
+        let db = LocalDB.shared
+        guard !db.terms.isEmpty || !db.customUrls.isEmpty else { return }
+
+        // Alongside, not after: a full refresh can take over a minute, and
+        // this is one request per keyword.
+        let discovery = Task { await db.discoverSchedule(force: searchesSchedule) }
+        _ = await coordinator.refresh(.foreground)
+        await discovery.value
+        await db.updateSchedule()
+    }
+}
+
 /// Refreshes on launch and on returning from the background. The optional
 /// interval controls additional refreshes while the app stays open.
 ///
@@ -9,11 +61,11 @@ import Combine
 /// background — closed-app catch-up stays with `BackgroundRefreshManager`
 /// (`BGAppRefreshTask`, timed by iOS).
 struct ForegroundAutoRefresh: ViewModifier {
-    /// Owned by the host view so a manual pull-to-refresh resets the interval
+    /// Owned by `ForegroundRefresher` so a manual pull-to-refresh resets the interval
     /// too — not just the auto path. `ForegroundAutoRefresh` only reads it;
     /// `performRefresh` is the sole writer. `nil` means no foreground refresh
     /// has run this session yet, which is also how the opening refresh is
-    /// recognised — keeping that signal in the host's state (not this
+    /// recognised — keeping that signal in the shared object (not this
     /// modifier's `@State`) means tearing the modifier down and rebuilding it
     /// doesn't re-arm an unthrottled refresh.
     let lastRefreshStartedAt: Date?
@@ -31,7 +83,7 @@ struct ForegroundAutoRefresh: ViewModifier {
     /// Control Center / a permission alert), so only a real background→active
     /// round trip counts as a return from the background.
     @State private var didEnterBackground = false
-    /// `@State` so the publisher survives `FeedView.body` rebuilding this
+    /// `@State` so the publisher survives `ContentView.body` rebuilding this
     /// modifier — SwiftUI keeps the first value and discards later initializers,
     /// so the 60s countdown is anchored once instead of restarting on every
     /// re-evaluation.
@@ -73,7 +125,7 @@ struct ForegroundAutoRefresh: ViewModifier {
         guard scenePhase == .active, !isRefreshing else { return }
         guard !ProcessInfo.processInfo.arguments.contains("--uitesting") else { return }
         guard shouldRefresh(returnedFromBackground: returnedFromBackground) else { return }
-        // Don't stamp the interval anchor here — `performRefresh` (refreshFeed)
+        // Don't stamp the interval anchor here — `performRefresh`
         // re-checks `isRefreshing` and may no-op. Letting it be the only writer
         // means a skipped run doesn't burn the whole interval.
         // No retry after it returns: this is a copy of the modifier from the
