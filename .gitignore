@@ -14,3 +14,4 @@ ios-swift/fastlane/Preview.html
 .env
 .claude/
 settings.local.json
+/output/
