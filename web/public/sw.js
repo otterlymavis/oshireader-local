@@ -21,5 +21,12 @@ self.addEventListener("fetch", (event) => {
 });
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.matchAll({ type: "window" }).then(([client]) => (client ? client.focus() : self.clients.openWindow("/"))));
+  // The page knows how to show it; without one, the address tells the new page.
+  const target = event.notification.data ?? null;
+  event.waitUntil((async () => {
+    const [client] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (!client) return self.clients.openWindow(target ? `/#open=${encodeURIComponent(JSON.stringify(target))}` : "/");
+    client.postMessage({ open: target });
+    return client.focus();
+  })());
 });

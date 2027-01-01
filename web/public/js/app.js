@@ -1,11 +1,12 @@
 // Starts the app, draws it, and acts on clicks.
 import { ALL_PLATFORM_IDS, feedKey, normalizePlatform, searchKeywords } from "./core.js";
 import { EXPENSE_CATEGORIES, MAX_AMOUNT, exportBackup, importBackup } from "./backup.js";
-import { EVENT_KINDS, addDays, dayString, daysBetween, eventDay, isBirthday, isForPlans, japanMidnight, lastDay, localDay, makeEvent, parseDay, remindsOf } from "./schedule.js";
+import { EVENT_KINDS, addDays, dayString, daysBetween, eventDay, eventPost, isBirthday, isForPlans, japanMidnight, lastDay, localDay, makeEvent, parseDay, remindsOf } from "./schedule.js";
 import { setLanguage, t } from "./i18n.js";
 import * as store from "./store.js";
 import { state } from "./store.js";
-import { configure, fetchArticle, notificationState, progress, refresh, startTimers } from "./refresh.js";
+import { readerHistory } from "./reader-history.js";
+import { alertTarget, configure, fetchArticle, notificationState, progress, refresh, startTimers } from "./refresh.js";
 import { feedItems, hasPlayer, keywordOptions, listView, navView, readerBody, readerHead, resetCount, savedItems, showMore, sourceChecks, ticketOptions, usesReader, view } from "./views.js";
 import { confirmAction, field, html, openForm, openMenu, options, paint, toast, toggle } from "./ui.js";
 
@@ -53,9 +54,11 @@ function selectTab(tab) {
 // MARK: reader
 
 const isNarrow = () => matchMedia("(max-width: 999px)").matches;
+const clearArticle = () => { view.article = null; view.articleText = null; };
+const back = readerHistory({ history, isNarrow, isReading: () => Boolean(view.article), leave: () => { clearArticle(); draw(); } });
+window.addEventListener("popstate", back.popped);
 function openArticle(item) {
-  // Back should leave the article, not the app.
-  if (isNarrow() && !view.article) history.pushState({ article: true }, "");
+  back.opening();
   view.article = item;
   view.articleText = null;
   draw();
@@ -71,17 +74,12 @@ function openArticle(item) {
 }
 function closeArticle() {
   if (!view.article) return;
-  view.article = null;
-  view.articleText = null;
-  if (history.state?.article) history.back();
+  clearArticle();
+  back.closed();
 }
-window.addEventListener("popstate", () => { if (view.article) { view.article = null; view.articleText = null; draw(); } });
 
 const findPost = (key) => [view.article, ...state.feed, ...savedItems()].find((item) => item && feedKey(item) === key);
 const findEvent = (id) => store.allEvents().find((event) => event.id === id);
-const eventPost = (event) => state.feed.find((item) => item.url === event.url) ?? {
-  id: event.id, platform: event.platform ?? "web", url: event.url, title: event.title, content_text: null, author: null, thumbnail_url: event.thumbnailURL ?? null, published_at: "", watch_term_keyword: event.keyword,
-};
 async function share(item) {
   const url = view.article === item && view.articleText?.url ? view.articleText.url : item.url;
   try {
@@ -108,11 +106,11 @@ function editTerm(term) {
       const aliases = values.aliases.split(/[,、，]/).map((alias) => alias.trim()).filter(Boolean), keyword = term?.keyword ?? values.keyword;
       if (searchKeywords({ keyword, aliases: [] }).length && new Set(aliases.filter((alias) => alias !== keyword.trim())).size > 5) return t("aliasLimitReached");
       const fields = { aliases, collection_mode: values.mode, source_mode: values.sourceMode, selected_platforms: data.getAll("platform"), notify_on_new: Boolean(values.notify), is_active: term ? Boolean(values.active) : true };
-      if (values.notify) askForNotifications();
+      if (store.turnsAlertsOn(term, fields)) askForNotifications();
       if (term) { store.editTerm(term.id, fields); return null; }
       const error = store.addTerm(keyword, fields);
       if (error) return t(error);
-      refresh();
+      refresh({ isNew: true });
       return null;
     },
   });
@@ -125,7 +123,7 @@ function addLink() {
     onSubmit: ({ url, title }) => {
       const error = store.addCustomURL(url, title);
       if (error) return t(error);
-      refresh();
+      refresh({ isNew: true });
       return null;
     },
   });
@@ -223,7 +221,7 @@ function pickBackup() {
     try { data = importBackup(JSON.parse(await file.text()), state); } catch (error) { return toast(t(error instanceof SyntaxError || !/^backup/.test(error.message) ? "backupInvalid" : error.message)); }
     confirmAction(t("importBackup"), t("importReplaces"), t("importBackup"), async () => {
       closeArticle();
-      await store.update(data);
+      await store.update(data, { replaces: true });
       store.scanPosts(state.feed);
       toast(t("backupImported"));
     });
@@ -274,7 +272,7 @@ const actions = {
     if (isBirthday(event)) return editDates(event.keyword);
     if (!event.url) return editEvent(event);
     if (view.tab !== "schedule") selectTab("schedule");
-    return openArticle(eventPost(event));
+    return openArticle(eventPost(event, state.feed));
   },
   "event-bell": (id) => {
     const event = findEvent(id), isOn = remindsOf(event, state.terms, state.settings.reminderMinutes);
@@ -291,7 +289,7 @@ const actions = {
   "add-expense": () => editExpense(),
   "edit-expense": (id) => editExpense(state.log.expenses.find((row) => row.id === id)),
   month: (offset) => { const date = new Date(view.month.year, view.month.month - 1 + Number(offset), 1); view.month = { year: date.getFullYear(), month: date.getMonth() + 1 }; draw(); },
-  "all-sources": () => store.update({ subscribed: state.subscribed.length === ALL_PLATFORM_IDS.length ? [] : [...ALL_PLATFORM_IDS] }),
+  "all-sources": () => store.setSubscribed(state.subscribed.length === ALL_PLATFORM_IDS.length ? [] : ALL_PLATFORM_IDS),
   "add-link": addLink,
   "remove-link": (id) => store.removeCustomURL(id),
   "remove-blog": (id) => store.removeBlog(id),
@@ -303,7 +301,7 @@ const changes = {
   "feed-platform": (value) => { view.feedPlatform = value || null; resetCount(); draw(); },
   "feed-days": (value) => { resetCount(); store.setSetting("days", Number(value)); },
   setting: (value, id) => store.setSetting(id, typeof state.settings[id] === "number" ? Number(value) : value),
-  source: (_, id, isOn) => store.update({ subscribed: ALL_PLATFORM_IDS.filter((source) => (source === id ? isOn : state.subscribed.includes(source))) }),
+  source: (_, id, isOn) => store.setSubscribed(ALL_PLATFORM_IDS.filter((source) => (source === id ? isOn : state.subscribed.includes(source)))),
   notifications: (_, __, isOn) => (isOn ? askForNotifications().then(draw) : store.setSetting("notifications", false)),
   "hide-old-threads": (_, __, isOn) => store.setSetting("hideOldThreads", isOn),
 };
@@ -331,18 +329,28 @@ store.onChange(() => {
   scheduleDraw();
 });
 store.setSaveFailedHandler(() => toast(t("storageFailed")));
-configure({
-  onProgress: scheduleDraw,
-  onOpen: (item, keyword, event) => {
-    if (event) { selectTab("schedule"); if (event.url) openArticle(eventPost(event)); return; }
-    actions["oshi-feed"](keyword);
-    if (item) openArticle(item);
-  },
-});
+/** What an alert is about. It may be gone by the time it is clicked. */
+function openTarget({ keyword, post, event: id }) {
+  if (id) {
+    const event = findEvent(id);
+    if (view.tab !== "schedule") selectTab("schedule");
+    if (event?.url) openArticle(eventPost(event, state.feed));
+    return;
+  }
+  if (!store.oshiKeywords().includes(keyword)) return;
+  actions["oshi-feed"](keyword);
+  const item = post && findPost(post);
+  if (item) openArticle(item);
+}
+configure({ onProgress: scheduleDraw, onOpen: openTarget });
 try { await store.openStore(); } catch (error) { console.error(error); }
 draw();
 if (!indexedDB) toast(t("storageFailed"));
 startTimers();
+const target = alertTarget(location.hash);
+if (target) { history.replaceState(null, "", "/"); openTarget(target); }
+navigator.serviceWorker?.addEventListener("message", ({ data }) => { if (data?.open) openTarget(data.open); });
+navigator.serviceWorker?.startMessages();
 // Relative times ("5 min ago") move on.
 setInterval(scheduleDraw, 60_000);
 navigator.serviceWorker?.register("/sw.js").catch((error) => console.error(error));

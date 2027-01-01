@@ -73,8 +73,13 @@ export function decodeEntities(text) {
 }
 export function cleanText(value) {
   if (value == null) return null;
-  return decodeEntities(String(value).replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim() || null;
+  // Nothing after the last ">" can be a tag; looking there takes quadratic time.
+  const text = String(value), end = text.lastIndexOf(">") + 1;
+  return decodeEntities(text.slice(0, end).replace(/<[^>]+>/g, "") + text.slice(end)).replace(/\s+/g, " ").trim() || null;
 }
+
+/** A feed's HTML snippet as text; tags leave a space between words. */
+export const plainText = (value) => cleanText(String(value ?? "").replace(/</g, " <")) ?? "";
 
 /** `haystack` must already be lowercase. Several words match in any order. */
 export function keywordMatches(haystack, keyword) {

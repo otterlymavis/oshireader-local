@@ -2,10 +2,55 @@
 import { cleanText, decodeEntities, isoString } from "../public/js/core.js";
 import { SourceError, decode } from "./http.js";
 
-const TOKEN = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<[?!][^>]*>|<\/([^\s>]+)\s*>|<([^\s/>]+)((?:"[^"]*"|'[^']*'|[^>"'])*)>|([^<]+)/g;
+/** One pass over the markup; a tag that never ends means a broken document. */
+function* tokens(xml) {
+  const until = (mark, from) => {
+    const at = xml.indexOf(mark, from);
+    if (at < 0) throw new SourceError("invalidPayload");
+    return at;
+  };
+  const stop = /[>"']/g, nameEnd = /[\s/>]/g;
+  for (let at = 0; at < xml.length;) {
+    const start = xml.indexOf("<", at);
+    if (start !== at) yield { text: xml.slice(at, start < 0 ? undefined : start) };
+    if (start < 0) return;
+    if (xml.startsWith("<![CDATA[", start)) {
+      const end = until("]]>", start + 9);
+      yield { cdata: xml.slice(start + 9, end) };
+      at = end + 3;
+    } else if (xml.startsWith("<!--", start)) at = until("-->", start + 4) + 3;
+    else if (/[?!]/.test(xml[start + 1])) at = until(">", start) + 1;
+    else if (xml[start + 1] === "/") {
+      const end = until(">", start), closing = xml.slice(start + 2, end).trimEnd();
+      if (closing && !/\s/.test(closing)) yield { closing };
+      at = end + 1;
+    } else if (/[\s>]/.test(xml[start + 1] ?? " ")) {
+      // Not a tag: "1 < 2".
+      yield { text: "<" };
+      at = start + 1;
+    }
+    else {
+      nameEnd.lastIndex = start + 1;
+      const from = nameEnd.exec(xml)?.index;
+      if (from == null) throw new SourceError("invalidPayload");
+      // A ">" inside quotes doesn't end the tag.
+      let end = from;
+      for (;;) {
+        stop.lastIndex = end;
+        const found = stop.exec(xml);
+        if (!found) throw new SourceError("invalidPayload");
+        end = found.index;
+        if (found[0] === ">") break;
+        end = until(found[0], end + 1) + 1;
+      }
+      yield { opening: xml.slice(start + 1, from), rest: xml.slice(from, end) };
+      at = end + 1;
+    }
+  }
+}
 const SAME_NAME = { "dc:date": "date", "dc:creator": "creator", "content:encoded": "content" };
 const localName = (name) => { const lower = name.toLowerCase(); return SAME_NAME[lower] ?? lower.replace(/^(atom|rss|rdf):/, ""); };
-const attributes = (text) => Object.fromEntries([...text.matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(([, name, a, b]) => [name.toLowerCase(), decodeEntities(a ?? b).trim()]));
+const attributes = (text) => Object.fromEntries([...text.matchAll(/(?<![\w:.-])([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(([, name, a, b]) => [name.toLowerCase(), decodeEntities(a ?? b).trim()]));
 const collapse = (text) => text.replace(/\s+/g, " ").trim();
 
 const ZONES = { jst: "+0900", kst: "+0900", ut: "GMT", z: "GMT" };
@@ -71,11 +116,11 @@ export function parseFeed(xml, sourceURL) {
     if (["author", "creator", "artist"].includes(field) && leaf !== field && leaf !== "name") return;
     item.text[field] = (item.text[field] ?? "") + value;
   };
-  for (const [whole, cdata, closing, opening, rest, plain] of xml.matchAll(TOKEN)) {
+  for (const { text, cdata, closing, opening, rest } of tokens(xml)) {
     if (cdata != null) append(cdata);
-    else if (plain != null) append(decodeEntities(plain));
+    else if (text != null) append(decodeEntities(text));
     else if (closing) close(localName(closing));
-    else if (opening && !/^[?!]/.test(opening) && whole[1] !== "!" && whole[1] !== "?") {
+    else {
       const name = localName(opening), isEmpty = rest.trimEnd().endsWith("/");
       open(name, attributes(rest));
       if (isEmpty) close(name);

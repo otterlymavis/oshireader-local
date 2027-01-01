@@ -1,7 +1,8 @@
 // One reader per source: a port of the iOS app's IngestionService. Every
 // `read*` takes (ctx, keyword) and returns feed items; `ctx.note(error)`
 // records why a source came back empty without stopping its fallbacks.
-import { DAY, MAX_LOOKBACK_DAYS, PLATFORMS, cleanText, compareItems, effectivePlatforms, isoString, keywordMatches, parseDate, searchKeywords, stableID } from "../public/js/core.js";
+import { DAY, MAX_LOOKBACK_DAYS, PLATFORMS, cleanText, compareItems, decodeEntities, effectivePlatforms, isoString, keywordMatches, parseDate, searchKeywords, stableID } from "../public/js/core.js";
+import { wholeTags } from "./html.js";
 import { DESKTOP_UA, Limiter, SourceError, decode, get, getPublic, post } from "./http.js";
 import { readFeed } from "./rss.js";
 
@@ -28,9 +29,11 @@ const japanTime = (text) => { const time = Date.parse(`${text.replaceAll("/", "-
 const json = (response) => { try { return JSON.parse(decode(response)); } catch { throw new SourceError("invalidPayload"); } };
 const attempt = async (ctx, work) => { try { return await work(); } catch (error) { ctx.note(error); return null; } };
 
-function cleanTitle(title, suffix) {
+// Only these: a headline can hold a name in <angle brackets>.
+const TITLE_TAGS = /<\/?(?:a|b|br|em|font|i|small|span|strong|sub|sup|u|wbr)\b[^<>]*>/gi;
+export function cleanTitle(title, suffix) {
   return [/\s*\([^)]*ニュース\)\s*[-|]\s*Yahoo!ニュース\s*$/i, /\s*[-|]\s*Yahoo!ニュース\s*$/i, /\s*[-|]\s*(?:Bing|Google)\s*$/i, suffix]
-    .filter(Boolean).reduce((text, pattern) => text.replace(pattern, ""), title.trim()).trim();
+    .filter(Boolean).reduce((text, pattern) => text.replace(pattern, ""), decodeEntities(title.replace(TITLE_TAGS, "")).replace(/\s+/g, " ").trim()).trim();
 }
 
 const rss = async (ctx, url, headers = {}) => readFeed(await get(url, { signal: ctx.signal, headers: { "User-Agent": DESKTOP_UA, ...headers } }));
@@ -434,15 +437,20 @@ async function readX(ctx, keyword, { mediaOnly }) {
 
 // MARK: links the user added
 
+const MAX_HEAD = 1_000_000;
 export async function readCustomURL(entry) {
-  const response = await getPublic(entry.url), html = decode(response);
-  const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(([, name, a, b]) => [name.toLowerCase(), a ?? b])));
+  const response = await getPublic(entry.url);
+  return customItem(entry, decode(response), response.url);
+}
+export function customItem(entry, page, address) {
+  const html = wholeTags(page.slice(0, MAX_HEAD));
+  const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map(([tag]) => Object.fromEntries([...tag.matchAll(/(?<![\w:-])([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(([, name, a, b]) => [name.toLowerCase(), a ?? b])));
   const meta = (...names) => metas.find((tag) => names.includes((tag.property ?? tag.name ?? tag.itemprop)?.toLowerCase()) && tag.content)?.content;
   // Only an explicit publication date counts; otherwise it is the day it was added.
   const date = meta("article:published_time", "datepublished", "pubdate"), published = date && (parseDate(date) ?? parseDate(`${date}T00:00:00+09:00`));
   return {
     id: entry.id, platform: "custom", url: entry.url, title: cleanText(capture(html, /<title[^>]*>([^<]{1,240})<\/title>/i)) ?? entry.title ?? entry.url,
-    content_text: cleanText(meta("description", "og:description"))?.slice(0, 360) ?? null, author: new URL(entry.url).hostname, thumbnail_url: absolute(meta("og:image"), response.url), media_type: "article",
+    content_text: cleanText(meta("description", "og:description"))?.slice(0, 360) ?? null, author: new URL(entry.url).hostname, thumbnail_url: absolute(meta("og:image"), address), media_type: "article",
     published_at: published && published <= Date.now() + DAY ? isoString(published) : entry.added_at, watch_term_keyword: "", fetched_at: isoString(), source: published ? "custom_url_published" : "custom_url",
   };
 }

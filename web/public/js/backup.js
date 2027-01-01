@@ -13,6 +13,8 @@ const isWeb = (url) => /^https?:\/\//i.test(url ?? "");
 
 export const EXPENSE_CATEGORIES = ["ticket", "goods", "media", "streaming", "travel", "food", "gift", "other"];
 export const MAX_AMOUNT = 99_999_999;
+/** Neither this nor the phone reads a backup with more. */
+export const MAX_SAVED = 2000;
 
 export function emptyState() {
   return {
@@ -50,6 +52,13 @@ function importEvent(raw) {
   return [JSON.parse(JSON.stringify(event))];
 }
 
+// A build without the log drops these from the events it passes on.
+const PLAN_FIELDS = ["venue", "ticketStatus", "ticketResultDay", "paymentDueDay"];
+function keepPlans(events, local) {
+  const plans = new Map(local.map((event) => [event.id, PLAN_FIELDS.filter((name) => event[name] != null).map((name) => [name, event[name]])]));
+  return events.map((event) => (PLAN_FIELDS.some((name) => event[name] != null) ? event : { ...event, ...Object.fromEntries(plans.get(event.id) ?? []) }));
+}
+
 export function sanitizeLog(log) {
   const seen = new Set();
   const expenses = list(log?.expenses).filter((row) => row && Number.isFinite(row.amount) && isValidDay(row.day)).map((row) => ({
@@ -71,7 +80,7 @@ export const compareExpenses = (a, b) => dayOrder(b.day) - dayOrder(a.day) || b.
 export function importBackup(raw, current) {
   if (!raw || typeof raw !== "object" || !Array.isArray(raw.terms)) throw new Error("backupInvalid");
   if ((raw.version ?? 0) > 2) throw new Error("backupNewer");
-  const limits = { terms: 200, feed_items: 2000, saved_pages: 2000, custom_urls: MAX_CUSTOM_URLS, ameblo_blogs: 20, hidden_items: 5000, subscribed_platforms: 100 };
+  const limits = { terms: 200, feed_items: 2000, saved_pages: MAX_SAVED, custom_urls: MAX_CUSTOM_URLS, ameblo_blogs: 20, hidden_items: 5000, subscribed_platforms: 100 };
   if (Object.entries(limits).some(([key, limit]) => list(raw[key]).length > limit)) throw new Error("backupTooMuchData");
   const subscribed = normalizePlatforms(list(raw.subscribed_platforms));
   const post = (row) => text(row?.id) && isWeb(row.url) && text(row.platform);
@@ -82,6 +91,7 @@ export function importBackup(raw, current) {
     thumbnail_url: isWeb(row.thumbnail_url) ? row.thumbnail_url : null, media_type: text(row.media_type) ?? "article", published_at: row.published_at,
     watch_term_keyword: text(row.watch_term_keyword) ?? "", fetched_at: text(row.fetched_at) ?? row.published_at, source: text(row.source) ?? null,
   }));
+  const events = Array.isArray(raw.schedule_events) ? capEvents(raw.schedule_events.flatMap(importEvent)) : current.events.filter((event) => event.isManual || keywords.has(event.keyword));
   return {
     terms, subscribed,
     feed: capFeed(feed.sort(compareItems), new Set(), subscribed),
@@ -95,7 +105,7 @@ export function importBackup(raw, current) {
     sourcesOrder: Array.isArray(raw.sources_order) ? normalizePlatforms(raw.sources_order) : null,
     hidden: list(raw.hidden_items).filter(text),
     // A backup from a build without these says nothing about them.
-    events: Array.isArray(raw.schedule_events) ? capEvents(raw.schedule_events.flatMap(importEvent)) : current.events.filter((event) => event.isManual || keywords.has(event.keyword)),
+    events: raw.oshi_log ? events : keepPlans(events, current.events),
     log: raw.oshi_log ? sanitizeLog({
       dates: raw.oshi_log.dates,
       expenses: list(raw.oshi_log.expenses).map((row) => row && { ...row, createdAt: Number.isFinite(row.createdAt) ? fromSwift(row.createdAt) : 0 }),

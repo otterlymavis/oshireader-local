@@ -21,8 +21,10 @@ Then open http://localhost:4173.
 | `public/js/schedule.js` | Reading dates out of posts, events, reminders |
 | `public/js/backup.js` | The iOS backup format |
 | `public/js/store.js`, `refresh.js`, `views.js`, `app.js` | Storage, refreshing, screens, actions |
+| `public/js/merge.js` | Combining changes made in two tabs |
 | `lib/sources.js` | One reader per source |
 | `lib/http.js` | Requests, limits, and the check that keeps user-supplied links on the public internet |
+| `lib/html.js` | Reading pages in linear time, however broken |
 | `lib/article.js`, `lib/google-news.js` | Text for the reader |
 | `public/js/translations.js`, `search-links.js` | Generated from the Swift sources by `npm run sync` |
 

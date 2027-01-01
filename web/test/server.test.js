@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { extractArticle } from "../lib/article.js";
+import { cleanText, plainText } from "../public/js/core.js";
 import { Limiter, getPublic, isPublicAddress } from "../lib/http.js";
 import { parseFeed, parseFeedDate } from "../lib/rss.js";
-import { broadcastDate, latestReply, objectAfter, parseSubjects, relativeDate, unwrapBing } from "../lib/sources.js";
+import { broadcastDate, latestReply, objectAfter, parseSubjects, relativeDate, unwrapBing, cleanTitle, customItem } from "../lib/sources.js";
 import { createServer } from "../server.js";
 
 test("RSS, Atom and RDF", () => {
@@ -33,6 +34,36 @@ test("article text comes out as plain strings", () => {
   assert.equal(article.image, "https://e.com/i.png");
   const bare = extractArticle(`<div>menu</div><div>${long}<br><a href="/">${long}</a></div>`, "https://e.com/a");
   assert.deepEqual(bare.blocks.map(({ text }) => text), [long]);
+});
+test("a page wrapped in a form keeps its text", () => {
+  const long = "本文です。".repeat(40);
+  const { blocks } = extractArticle(`<body><form id="aspnetForm"><select><option>menu</option></select><p>${long}</p><button>Send</button></form></body>`, "https://e.com/a");
+  assert.deepEqual(blocks.map(({ text }) => text), [long]);
+});
+test("broken pages and feeds are read in linear time", () => {
+  const size = 400_000, fill = (text) => text.repeat(Math.ceil(size / text.length));
+  const quick = (name, work) => { const start = performance.now(); work(); const time = performance.now() - start; assert.ok(time < 1500, `${name}: ${Math.round(time)} ms`); };
+  for (const tag of ["<nav>", "<nav ", "<article>", "<p>", "<p ", "<li>", "<blockquote>", "<title>", "<a ", "<a>", "<!--", "<meta ", "<", "<form><p>"]) {
+    for (const end of ["", ">", "</p>"]) quick(`article ${tag} ${end}`, () => extractArticle(fill(tag) + end, "https://e.com/a"));
+  }
+  const entry = { id: "custom:x", url: "https://e.com", title: null, added_at: "2027-01-01T00:00:00Z" };
+  for (const page of [fill("<meta "), fill("<meta ") + ">", `<meta ${fill("x")}>`, fill("<title>"), fill("<")]) quick(`link ${page.slice(0, 12)}`, () => customItem(entry, page, entry.url));
+  for (const xml of [fill("<!--"), fill("<"), `<${fill("x")}`, `<a ${fill("x")}>`, `<a ${fill('b="c" ')}`, fill("<![CDATA["), fill("<a '")]) quick(`feed ${xml.slice(0, 12)}`, () => assert.throws(() => parseFeed(`<rss>${xml}`), /invalidPayload/));
+  quick("text", () => cleanText(fill("<")));
+});
+test("feeds with stray marks still parse", () => {
+  const [item] = parseFeed(`<?xml version="1.0"?><!DOCTYPE rss><rss><!-- <item> --><channel><item><title>1 < 2</title><link>https://e.com/1</link><x a="1>2" b='"'/></item></channel></rss>`);
+  assert.deepEqual([item.title, item.link], ["1 < 2", "https://e.com/1"]);
+});
+test("link previews", () => {
+  const item = customItem({ id: "custom:x", url: "https://e.com", title: null, added_at: "2026-01-01T00:00:00Z" }, `<title>T &amp; U</title><meta property="og:image" content="/i.png"><meta name="description" content="D"><meta property="article:published_time" content="2026-12-01T00:00:00Z">`, "https://e.com/x");
+  assert.deepEqual([item.title, item.content_text, item.thumbnail_url, item.published_at], ["T & U", "D", "https://e.com/i.png", "2026-12-01T00:00:00Z"]);
+});
+test("titles and snippets show characters, not codes", () => {
+  assert.equal(cleanTitle("A &amp; B &#8217;s <b>new</b> song - Yahoo!ニュース"), "A & B ’s new song");
+  assert.equal(cleanTitle("&lt;SMTOWN&gt; and <LOVE>"), "<SMTOWN> and <LOVE>");
+  assert.equal(plainText("<p>one</p><p>two [&#8230;]</p>"), "one two […]");
+  assert.equal(plainText(null), "");
 });
 test("private addresses are refused", async () => {
   for (const address of ["127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.1", "100.64.0.1", "0.0.0.0", "::1", "::ffff:127.0.0.1", "::ffff:7f00:1", "fd00::1", "fe80::1", "2002:7f00:1::"]) assert.equal(isPublicAddress(address), false, address);

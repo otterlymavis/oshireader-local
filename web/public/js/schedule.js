@@ -2,7 +2,7 @@
 // resulting events. A port of ScheduleExtractor / ScheduleMerger /
 // ScheduleEvent / EventReminderScheduler. Dates are milliseconds here; an
 // all-day event holds midnight in Japan and is read through `eventDay`.
-import { DAY, cleanText, keywordMatches, parseDate, platformOf, feedKey } from "./core.js";
+import { DAY, cleanText, keywordMatches, normalizePlatform, parseDate, platformOf, feedKey, stableID } from "./core.js";
 
 const HOUR = 3600 * 1000, MINUTE = 60 * 1000, JST = 9 * HOUR;
 export const MAX_EVENTS = 500;
@@ -64,6 +64,19 @@ export function birthdayEvent(keyword, dates, title, today = localDay()) {
   // 29 February becomes 1 March in a common year.
   const day = [today.year, today.year + 1].map((year) => addDays({ ...dates.birthday, year }, 0)).find((value) => daysBetween(today, value) >= 0);
   return makeEvent({ id: `birthday:${keyword}`, keyword, title, kind: "other", date: japanMidnight(day), isAllDay: true, isManual: true });
+}
+
+/** The id a source gives the post at `url`, so a saved one is known again. */
+function postID(platform, url) {
+  const own = { youtube: /[?&]v=([\w-]+)/, niconico: /nicovideo\.jp\/watch\/(\w+)/, tver: /tver\.jp\/\w+\/([\w-]+)/, twitter: /(?:x|twitter)\.com\/\w+\/status\/(\d+)/, note: /note\.com\/[^?#]*\/n\/(\w+)/ }[platform];
+  return `${platform}:${own?.exec(url)?.[1] ?? stableID(url)}`;
+}
+/** The post behind an event; the feed may no longer hold it. */
+export function eventPost(event, feed) {
+  const platform = normalizePlatform(event.platform ?? "web");
+  return feed.find((item) => item.url === event.url) ?? {
+    id: postID(platform, event.url), platform, url: event.url, title: event.title, content_text: null, author: null, thumbnail_url: event.thumbnailURL ?? null, published_at: "", watch_term_keyword: event.keyword,
+  };
 }
 
 // MARK: reading dates

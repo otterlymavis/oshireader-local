@@ -67,6 +67,17 @@ test("backups survive a round trip in the phone's format", () => {
   const older = importBackup(file, state);
   assert.deepEqual([older.events, older.log], [state.events, state.log]);
 });
+test("a backup without the log keeps the ticket details here", () => {
+  const event = { id: "auto:1", keyword: "アイコ", title: "t", kind: "live", date: 8e8, isAllDay: true, isDeadline: false, isManual: false, isHidden: false };
+  const plan = { venue: "V", ticketStatus: "won", paymentDueDay: { year: 2027, month: 1, day: 5 } };
+  const current = { ...emptyState(), events: [{ ...event, ...plan }] };
+  const file = { version: 2, terms: [{ keyword: "アイコ" }], schedule_events: [event, { ...event, id: "auto:2" }] };
+  const [kept, unknown] = importBackup(file, current).events;
+  assert.deepEqual([kept.venue, kept.ticketStatus, kept.paymentDueDay, unknown.venue], ["V", "won", plan.paymentDueDay, undefined]);
+  // One with the log knows about tickets, so having none means none.
+  assert.equal(importBackup({ ...file, oshi_log: {} }, current).events[0].ticketStatus, undefined);
+  assert.equal(importBackup({ ...file, schedule_events: [{ ...event, ticketStatus: "paid" }] }, current).events[0].venue, undefined);
+});
 test("bad backups are refused, and unsafe addresses dropped", () => {
   assert.throws(() => importBackup({}, emptyState()), /backupInvalid/);
   assert.throws(() => importBackup({ version: 3, terms: [] }, emptyState()), /backupNewer/);

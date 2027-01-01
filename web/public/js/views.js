@@ -1,6 +1,6 @@
 // What each tab shows. These only read `state` and `view`; app.js acts on the
 // `data-action` of whatever is clicked.
-import { ALL_PLATFORM_IDS, PLATFORMS, feedKey, fnv1a, normalizePlatform, parseDate, platformOf, queryFeed } from "./core.js";
+import { ALL_PLATFORM_IDS, PLATFORMS, feedKey, fnv1a, normalizePlatform, parseDate, plainText, platformOf, queryFeed } from "./core.js";
 import { EXPENSE_CATEGORIES } from "./backup.js";
 import { TICKET_STATUSES, daysBetween, daysLeft, eventDay, isAttendable, isBirthday, isForPlans, isTicketKind, isUpcoming, lastDay, listedDay, localDay, remindsOf, supportDay, ticketStep } from "./schedule.js";
 import { LANGUAGES, formatDateTime, formatDay, formatMonth, formatMonthDay, formatRelative, formatTime, formatYen, t } from "./i18n.js";
@@ -53,7 +53,7 @@ const row = (item) => {
   return html`<li class="card"${tint(platform)}${isOpen ? html` aria-current="true"` : ""}>
     <div class="card-head">${badge(item.platform)}${keywordTag(item.watch_term_keyword)}<span class="grow"></span>${iconButton("save-post", "bookmark", saved ? t("unsave") : t("save"), { id: feedKey(item), filled: saved })}${iconButton("post-menu", "more", t("oshiMoreActions"), { id: feedKey(item) })}</div>
     <a class="card-main" href="${safeURL(item.url)}" target="_blank" rel="noopener noreferrer" data-action="open-post" data-id="${feedKey(item)}">
-      <span class="card-text"><span class="card-title">${item.title || item.content_text || item.url}</span><small>${item.author && html`${item.author} · `}${time && html`<time datetime="${item.published_at}">${formatRelative(time)}</time>`}</small></span>
+      <span class="card-text"><span class="card-title">${item.title || plainText(item.content_text) || item.url}</span><small>${item.author && html`${item.author} · `}${time && html`<time datetime="${item.published_at}">${formatRelative(time)}</time>`}</small></span>
       ${item.thumbnail_url && html`<img src="${safeURL(item.thumbnail_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`}
     </a></li>`;
 };
@@ -223,8 +223,8 @@ export function readerBody() {
   if (!item) return empty("📖", t(view.tab === "saved" ? "savedSelectArticle" : view.tab === "schedule" ? "scheduleSelectEntry" : "feedSelectArticle"), "");
   const text = view.articleText, time = parseDate(item.published_at), video = player(item), image = text?.image ?? item.thumbnail_url;
   // A search result's snippet usually just repeats the headline.
-  const snippet = (item.content_text ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim(), summary = text?.summary ?? (item.source?.includes("google_news") ? "" : snippet);
-  return html`<article class="article">${badge(item.platform)}<h1>${item.title || text?.title || item.content_text}</h1><p class="meta">${[text?.site ?? item.author, time && formatDateTime(time)].filter(Boolean).join(" · ")}</p>
+  const snippet = plainText(item.content_text), summary = text?.summary ?? (item.source?.includes("google_news") ? "" : snippet);
+  return html`<article class="article">${badge(item.platform)}<h1>${item.title || text?.title || snippet}</h1><p class="meta">${[text?.site ?? item.author, time && formatDateTime(time)].filter(Boolean).join(" · ")}</p>
     ${video || (image && html`<img class="hero" src="${safeURL(image)}" alt="" referrerpolicy="no-referrer">`)}
     ${text === null && !video ? html`<div class="loading"><div class="spinner"></div></div>` : text?.blocks?.length ? text.blocks.map((block) => (block.kind === "heading" ? html`<h2>${block.text}</h2>` : html`<p>${block.text}</p>`)) : html`${summary && html`<p>${summary}</p>`}${!video && html`<p class="note">${t("noArticleText")}</p>`}`}</article>`;
 }

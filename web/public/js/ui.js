@@ -25,9 +25,13 @@ export const toggle = (name, label, isOn, attributes = "") => html`<label class=
 
 /** Replaces the content only when it changed, and gives the focus back. */
 const shown = new WeakMap();
+// Replacing a field while an input method composes in it cuts the word off.
+let composingIn = null;
+document.addEventListener("compositionstart", (event) => { composingIn = event.target; });
+document.addEventListener("compositionend", () => { composingIn = null; });
 export function paint(element, markup) {
   const text = render(markup);
-  if (shown.get(element) === text) return;
+  if (shown.get(element) === text || (composingIn && element.contains(composingIn))) return;
   shown.set(element, text);
   const active = element.contains(document.activeElement) ? document.activeElement : null;
   const selection = active?.matches("input[type=text], input[type=search]") ? [active.selectionStart, active.selectionEnd, active.value] : null;
