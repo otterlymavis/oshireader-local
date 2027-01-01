@@ -10,7 +10,8 @@ There is no paid tier or hosted backend. A paid hosted lane (StoreKit purchases,
 
 ```text
 oshireader/
-└── ios-swift/          # Native iOS SwiftUI application
+├── ios-swift/          # Native iOS SwiftUI application
+└── web/                # Web version: a small Node server and a browser app
 ```
 
 ## Native iOS App
@@ -34,6 +35,15 @@ The app is a universal iPhone and iPad build. The schemes select build configura
 | `OshiReader Local` | `Debug` |
 | `OshiReader Staging` | `Staging` |
 | `OshiReader Production` | `Release` |
+
+## Web App
+
+`web/` is a browser version that keeps its data in the browser and shares its backup format with the iOS app. See [web/README.md](web/README.md).
+
+```bash
+cd web
+npm start
+```
 
 ## Supported Sources
 

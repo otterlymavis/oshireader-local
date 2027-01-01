@@ -1,0 +1,14 @@
+{
+  "name": "oshireader-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web version of OshiReader: a small Node server that reads the sources, and a local-first browser app.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "sync": "node scripts/sync-from-ios.mjs"
+  }
+}
