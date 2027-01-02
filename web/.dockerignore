@@ -1,0 +1,6 @@
+*
+!package.json
+!server.js
+!lib
+!public
+**/.DS_Store
