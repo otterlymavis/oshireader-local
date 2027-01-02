@@ -24,6 +24,7 @@ Then open http://localhost:4173.
 | `public/js/merge.js` | Combining changes made in two tabs |
 | `lib/sources.js` | One reader per source |
 | `lib/http.js` | Requests, limits, and the check that keeps user-supplied links on the public internet |
+| `lib/budget.js` | How much each visitor may ask for |
 | `lib/html.js` | Reading pages in linear time, however broken |
 | `lib/article.js`, `lib/google-news.js` | Text for the reader |
 | `public/js/translations.js`, `search-links.js` | Generated from the Swift sources by `npm run sync` |
@@ -36,9 +37,21 @@ Run the tests with `npm test`.
 |---|---|
 | `PORT` | Default 4173 |
 | `HOST` | Default `127.0.0.1`, this computer only. |
+| `CLIENT_IP_HEADER` | The header in which a proxy in front gives the visitor's address. Set it only behind one that overwrites it |
 | `X_BEARER_TOKEN` | Optional. Searches X itself instead of its posts in Google News |
 
-The server has no login or rate limit. Anyone who can reach it can use it to fetch pages, so put both in front of it before setting `HOST` to a public address. Notifications and offline use need HTTPS anywhere but `localhost`.
+There is no login. On any other `HOST` the server limits what each visitor can ask for (`lib/budget.js`), since anyone who can reach it can have it read pages. Notifications and offline use need HTTPS anywhere but `localhost`.
+
+## Hosting
+
+`Dockerfile` and `fly.toml` run it on [Fly.io](https://fly.io) in Tokyo, on one small machine that sleeps when nobody uses it:
+
+```bash
+cd web
+fly deploy --ha=false
+```
+
+Keep it to one machine: the limits and caches are in its memory. To search X itself, set the token with `fly secrets set X_BEARER_TOKEN=…`.
 
 ## Not in the web version
 

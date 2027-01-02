@@ -7,7 +7,7 @@ import { formatDay, formatTime, t } from "./i18n.js";
 const DISCOVERY_INTERVAL = 3 * 3600 * 1000;
 const TERMS_PER_REQUEST = 10;
 
-export const progress = { isRunning: false, done: 0, total: 0, isOffline: false, newMatches: 0 };
+export const progress = { isRunning: false, done: 0, total: 0, isOffline: false, isLimited: false, newMatches: 0 };
 let report = () => {};
 let openItem = () => {};
 export function configure({ onProgress, onOpen }) { report = onProgress; openItem = onOpen; }
@@ -62,7 +62,7 @@ async function runRefresh(isManual) {
   const batches = [];
   for (let index = 0; index < Math.max(active.length, 1); index += TERMS_PER_REQUEST) batches.push(active.slice(index, index + TERMS_PER_REQUEST));
   Object.assign(progress, {
-    isRunning: true, isOffline: false, done: 0,
+    isRunning: true, isOffline: false, isLimited: false, done: 0,
     total: active.reduce((sum, term) => sum + sourcesOf(term).length, 0) + (withLinks ? state.customUrls.length : 0),
   });
   report();
@@ -86,6 +86,7 @@ async function runRefresh(isManual) {
   try {
     for (const [index, terms] of batches.entries()) {
       const response = await post("refresh", { terms, platforms: state.subscribed, blogs: state.amebloBlogs, customUrls: index === 0 && withLinks ? state.customUrls : [] });
+      progress.isLimited = response.status === 429;
       if (!response.ok) throw new Error(`Refresh failed: ${response.status}`);
       let hasEnded = false;
       for await (const line of lines(response)) {
@@ -105,7 +106,7 @@ async function runRefresh(isManual) {
     }
   } catch (error) {
     console.error(error);
-    progress.isOffline = progress.done === 0;
+    progress.isOffline = progress.done === 0 && !progress.isLimited;
     isComplete = false;
   }
   merge();

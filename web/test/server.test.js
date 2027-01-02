@@ -5,6 +5,7 @@ import { cleanText, plainText } from "../public/js/core.js";
 import { Limiter, getPublic, isPublicAddress } from "../lib/http.js";
 import { parseFeed, parseFeedDate } from "../lib/rss.js";
 import { broadcastDate, latestReply, objectAfter, parseSubjects, relativeDate, unwrapBing, cleanTitle, customItem } from "../lib/sources.js";
+import { Budget, visitorOf } from "../lib/budget.js";
 import { createServer } from "../server.js";
 
 test("RSS, Atom and RDF", () => {
@@ -93,4 +94,33 @@ test("the server", async (context) => {
   assert.equal((await post("article", JSON.stringify({ url: "http://127.0.0.1/" }))).status, 502);
   const answer = (await (await post("refresh", JSON.stringify({ terms: [], platforms: ["custom"], customUrls: [{ id: "custom:x", url: "https://127.0.0.1/", added_at: "" }] }))).text()).trim().split("\n").map((line) => JSON.parse(line));
   assert.deepEqual(answer, [{ source: "custom", keyword: "", items: [], outcome: "failed", failure: "blockedAddress" }, { done: true }]);
+});
+test("each visitor has a budget", () => {
+  const budget = new Budget({ capacity: 10, perMinute: 6 });
+  assert.deepEqual([budget.spend("a", 8, 0), budget.spend("a", 4, 0), budget.spend("b", 10, 0)], [0, 20, 0]);
+  assert.equal(budget.spend("a", 4, 20_000), 0);
+  // It never grows past what a new visitor gets.
+  assert.equal(budget.spend("a", 11, 1e9), 10);
+  for (let index = 0; index < 5000; index += 1) budget.spend(`v${index}`, 1, 1e9);
+  budget.spend("late", 1, 2e9);
+  assert.equal(budget.size, 1);
+});
+test("visitors are told apart by network", () => {
+  assert.equal(visitorOf("::ffff:1.2.3.4"), "1.2.3.4");
+  assert.equal(visitorOf("2001:db8:1:2:3:4:5:6"), visitorOf("2001:0DB8:1:2::9"));
+  assert.notEqual(visitorOf("2001:db8:1:2::1"), visitorOf("2001:db8:1:3::1"));
+  assert.equal(visitorOf("2001:db8::1"), "2001:db8:0:0");
+  assert.equal(visitorOf("::1"), "0:0:0:0");
+});
+test("a visitor over budget is refused, others are not", async (context) => {
+  const server = createServer({ budget: new Budget({ capacity: 2, perMinute: 1 }), addressHeader: "fly-client-ip" });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  context.after(() => { server.close(); server.closeAllConnections(); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const ask = (address, terms) => fetch(`${base}/api/refresh`, { method: "POST", headers: { "Content-Type": "application/json", "Fly-Client-IP": address }, body: JSON.stringify({ terms, platforms: [] }) });
+  assert.equal((await ask("1.1.1.1", [{ keyword: "A" }, { keyword: "B" }])).status, 200);
+  const refused = await ask("1.1.1.1", []);
+  assert.deepEqual([refused.status, refused.headers.get("retry-after"), await refused.json()], [429, "60", { error: "rateLimited" }]);
+  assert.equal((await ask("1.1.1.2", [])).status, 200);
+  assert.equal((await fetch(base, { headers: { "Fly-Client-IP": "1.1.1.1" } })).status, 200);
 });

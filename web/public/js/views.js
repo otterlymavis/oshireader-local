@@ -60,6 +60,7 @@ const row = (item) => {
 
 function refreshStatus() {
   if (progress.isRunning) return t("refreshing", Math.round((progress.done / Math.max(progress.total, 1)) * 100));
+  if (progress.isLimited) return t("refreshLimited");
   if (progress.isOffline) return t("refreshOffline");
   const { refreshedAt, added, incomplete } = state.sync;
   if (!refreshedAt) return t("refreshStatusNever");

@@ -34,6 +34,7 @@ const WEB = {
   notificationsUnsupported: names("Not supported by this browser", "このブラウザでは利用できません", "此瀏覽器不支援", "此浏览器不支持"),
   reminderAtStart: names("At start time", "開始時刻", "開始時", "开始时"),
   refreshOffline: names("Can't reach the OshiReader server. Check that it is running.", "OshiReaderのサーバーに接続できません。起動しているか確認してください。", "無法連線到 OshiReader 伺服器。請確認它正在執行。", "无法连接 OshiReader 服务器。请确认它正在运行。"),
+  refreshLimited: names("Too many refreshes. Try again in a few minutes.", "更新回数が多すぎます。数分後にもう一度お試しください。", "更新次數過多，請幾分鐘後再試。", "刷新次数过多，请几分钟后再试。"),
   refreshing: names("Refreshing… %d%", "更新中… %d%", "更新中… %d%", "刷新中… %d%"),
   ameblo: names("Ameblo blogs", "アメーバブログ", "Ameblo 部落格", "Ameblo 博客"),
   amebloHint: names("With blogs added here, only they are read for Ameblo.", "ブログを登録すると、Amebloはそのブログだけを読み込みます。", "新增部落格後，Ameblo 只會讀取這些部落格。", "添加博客后，Ameblo 只会读取这些博客。"),

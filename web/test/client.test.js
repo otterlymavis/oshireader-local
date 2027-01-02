@@ -173,6 +173,16 @@ test("the same without locks, as on plain http", async () => {
     assert.deepEqual(asked, [["A"], ["A", "B"]]);
   } finally { navigator.locks = locks; }
 });
+test("too many refreshes isn't called offline", async () => {
+  await reset();
+  store.addTerm("A", {});
+  globalThis.fetch = async () => Response.json({ error: "rateLimited" }, { status: 429 });
+  await refresher.refresh();
+  assert.deepEqual([refresher.progress.isLimited, refresher.progress.isOffline], [true, false]);
+  serve(() => []);
+  await refresher.refresh();
+  assert.equal(refresher.progress.isLimited, false);
+});
 test("links alone are refreshed too", async () => {
   await reset();
   assert.equal(refresher.isRefreshDue(), false);

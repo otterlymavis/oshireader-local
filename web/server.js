@@ -6,6 +6,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { makeAmebloBlog, makeCustomURL, makeTerm, normalizePlatforms } from "./public/js/core.js";
 import { readArticle } from "./lib/article.js";
+import { Budget, visitorOf } from "./lib/budget.js";
 import { Limiter } from "./lib/http.js";
 import { readScheduleNews, refresh } from "./lib/sources.js";
 
@@ -14,6 +15,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const SECURITY = {
   "Content-Security-Policy": "default-src 'self'; img-src * data: blob:; style-src 'self' 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://embed.nicovideo.jp; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
+  "X-Robots-Tag": "noindex",
   // YouTube's player refuses to start without a referrer.
   "Referrer-Policy": "strict-origin-when-cross-origin",
 };
@@ -62,8 +64,15 @@ const api = {
   },
 };
 
-function sendJSON(response, status, value) {
-  response.writeHead(status, { ...SECURITY, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+/** What a request asks of the sources, in points (see lib/budget.js). */
+const costs = {
+  refresh: (body) => list(body.terms, 50).length + list(body.customUrls, 200).length / 10,
+  schedule: (body) => list(body.keywords, 50).length / 10,
+  article: () => 1,
+};
+
+function sendJSON(response, status, value, headers = {}) {
+  response.writeHead(status, { ...SECURITY, ...headers, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
   response.end(JSON.stringify(value));
 }
 
@@ -77,18 +86,23 @@ async function sendFile(pathname, response) {
   } catch { sendJSON(response, 404, { error: "notFound" }); }
 }
 
-export function createServer() {
+/** `budget` limits each visitor; `addressHeader` is where a proxy in front puts their address. */
+export function createServer({ budget = null, addressHeader = null } = {}) {
   return createHTTPServer(async (request, response) => {
     const controller = new AbortController();
     response.on("close", () => controller.abort());
     try {
       const { pathname } = new URL(request.url, "http://localhost");
-      const handler = pathname.startsWith("/api/") && Object.hasOwn(api, pathname.slice(5)) ? api[pathname.slice(5)] : null;
+      const name = pathname.startsWith("/api/") ? pathname.slice(5) : "", handler = Object.hasOwn(api, name) ? api[name] : null;
       if (!handler) return request.method === "GET" || request.method === "HEAD" ? await sendFile(pathname, response) : sendJSON(response, 404, { error: "notFound" });
       // Another site's page must not use this server to fetch things. A JSON
       // content type can't be sent cross-site without a preflight, which fails.
       if (request.method !== "POST" || !request.headers["content-type"]?.startsWith("application/json")) return sendJSON(response, 405, { error: "postJSONOnly" });
-      await handler(await readJSON(request), response, controller.signal);
+      const body = await readJSON(request);
+      const address = (addressHeader && request.headers[addressHeader]) || request.socket.remoteAddress;
+      const wait = budget?.spend(visitorOf(address), Math.max(costs[name](body), 1)) ?? 0;
+      if (wait) return sendJSON(response, 429, { error: "rateLimited" }, { "Retry-After": String(wait) });
+      await handler(body, response, controller.signal);
     } catch (error) {
       if (!(error instanceof BadRequest) && !controller.signal.aborted) console.error(error);
       if (response.headersSent) response.end();
@@ -99,5 +113,7 @@ export function createServer() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 4173), host = process.env.HOST ?? "127.0.0.1";
-  createServer().listen(port, host, () => console.log(`OshiReader is running at http://${host === "127.0.0.1" ? "localhost" : host}:${port}`));
+  // Nobody else can reach a server on this computer's own address.
+  const isPublic = !/^(127\.|localhost$|::1$)/.test(host);
+  createServer({ budget: isPublic ? new Budget() : null, addressHeader: process.env.CLIENT_IP_HEADER?.toLowerCase() }).listen(port, host, () => console.log(`OshiReader is running at http://${host === "127.0.0.1" ? "localhost" : host}:${port}`));
 }
