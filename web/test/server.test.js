@@ -41,10 +41,15 @@ test("a page wrapped in a form keeps its text", () => {
   const { blocks } = extractArticle(`<body><form id="aspnetForm"><select><option>menu</option></select><p>${long}</p><button>Send</button></form></body>`, "https://e.com/a");
   assert.deepEqual(blocks.map(({ text }) => text), [long]);
 });
+test("line breaks in an article are kept", () => {
+  const long = "本文です。".repeat(20);
+  const { blocks } = extractArticle(`<article><h2>A<br>B</h2><p><br>${long}<br/>two\n words<br clear="all"> <br><br><br />three<br></p><p><br></p></article>`, "https://e.com/a");
+  assert.deepEqual(blocks.map(({ text }) => text), ["A B", `${long}\ntwo words\n\nthree`]);
+});
 test("broken pages and feeds are read in linear time", () => {
   const size = 400_000, fill = (text) => text.repeat(Math.ceil(size / text.length));
   const quick = (name, work) => { const start = performance.now(); work(); const time = performance.now() - start; assert.ok(time < 1500, `${name}: ${Math.round(time)} ms`); };
-  for (const tag of ["<nav>", "<nav ", "<article>", "<p>", "<p ", "<li>", "<blockquote>", "<title>", "<a ", "<a>", "<!--", "<meta ", "<", "<form><p>"]) {
+  for (const tag of ["<nav>", "<nav ", "<article>", "<p>", "<p ", "<li>", "<blockquote>", "<title>", "<a ", "<a>", "<!--", "<meta ", "<", "<form><p>", "<br>", "<p><br>", "<br "]) {
     for (const end of ["", ">", "</p>"]) quick(`article ${tag} ${end}`, () => extractArticle(fill(tag) + end, "https://e.com/a"));
   }
   const entry = { id: "custom:x", url: "https://e.com", title: null, added_at: "2027-01-01T00:00:00Z" };

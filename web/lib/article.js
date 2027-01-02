@@ -17,7 +17,9 @@ export function extractArticle(source, url) {
   };
   const body = wholeTags(withoutElements(withoutComments(html), NOT_TEXT));
   const paragraph = (tag, inner) => {
-    const text = cleanText(inner.replace(/<br\s*\/?>/gi, " "));
+    // A heading is one line; elsewhere a <br> is a line, and several a gap.
+    const lines = inner.split(/<br\b[^>]*>/i).map((line) => cleanText(line) ?? "");
+    const text = /^h/.test(tag) ? lines.filter(Boolean).join(" ") : lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
     if (!text) return [];
     // Text that is mostly links is a menu, a related story or an ad.
     const unlinked = cleanText(wholeTags(`${inner}<br>`).replace(/<a\b[^>]*>[\s\S]*?(?:<\/a>|$)/gi, " ")) ?? "";
