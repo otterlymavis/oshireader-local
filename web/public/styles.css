@@ -146,6 +146,8 @@ input[type=checkbox][role=switch]:checked::after { transform: translateX(18px); 
 .article h2 { font-size: 1.15rem; margin: 1.6rem 0 .6rem; }
 .article > p { margin: 0 0 1rem; line-height: 1.85; }
 .article .meta, .article .note { color: var(--muted); font-size: .85rem; }
+/* Line breaks within a paragraph, as in forum posts. */
+.article p { white-space: pre-line; }
 .hero { display: block; max-height: 26rem; border-radius: 14px; margin: 0 auto 1.2rem; }
 .player { width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 14px; margin-bottom: 1.2rem; background: #000; }
 .loading { display: grid; place-items: center; padding: 3rem; }
